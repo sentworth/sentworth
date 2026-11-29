@@ -9,15 +9,15 @@ Sentworth hands posts to the social accounts a person connected. You use it with
 
 ## Set up
 
-1. The person makes a key in Sentworth under Assistants and programs, then Skill and command line, and runs `npx sentworth` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
-2. Nothing else to install: run `npx sentworth <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` changes it.
+1. The person makes a key in Sentworth: they open Assistants and programs, choose Skill and command line, and press Make a key. Then they run `npx sentworth` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
+2. Nothing else to install (Node 22 or newer): run `npx sentworth <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` or `--url` changes it, and it must be `https` (only `localhost` and `127.0.0.1` may use `http`): any other address is refused before a call, so the key never travels unencrypted.
 3. Check it works with `npx sentworth accounts`. "No key" means the person hasn't run `npx sentworth` yet.
 
 ## Commands
 
 Every command takes `--json` for a program to read, and `--key` / `--url`.
 
-- `sentworth accounts` lists the accounts (ids, network, state, groups, usual times), the person's time zone and the time now. Run it first.
+- `sentworth accounts` lists the accounts (ids, network, state, groups, usual times), the person's time zone and the time now. Run it first. Times in every answer print as the clock in the person's time zone; `--json` keeps the exact instant.
 - `sentworth post` hands in a post.
   - Words: `--text "…"`, or a thread with `--part "one" --part "two"` (in order).
   - Where: `--account <id or name>`, `--network <x|instagram|…>`, `--group <name>`, each repeatable.
@@ -27,11 +27,13 @@ Every command takes `--json` for a program to read, and `--key` / `--url`.
   - `--made-with-ai`: only when the person says the post is made with AI.
 - `sentworth get <id>` shows a post's state and each account's result.
 - `sentworth list` lists posts, newest first (`--tab`, `--state`, `--network`, `--made-by`, `--words`, `--from`, `--to`, `--limit`, `--offset`).
-- `sentworth upload <file>` uploads a picture or video and prints its media id.
+- `sentworth upload <file>` uploads a picture or video (png, jpg, gif, webp, mp4, mov; a picture up to 50 MB) and prints its media id. With no file it prints the person's drop link: anyone with that link can add files, so keep it private.
 - `sentworth rules <network>` prints one network's rules.
 - `sentworth cancel <id>` cancels a post that has not started sending, the person's own included.
 
-Exit codes: 0 done, 1 refused (the words say why), 2 wrong arguments, 3 key not accepted, 4 slow down (wait the seconds it says), 5 could not reach Sentworth, 6 a post is "Sent, not confirmed".
+A refusal prints every reason on its own line (for example "Threads takes 500 characters. This is 600."): fix the post from those words and hand it in again. With `--json` a failure prints Sentworth's error body as JSON on stdout (`details.problems` lists the reasons). Input that cannot be right (an unknown network, tab or state, an id that is not a post id, an empty or unsupported file, an unknown command) is refused on this computer before any call, with one plain line and exit 2.
+
+Exit codes: 0 done, 1 refused (the words say why), 2 wrong arguments, 3 key not accepted, 4 slow down (the tool already waited and tried once more when Sentworth asked for 5 seconds or less; if you still get it, wait the seconds it says), 5 could not reach Sentworth, 6 a post is "Sent, not confirmed".
 
 ## Rules you follow
 

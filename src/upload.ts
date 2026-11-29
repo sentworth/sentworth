@@ -8,6 +8,7 @@ const PART_BYTES = 50 * 1024 ** 2;
 const CHECK_EVERY_MS = 2000;
 const CHECK_FOR_MS = 120_000;
 
+// The types Sentworth's own file check reads (packages/media sniff): there is no webm.
 const TYPES: Record<string, string> = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -17,10 +18,26 @@ const TYPES: Record<string, string> = {
   '.mp4': 'video/mp4',
   '.m4v': 'video/mp4',
   '.mov': 'video/quicktime',
-  '.webm': 'video/webm',
 };
+export const FILE_WORDS = 'png, jpg, gif, webp, mp4, mov';
+
+// Sentworth reads a picture whole to check it, so it refuses one over 50 MB.
+const PICTURE_MAX_BYTES = 50 * 1024 ** 2;
 
 export const typeOf = (path: string) => TYPES[extname(path).toLowerCase()];
+
+// Everything about a file that can be known on this computer, before any call is made.
+export async function checkFile(path: string) {
+  const info = await stat(path).catch(() => null);
+  if (!info?.isFile()) throw new CliError(`There is no file at ${path}.`, EXIT.usage);
+  const name = basename(path);
+  const type = typeOf(path);
+  if (!type) throw new CliError(`${name} is not a picture or video type Sentworth takes (${FILE_WORDS}).`, EXIT.usage);
+  if (info.size === 0) throw new CliError(`${name} is empty, so there is nothing to upload.`, EXIT.usage);
+  if (type.startsWith('image/') && info.size > PICTURE_MAX_BYTES)
+    throw new CliError(`${name} is bigger than the 50 MB a picture can be.`, EXIT.usage);
+  return { size: info.size, type };
+}
 
 type Deps = { client: Client; baseUrl: string; fetch?: typeof globalThis.fetch };
 
@@ -57,11 +74,8 @@ async function toStorage(url: string, init: RequestInit, call: typeof fetch) {
 // Puts one file on the person's drop page in 50 MB parts, waits for Sentworth's check, and returns the media id for `post`.
 export async function uploadFile(deps: Deps, path: string): Promise<string> {
   const call = deps.fetch ?? fetch;
-  const info = await stat(path).catch(() => null);
-  if (!info?.isFile()) throw new CliError(`There is no file at ${path}.`, EXIT.usage);
-  const type = typeOf(path);
-  if (!type)
-    throw new CliError(`${basename(path)} is not a picture or video type Sentworth takes (png, jpg, gif, webp, mp4, mov, webm).`, EXIT.usage);
+  const info = await checkFile(path);
+  const type = info.type;
 
   const link = unwrap(await deps.client.POST('/v1/uploads'));
   const token = link.url.split('/').filter(Boolean).pop() ?? '';

@@ -98,6 +98,42 @@ export const NETWORKS = [
   'bluesky',
 ] as const;
 
+export const TABS = ['all', 'drafts', 'attention', 'sent'] as const;
+export const MADE_BY = ['person', 'assistant', 'program'] as const;
+export const STATES = [
+  'draft',
+  'scheduled',
+  'sending',
+  'arrived',
+  'did_not_arrive',
+  'not_confirmed',
+  'will_not_go_out',
+  'paused',
+  'reconnect',
+  'waiting_for_yes',
+] as const;
+
+// One of a fixed list, checked here so a slip costs a plain line and exit 2, not a call.
+export function oneOf(what: string, value: string, allowed: readonly string[]): string {
+  const given = value.toLowerCase();
+  if (!allowed.includes(given)) throw usage(`“${value}” is not ${what}. Use one of: ${allowed.join(', ')}.`);
+  return given;
+}
+
+export const checkNetwork = (value: string) => oneOf('a network here', value, NETWORKS);
+
+export function checkPostId(value: string): string {
+  if (!isUuid(value))
+    throw usage(`“${value}” is not a post id. An id looks like 3f8a2b3c-1111-4222-8333-444455556666; “sentworth list” shows them.`);
+  return value;
+}
+
+// `npx sentworth nonsense` is an unknown command, not an argument to setup.
+export function unknownCommand(given: string, known: readonly string[]) {
+  if (known.includes(given)) return usage(`Put the command first, then its options: sentworth ${given} --url …`);
+  return usage(`No such command: ${given}\nCommands: ${known.join(', ')}. Run “sentworth --help” for what each does.`);
+}
+
 // What the flags say, before any file is uploaded or name looked up.
 export function readPostFlags(flags: PostFlags) {
   const parts = many(flags.part);
@@ -106,10 +142,7 @@ export function readPostFlags(flags: PostFlags) {
   const media = many(flags.picture).map(mediaArg);
   if (flags.text === undefined && !parts.length && !media.length)
     throw usage('Give the words with --text, or a thread with --part for each part.');
-  const networks = many(flags.network).map((one) => one.toLowerCase());
-  for (const one of networks)
-    if (!(NETWORKS as readonly string[]).includes(one))
-      throw usage(`“${one}” is not a network here. Use one of: ${NETWORKS.join(', ')}.`);
+  const networks = many(flags.network).map(checkNetwork);
   const accounts = many(flags.account);
   if (!accounts.length && !networks.length && !flags.group)
     throw usage('Say where it goes: --account, --network or --group.');

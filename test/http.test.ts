@@ -17,6 +17,7 @@ afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 const X = '3f8a2b3c-1111-4222-8333-444455556666';
+const P1 = '5b1c9d2e-1111-4222-8333-444455556666';
 
 function context(json = false) {
   const lines: string[] = [];
@@ -30,13 +31,13 @@ function context(json = false) {
 }
 
 const post = (over: object = {}) => ({
-  id: 'p1', state: 'draft', word: 'draft', made_by: { kind: 'program', name: 'cli' }, made_with_ai: false,
+  id: P1, state: 'draft', word: 'draft', made_by: { kind: 'program', name: 'cli' }, made_with_ai: false,
   created_at: '2026-11-13T08:00:00Z', time: null, time_zone: null,
   parts: [{ text: 'one', media: [] }, { text: 'two', media: [] }], accounts: [X], lines: [], link: null,
   do_not_hand_over_again: false, note: null, can_change: true, ...over,
 });
 const saved = (over: object = {}) => ({
-  post: post(), post_ids: ['p1'], already_made: false, waiting_for_yes: false, saved_as_draft: false, note: null, ...over,
+  post: post(), post_ids: [P1], already_made: false, waiting_for_yes: false, saved_as_draft: false, note: null, ...over,
 });
 
 describe('settings', () => {
@@ -106,9 +107,9 @@ describe('post', () => {
   });
 
   it('exits 6 and says "Sent, not confirmed" for a post that may be live', async () => {
-    server.use(http.get(`${BASE}/v1/posts/p1`, () => HttpResponse.json(post({ word: 'not_confirmed', do_not_hand_over_again: true }))));
+    server.use(http.get(`${BASE}/v1/posts/${P1}`, () => HttpResponse.json(post({ word: 'not_confirmed', do_not_hand_over_again: true }))));
     const { ctx, lines } = context();
-    expect(await run.get(ctx, 'p1')).toBe(EXIT.notConfirmed);
+    expect(await run.get(ctx, P1)).toBe(EXIT.notConfirmed);
     expect(lines.join('\n')).toContain('Sent, not confirmed');
   });
 
@@ -116,7 +117,7 @@ describe('post', () => {
     server.use(http.post(`${BASE}/v1/posts`, () => HttpResponse.json(saved())));
     const { ctx, lines } = context(true);
     await run.post(ctx, { text: 'hi', network: 'x', draft: true, reference: 'j-1' });
-    expect(JSON.parse(lines[0]!)).toMatchObject({ reference: 'j-1', post: { id: 'p1' } });
+    expect(JSON.parse(lines[0]!)).toMatchObject({ reference: 'j-1', post: { id: P1 } });
   });
 });
 
@@ -153,13 +154,13 @@ describe('list, rules, cancel', () => {
   it('prints a network’s rules and cancels a post', async () => {
     server.use(
       http.get(`${BASE}/v1/networks/x/rules`, () => HttpResponse.json({ networks: [{ network: 'x', name: 'X', replies: 'thread', part_gap_ms: 60000, daily_posts: null, account_gap_ms: null, rules: { shortLimit: 280 }, always_asks_first: false }] })),
-      http.delete(`${BASE}/v1/posts/p1`, () => HttpResponse.json({ done: true })),
+      http.delete(`${BASE}/v1/posts/${P1}`, () => HttpResponse.json({ done: true })),
     );
     const { ctx, lines } = context();
     await run.rules(ctx, 'X');
-    await run.cancel(ctx, 'p1');
-    expect(lines[0]).toContain('shortLimit: 280');
-    expect(lines[1]).toBe('Cancelled post p1.');
+    await run.cancel(ctx, P1);
+    expect(lines[0]).toContain('Most characters: 280');
+    expect(lines[1]).toBe(`Cancelled post ${P1}.`);
   });
 });
 

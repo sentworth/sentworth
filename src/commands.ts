@@ -1,7 +1,24 @@
-import { type MediaArg, isUuid, many, readPostFlags, type PostFlags } from './args.js';
+import {
+  type MediaArg,
+  checkNetwork,
+  checkPostId,
+  isUuid,
+  many,
+  MADE_BY,
+  oneOf,
+  readPostFlags,
+  STATES,
+  TABS,
+  type PostFlags,
+} from './args.js';
 import { type Client, unwrap } from './client.js';
 import { EXIT, usage } from './errors.js';
 import {
+  type Info,
+  infoFrom,
+  needsInfoList,
+  needsInfoPost,
+  NO_INFO,
   type Post,
   printAccounts,
   printList,
@@ -10,7 +27,7 @@ import {
   printSaved,
   printUpload,
 } from './output.js';
-import { uploadFile } from './upload.js';
+import { checkFile, uploadFile } from './upload.js';
 
 export type Context = {
   client: Client;
@@ -22,6 +39,16 @@ export type Context = {
 
 const show = (ctx: Context, data: unknown, words: string) =>
   ctx.print(ctx.json ? JSON.stringify(data, null, 2) : words);
+
+// The account list gives the person's zone and each account's name; a post's words still print without it.
+async function lookUp(ctx: Context, needed: boolean): Promise<Info> {
+  if (ctx.json || !needed) return NO_INFO;
+  try {
+    return infoFrom(unwrap(await ctx.client.GET('/v1/accounts')));
+  } catch {
+    return NO_INFO;
+  }
+}
 
 const notConfirmed = (post: Post) =>
   post.do_not_hand_over_again || post.lines.some((l) => l.state === 'not_confirmed');
@@ -64,6 +91,7 @@ async function mediaIds(ctx: Context, media: MediaArg[]) {
 
 export async function post(ctx: Context, flags: PostFlags) {
   const read = readPostFlags(flags);
+  for (const one of read.media) if (one.kind === 'file') await checkFile(one.path);
   const account_ids = read.accounts.length ? await accountIds(ctx, read.accounts) : undefined;
   const media = await mediaIds(ctx, read.media);
   const words = read.parts.length
@@ -87,14 +115,16 @@ export async function post(ctx: Context, flags: PostFlags) {
       },
     }),
   );
-  show(ctx, { reference: read.reference, ...saved }, printSaved(saved, read.reference, read.fresh));
+  const info = await lookUp(ctx, needsInfoPost(saved.post));
+  show(ctx, { reference: read.reference, ...saved }, printSaved(saved, read.reference, read.fresh, info));
   return notConfirmed(saved.post) ? EXIT.notConfirmed : EXIT.ok;
 }
 
 export async function get(ctx: Context, id: string | undefined) {
   if (!id) throw usage('Give the post’s id: sentworth get <id>.');
+  checkPostId(id);
   const found = unwrap(await ctx.client.GET('/v1/posts/{id}', { params: { path: { id } } }));
-  show(ctx, found, printPost(found));
+  show(ctx, found, printPost(found, await lookUp(ctx, needsInfoPost(found))));
   return notConfirmed(found) ? EXIT.notConfirmed : EXIT.ok;
 }
 
@@ -110,35 +140,39 @@ export type ListFlags = {
   offset?: string;
 };
 
-const number = (name: string, value: string | undefined) => {
+const number = (name: string, value: string | undefined, least: number, most?: number) => {
   if (value === undefined) return undefined;
   const n = Number(value);
-  if (!Number.isInteger(n) || n < 0) throw usage(`--${name} must be a whole number.`);
+  if (value.trim() === '' || !Number.isInteger(n) || n < least || (most !== undefined && n > most))
+    throw usage(`--${name} must be a whole number from ${String(least)}${most === undefined ? ' up' : ` to ${String(most)}`}.`);
   return n;
 };
 
 export async function list(ctx: Context, flags: ListFlags) {
-  const state = many(flags.state);
-  const network = many(flags.network);
-  const madeBy = many(flags['made-by']);
+  const state = many(flags.state).map((one) => oneOf('a state', one, STATES));
+  const network = many(flags.network).map(checkNetwork);
+  const madeBy = many(flags['made-by']).map((one) => oneOf('a kind of maker', one, MADE_BY));
+  const tab = flags.tab ? oneOf('a tab', flags.tab, TABS) : undefined;
+  const limit = number('limit', flags.limit, 1, 100);
+  const offset = number('offset', flags.offset, 0);
   const data = unwrap(
     await ctx.client.GET('/v1/posts', {
       params: {
         query: {
-          ...(flags.tab ? { tab: flags.tab as never } : {}),
+          ...(tab ? { tab: tab as never } : {}),
           ...(state.length ? { state: state as never } : {}),
           ...(network.length ? { network: network as never } : {}),
           ...(madeBy.length ? { made_by: madeBy as never } : {}),
           ...(flags.words ? { words: flags.words } : {}),
           ...(flags.from ? { from: flags.from } : {}),
           ...(flags.to ? { to: flags.to } : {}),
-          limit: number('limit', flags.limit),
-          offset: number('offset', flags.offset),
+          limit,
+          offset,
         },
       },
     }),
   );
-  show(ctx, data, printList(data));
+  show(ctx, data, printList(data, await lookUp(ctx, needsInfoList(data))));
   return EXIT.ok;
 }
 
@@ -155,9 +189,10 @@ export async function upload(ctx: Context, file: string | undefined) {
 
 export async function rules(ctx: Context, network: string | undefined) {
   if (!network) throw usage('Name a network: sentworth rules <network>.');
+  const wanted = checkNetwork(network);
   const data = unwrap(
     await ctx.client.GET('/v1/networks/{network}/rules', {
-      params: { path: { network: network.toLowerCase() as never } },
+      params: { path: { network: wanted as never } },
     }),
   );
   show(ctx, data, printRules(data));
@@ -166,6 +201,7 @@ export async function rules(ctx: Context, network: string | undefined) {
 
 export async function cancel(ctx: Context, id: string | undefined) {
   if (!id) throw usage('Give the post’s id: sentworth cancel <id>.');
+  checkPostId(id);
   unwrap(await ctx.client.DELETE('/v1/posts/{id}', { params: { path: { id } } }));
   show(ctx, { done: true }, `Cancelled post ${id}.`);
   return EXIT.ok;
