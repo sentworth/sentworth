@@ -10,19 +10,19 @@ Nothing here connects accounts, approves posts or touches billing: you do that i
 
 ## The command line
 
-You need a key. In Sentworth, open Assistants and programs, then Skill and command line, and make one. Then run the tool once and paste it:
+You need a key. In Sentworth, open Assistants and programs, choose Skill and command line, and press Make a key. Then run the tool once and paste it:
 
 ```sh
 npx sentworth
 ```
 
-It checks the key, saves it to `~/.config/sentworth/config.json` (readable by you only) and copies the skill into Hermes (`~/.hermes/skills`) and OpenClaw (`~/.openclaw/skills`) when they are installed. `npx sentworth setup --key <key>` does the same without asking. `SENTWORTH_KEY` or `--key` override the saved key.
+It checks the key, saves it to `~/.config/sentworth/config.json` (readable by you only) and copies the skill into Hermes (`~/.hermes/skills`) and OpenClaw (`~/.openclaw/skills`) when they are installed. `npx sentworth setup --key <key>` does the same without asking. Run it again with a key already saved and it says whether that key still works; paste a new one to replace it, or press Return to keep it. `SENTWORTH_KEY` or `--key` override the saved key.
 
 ```sh
 npx sentworth accounts
 ```
 
-`SENTWORTH_URL` changes the address (default `https://sentworth.com`). Node 22 or newer.
+`SENTWORTH_URL` or `--url` changes the address (default `https://sentworth.com`). The key goes with every call, so the address must be `https`; only `localhost` and `127.0.0.1` may use `http`, and anything else is refused before a call is made (exit 2). Node 22 or newer: an older Node gets one line saying so.
 
 ```sh
 # Who can I post to, and when are my usual times?
@@ -42,7 +42,8 @@ npx sentworth post --text "Not yet" --network linkedin --draft
 npx sentworth get <id>
 npx sentworth list --state did_not_arrive --network x
 npx sentworth rules instagram
-npx sentworth upload ./clip.mp4
+npx sentworth upload ./clip.mp4   # png, jpg, gif, webp, mp4 or mov
+npx sentworth upload              # the drop page: anyone with its link can add files, so keep it private
 npx sentworth cancel <id>
 ```
 
@@ -52,7 +53,9 @@ Say where it goes with `--account` (an id or a name), `--network` or `--group`, 
 
 **Sent, not confirmed.** When a network didn't confirm that a post arrived, the tool says so and adds "Don’t hand it over again": it may already be live. Check the network before you retry it.
 
-`--json` prints JSON for a program. Exit codes: 0 done, 1 refused, 2 wrong arguments, 3 key not accepted, 4 slow down, 5 could not reach Sentworth, 6 a post is "Sent, not confirmed".
+When a network would refuse a post, the tool prints every reason (each problem's line) and exits 1, so the post can be fixed. Wrong input (a network, tab, state or id that does not exist, a number out of range, an empty or unsupported file, a picture over 50 MB, an unknown command, an address that is not `https`) is checked on your computer before any call: one plain line and exit 2. Times print as the clock in your own time zone, such as `Sat 20 Mar 2027, 10:00 (Tbilisi time)`. If Sentworth says "slow down" and asks for 5 seconds or less, the tool waits and tries once more by itself.
+
+`--json` prints JSON for a program: the answer on success and, when a call fails, Sentworth's error body on stdout (times stay as exact instants). Exit codes: 0 done, 1 refused, 2 wrong arguments, 3 key not accepted, 4 slow down, 5 could not reach Sentworth, 6 a post is "Sent, not confirmed".
 
 The calls are typed from [`openapi.json`](openapi.json), the same document Sentworth serves at `https://sentworth.com/openapi.json`.
 
