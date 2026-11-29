@@ -1,11 +1,26 @@
 import createClient from 'openapi-fetch';
 
 import type { paths } from './api.js';
-import { CliError, EXIT } from './errors.js';
+import { CliError, EXIT, KEY_HELP, usage } from './errors.js';
 
 export const DEFAULT_URL = 'https://sentworth.com';
 
 export type Settings = { key: string; url: string };
+
+// The key rides on every call, so only an encrypted address is taken; a program on this computer may use http.
+export function checkAddress(url: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw usage(`“${url}” is not a web address. Use https://sentworth.com or leave --url out.`);
+  }
+  const here = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+  if (parsed.protocol === 'https:' || (parsed.protocol === 'http:' && here)) return url;
+  throw usage(
+    `Your key would travel unencrypted to ${url}, so nothing was sent. Use an https address (only localhost and 127.0.0.1 may use http).`,
+  );
+}
 
 // A flag wins over the environment, which wins over what `npx sentworth` saved.
 export function settingsFrom(
@@ -16,12 +31,12 @@ export function settingsFrom(
   const key = (flags.key ?? env.SENTWORTH_KEY ?? saved.key ?? '').trim();
   if (!key)
     throw new CliError(
-      'No key. Run `npx sentworth` and paste one made in Sentworth under Assistants and programs, or give it as SENTWORTH_KEY or --key.',
+      `No key. ${KEY_HELP} Then run \`npx sentworth\` and paste it, or give it as SENTWORTH_KEY or --key.`,
       EXIT.key,
     );
-  const url = (flags.url ?? env.SENTWORTH_URL ?? saved.url ?? DEFAULT_URL)
-    .trim()
-    .replace(/\/+$/, '');
+  const url = checkAddress(
+    (flags.url ?? env.SENTWORTH_URL ?? saved.url ?? DEFAULT_URL).trim().replace(/\/+$/, ''),
+  );
   return { key, url };
 }
 
@@ -37,19 +52,51 @@ export function querySerializer(query: Record<string, unknown>) {
   return out.toString();
 }
 
-export function makeClient({ key, url }: Settings, fetch?: typeof globalThis.fetch) {
+const SHORT_WAIT_S = 5;
+
+// A "slow down" that asks for up to 5 seconds is waited out once, so two commands side by side both finish.
+export function retryingOnce(
+  base: typeof globalThis.fetch,
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((done) => setTimeout(done, ms)),
+): typeof globalThis.fetch {
+  return async (input, init) => {
+    const again = input instanceof Request ? input.clone() : null;
+    const first = await base(input, init);
+    if (first.status !== 429 || !again) return first;
+    const wait = Number(first.headers.get('retry-after'));
+    if (!Number.isFinite(wait) || wait < 0 || wait > SHORT_WAIT_S) return first;
+    await sleep(wait * 1000);
+    return base(again);
+  };
+}
+
+export function makeClient(
+  { key, url }: Settings,
+  fetch?: typeof globalThis.fetch,
+  sleep?: (ms: number) => Promise<void>,
+) {
   return createClient<paths>({
     baseUrl: url,
     headers: { authorization: `Bearer ${key}` },
     querySerializer,
-    ...(fetch ? { fetch } : {}),
+    fetch: retryingOnce(fetch ?? ((...args) => globalThis.fetch(...args)), sleep),
   });
 }
 export type Client = ReturnType<typeof makeClient>;
 
 type Answer<T> = { data?: T; error?: unknown; response: Response };
 
-type ErrorBody = { message?: unknown; code?: unknown; details?: unknown };
+type Problem = { level?: unknown; message?: unknown };
+type ErrorBody = { message?: unknown; code?: unknown; data?: { problems?: unknown } };
+
+// Every reason a network refused a post, one line each, so whoever wrote the post can fix it.
+function problemLines(body: ErrorBody): string[] {
+  const problems = body.data?.problems;
+  if (!Array.isArray(problems)) return [];
+  return (problems as Problem[])
+    .filter((p) => typeof p.message === 'string')
+    .map((p) => `  ${p.level === 'warn' ? 'Warning: ' : ''}${String(p.message)}`);
+}
 
 // Turns a refused or failed answer into words and an exit code; a good answer's data comes back typed.
 export function unwrap<T>(answer: Answer<T>): T {
@@ -59,21 +106,28 @@ export function unwrap<T>(answer: Answer<T>): T {
     answer.error && typeof answer.error === 'object' ? answer.error : {}
   ) as ErrorBody;
   const said = typeof body.message === 'string' ? body.message : '';
+  // Sentworth always names an error's code; an answer without one came from somewhere else.
+  if (typeof body.code !== 'string' && status < 500)
+    throw new CliError('That address is not Sentworth. Check --url or SENTWORTH_URL.', EXIT.usage);
   if (status === 401 || status === 403)
     throw new CliError(
-      said || 'This key was not accepted. Check it, or make a new one in Sentworth under Assistants and programs.',
+      said || `This key was not accepted. Check it, or make a new one. ${KEY_HELP}`,
       EXIT.key,
+      answer.error,
     );
   if (status === 429) {
-    const wait = answer.response.headers.get('retry-after');
-    throw new CliError(
-      `${said || 'Too many asks.'}${wait ? ` Try again in ${wait} seconds.` : ''}`,
-      EXIT.slowDown,
-    );
+    const wait = Number(answer.response.headers.get('retry-after'));
+    const words =
+      said && /again in/i.test(said)
+        ? said
+        : `${said || 'Too many asks.'}${Number.isFinite(wait) && wait > 0 ? ` Try again in ${String(wait)} second${wait === 1 ? '' : 's'}.` : ''}`;
+    throw new CliError(words, EXIT.slowDown, answer.error);
   }
+  const lines = problemLines(body);
   throw new CliError(
-    said || `Sentworth answered ${String(status)} and did not say why.`,
+    [said || `Sentworth answered ${String(status)} and did not say why.`, ...lines].join('\n'),
     status >= 500 ? EXIT.unreachable : EXIT.refused,
+    answer.error,
   );
 }
 
