@@ -75,12 +75,18 @@ describe('F110: the key only travels over https', () => {
     expect(error?.message).toContain('That address is not Sentworth');
     expect(error?.exit).toBe(EXIT.usage);
   });
+
+  it('reads a proxy’s 429 with no code as a slow-down, not a wrong address', async () => {
+    server.use(http.get(`${BASE}/v1/accounts`, () => new HttpResponse('slow down', { status: 429, headers: { 'retry-after': '30' } })));
+    const error = await caught(async () => unwrap(await context().ctx.client.GET('/v1/accounts')));
+    expect(error?.exit).toBe(EXIT.slowDown);
+  });
 });
 
 describe('F105: a refusal says every reason', () => {
   const refusal = {
-    defined: true, code: 'REFUSED', status: 409, message: 'Threads would refuse this post.',
-    data: { message: 'Threads would refuse this post.', problems: [
+    code: 'refused', message: 'Threads would refuse this post.',
+    details: { problems: [
       { level: 'block', message: 'Threads takes 500 characters. This is 600. Shorten it or split it into a thread.' },
       { level: 'warn', message: 'No picture.' },
     ] },

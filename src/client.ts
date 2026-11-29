@@ -87,11 +87,11 @@ export type Client = ReturnType<typeof makeClient>;
 type Answer<T> = { data?: T; error?: unknown; response: Response };
 
 type Problem = { level?: unknown; message?: unknown };
-type ErrorBody = { message?: unknown; code?: unknown; data?: { problems?: unknown } };
+type ErrorBody = { message?: unknown; code?: unknown; details?: { problems?: unknown } };
 
 // Every reason a network refused a post, one line each, so whoever wrote the post can fix it.
 function problemLines(body: ErrorBody): string[] {
-  const problems = body.data?.problems;
+  const problems = body.details?.problems;
   if (!Array.isArray(problems)) return [];
   return (problems as Problem[])
     .filter((p) => typeof p.message === 'string')
@@ -106,8 +106,8 @@ export function unwrap<T>(answer: Answer<T>): T {
     answer.error && typeof answer.error === 'object' ? answer.error : {}
   ) as ErrorBody;
   const said = typeof body.message === 'string' ? body.message : '';
-  // Sentworth always names an error's code; an answer without one came from somewhere else.
-  if (typeof body.code !== 'string' && status < 500)
+  // Sentworth always names an error's code; an answer without one came from somewhere else (429 aside: a proxy's own slow-down).
+  if (typeof body.code !== 'string' && status < 500 && status !== 429)
     throw new CliError('That address is not Sentworth. Check --url or SENTWORTH_URL.', EXIT.usage);
   if (status === 401 || status === 403)
     throw new CliError(

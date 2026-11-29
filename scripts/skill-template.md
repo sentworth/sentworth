@@ -31,7 +31,7 @@ Every command takes `--json` for a program to read, and `--key` / `--url`.
 - `sentworth rules <network>` prints one network's rules.
 - `sentworth cancel <id>` cancels a post that has not started sending, the person's own included.
 
-A refusal prints every reason on its own line (for example "Threads takes 500 characters. This is 600."): fix the post from those words and hand it in again. With `--json` a failure prints Sentworth's error body as JSON on stdout (`data.problems` lists the reasons). Input that cannot be right (an unknown network, tab or state, an id that is not a post id, an empty or unsupported file, an unknown command) is refused on this computer before any call, with one plain line and exit 2.
+A refusal prints every reason on its own line (for example "Threads takes 500 characters. This is 600."): fix the post from those words and hand it in again. With `--json` a failure prints Sentworth's error body as JSON on stdout (`details.problems` lists the reasons). Input that cannot be right (an unknown network, tab or state, an id that is not a post id, an empty or unsupported file, an unknown command) is refused on this computer before any call, with one plain line and exit 2.
 
 Exit codes: 0 done, 1 refused (the words say why), 2 wrong arguments, 3 key not accepted, 4 slow down (the tool already waited and tried once more when Sentworth asked for 5 seconds or less; if you still get it, wait the seconds it says), 5 could not reach Sentworth, 6 a post is "Sent, not confirmed".
 
