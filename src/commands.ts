@@ -23,6 +23,7 @@ import {
   printAccounts,
   printList,
   printPost,
+  printResults,
   printRules,
   printSaved,
   printUpload,
@@ -79,6 +80,25 @@ async function accountIds(ctx: Context, given: string[]) {
   });
 }
 
+// "Who can watch it" is a choice of each YouTube account in the post, so the accounts are looked up first.
+async function youtubeChoices(
+  ctx: Context,
+  privacy: 'public' | 'unlisted' | 'private',
+  where: { accountIds?: string[]; networks: string[]; group?: string },
+) {
+  const { accounts: all, groups } = unwrap(await ctx.client.GET('/v1/accounts'));
+  const inGroup = new Set(
+    groups.filter((g) => g.name.toLowerCase() === where.group?.toLowerCase()).flatMap((g) => g.account_ids),
+  );
+  const channels = all.filter(
+    (a) =>
+      a.network === 'youtube' &&
+      (where.accountIds?.includes(a.id) || where.networks.includes('youtube') || inGroup.has(a.id)),
+  );
+  if (!channels.length) throw usage('--youtube-privacy needs a YouTube account in the post.');
+  return channels.map((a) => ({ account_id: a.id, youtube: { privacy } }));
+}
+
 async function mediaIds(ctx: Context, media: MediaArg[]) {
   const out: (string | { url: string })[] = [];
   for (const one of media) {
@@ -93,6 +113,13 @@ export async function post(ctx: Context, flags: PostFlags) {
   const read = readPostFlags(flags);
   for (const one of read.media) if (one.kind === 'file') await checkFile(one.path);
   const account_ids = read.accounts.length ? await accountIds(ctx, read.accounts) : undefined;
+  const choices = read.youtubePrivacy
+    ? await youtubeChoices(ctx, read.youtubePrivacy, {
+        accountIds: account_ids,
+        networks: read.networks,
+        group: read.group,
+      })
+    : undefined;
   const media = await mediaIds(ctx, read.media);
   const words = read.parts.length
     ? {
@@ -109,6 +136,7 @@ export async function post(ctx: Context, flags: PostFlags) {
         ...(account_ids ? { account_ids } : {}),
         ...(read.networks.length ? { networks: read.networks as never } : {}),
         ...(read.group ? { group: read.group } : {}),
+        ...(choices ? { choices } : {}),
         ...read.time,
         ...(read.madeWithAi ? { made_with_ai: true } : {}),
         reference: read.reference,
@@ -173,6 +201,28 @@ export async function list(ctx: Context, flags: ListFlags) {
     }),
   );
   show(ctx, data, printList(data, await lookUp(ctx, needsInfoList(data))));
+  return EXIT.ok;
+}
+
+export type ResultFlags = { network?: unknown; account?: unknown; limit?: string };
+
+export async function results(ctx: Context, flags: ResultFlags) {
+  const network = many(flags.network).map(checkNetwork);
+  const given = many(flags.account);
+  const account_id = given.length ? await accountIds(ctx, given) : [];
+  const limit = number('limit', flags.limit, 1, 50);
+  const data = unwrap(
+    await ctx.client.GET('/v1/results', {
+      params: {
+        query: {
+          ...(network.length ? { network: network as never } : {}),
+          ...(account_id.length ? { account_id } : {}),
+          limit,
+        },
+      },
+    }),
+  );
+  show(ctx, data, printResults(data, await lookUp(ctx, data.results.length > 0)));
   return EXIT.ok;
 }
 

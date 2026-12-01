@@ -14,7 +14,7 @@ const post = (over: Partial<Post> = {}): Post => ({
   parts: [{ text: 'one', media: [] }, { text: 'two', media: [] }],
   accounts: ['a1'],
   lines: [
-    { account_id: 'a1', network: 'x', handle: 'me', part: 0, state: 'scheduled', words: 'one', reason: null, link: null, due_at: null, ended_at: null, try_number: 0 },
+    { account_id: 'a1', network: 'x', handle: 'me', part: 0, state: 'scheduled', words: 'one', reason: null, link: null, due_at: null, ended_at: null, try_number: 0, numbers: null, numbers_note: null },
   ],
   link: null,
   do_not_hand_over_again: false,
@@ -57,6 +57,21 @@ describe('plain words', () => {
     expect(text).toContain(NOT_CONFIRMED);
     expect(text).toContain('Sent, not confirmed');
     expect(text).toContain('Don’t hand it over again');
+  });
+
+  it('prints a line’s views, likes and comments with when they were read, or the note where there are none', () => {
+    const line = post().lines[0]!;
+    const text = printPost(
+      post({
+        word: 'arrived',
+        lines: [
+          { ...line, network: 'youtube', state: 'arrived', numbers: { views: 1, likes: null, comments: 2, read_at: '2026-11-21T06:00:00Z' } },
+          { ...line, state: 'arrived', numbers_note: 'X gives no numbers.' },
+        ],
+      }),
+    );
+    expect(text).toContain('    1 view, 2 comments, read Sat 21 Nov, 10:00 (Tbilisi time)');
+    expect(text).toContain('    X gives no numbers.');
   });
 
   it('lists posts and marks one not confirmed', () => {

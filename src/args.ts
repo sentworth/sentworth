@@ -85,6 +85,7 @@ export type PostFlags = TimeFlags & {
   group?: string;
   reference?: string;
   'made-with-ai'?: boolean;
+  'youtube-privacy'?: string;
 };
 
 export const NETWORKS = [
@@ -98,6 +99,7 @@ export const NETWORKS = [
   'bluesky',
 ] as const;
 
+export const PRIVACY = ['public', 'unlisted', 'private'] as const;
 export const TABS = ['all', 'drafts', 'attention', 'sent'] as const;
 export const MADE_BY = ['person', 'assistant', 'program'] as const;
 export const STATES = [
@@ -155,6 +157,9 @@ export function readPostFlags(flags: PostFlags) {
     networks,
     group: flags.group,
     madeWithAi: flags['made-with-ai'] === true,
+    youtubePrivacy: flags['youtube-privacy']
+      ? (oneOf('a YouTube privacy', flags['youtube-privacy'], PRIVACY) as (typeof PRIVACY)[number])
+      : undefined,
     ...referenceFor(flags.reference),
   };
 }

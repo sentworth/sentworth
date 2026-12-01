@@ -215,3 +215,74 @@ describe('upload', () => {
     await expect(run.upload(context().ctx, file)).rejects.toMatchObject({ exit: EXIT.usage });
   });
 });
+
+describe('results and who can watch a YouTube video', () => {
+  const YT = '7c2d0e3f-1111-4222-8333-444455556666';
+  const list = {
+    time_zone: 'Asia/Tbilisi', time_now: '2026-12-01T10:00:00+04:00', groups: [{ name: 'Video', account_ids: [YT] }],
+    x_posts_left_today: 10, tiktok_posts_left_today: null,
+    accounts: [
+      { id: X, network: 'x', name: '@me', state: 'connected', waits_for_yes: false, posts_left_today: null, groups: [], usual_times: [] },
+      { id: YT, network: 'youtube', name: 'My channel', state: 'connected', waits_for_yes: false, posts_left_today: null, groups: ['Video'], usual_times: [] },
+    ],
+  };
+
+  it('asks /v1/results with the network, the account by name and the limit, and prints the numbers', async () => {
+    let query = '';
+    server.use(
+      http.get(`${BASE}/v1/accounts`, () => HttpResponse.json(list)),
+      http.get(`${BASE}/v1/results`, ({ request }) => {
+        query = new URL(request.url).search;
+        return HttpResponse.json({
+          refreshing: true,
+          results: [
+            {
+              post_id: P1, text: 'A clip\nwith a second line', made_by: { kind: 'program', name: 'cli' },
+              accounts: [
+                { account_id: YT, network: 'youtube', handle: null, link: 'https://youtu.be/abc', arrived_at: '2026-11-30T06:00:00Z',
+                  numbers: { views: 120, likes: 4, comments: 1, read_at: '2026-12-01T05:00:00Z' }, numbers_note: null },
+                { account_id: X, network: 'x', handle: 'me', link: null, arrived_at: '2026-11-30T06:00:00Z',
+                  numbers: null, numbers_note: 'X gives no numbers.' },
+              ],
+            },
+          ],
+        });
+      }),
+    );
+    const { ctx, lines } = context();
+    expect(await run.results(ctx, { network: 'youtube', account: 'My channel', limit: '5' })).toBe(EXIT.ok);
+    expect(query).toBe(`?network=youtube&account_id=${YT}&limit=5`);
+    const text = lines.join('\n');
+    expect(text).toContain('youtube My channel, arrived Mon 30 Nov, 10:00 (Tbilisi time): 120 views, 4 likes, 1 comment, read Tue 1 Dec, 09:00 (Tbilisi time)  https://youtu.be/abc');
+    expect(text).toContain('x @me, arrived Mon 30 Nov, 10:00 (Tbilisi time): X gives no numbers.');
+    expect(text).toContain(`${P1}  “A clip with a second line”`);
+    expect(text).toContain('ask again in a minute');
+  });
+
+  it('refuses a limit over 50 and an unknown network before any call', async () => {
+    await expect(run.results(context().ctx, { limit: '51' })).rejects.toThrow(/from 1 to 50/);
+    await expect(run.results(context().ctx, { network: 'myspace' })).rejects.toThrow(/not a network here/);
+  });
+
+  it('sends --youtube-privacy as a choice of each YouTube account in the post, by network or by group', async () => {
+    const bodies: Record<string, unknown>[] = [];
+    server.use(
+      http.get(`${BASE}/v1/accounts`, () => HttpResponse.json(list)),
+      http.post(`${BASE}/v1/posts`, async ({ request }) => {
+        bodies.push((await request.json()) as Record<string, unknown>);
+        return HttpResponse.json(saved());
+      }),
+    );
+    const base = { text: 'A clip', draft: true, reference: 'r', 'youtube-privacy': 'unlisted' };
+    await run.post(context().ctx, { ...base, network: ['youtube', 'x'] });
+    await run.post(context().ctx, { ...base, group: 'video' });
+    for (const body of bodies) expect(body.choices).toEqual([{ account_id: YT, youtube: { privacy: 'unlisted' } }]);
+  });
+
+  it('refuses --youtube-privacy with no YouTube account in the post, or a word YouTube does not have', async () => {
+    server.use(http.get(`${BASE}/v1/accounts`, () => HttpResponse.json(list)));
+    const base = { text: 'hi', draft: true };
+    await expect(run.post(context().ctx, { ...base, network: 'x', 'youtube-privacy': 'private' })).rejects.toThrow(/needs a YouTube account/);
+    await expect(run.post(context().ctx, { ...base, network: 'youtube', 'youtube-privacy': 'friends' })).rejects.toThrow(/not a YouTube privacy/);
+  });
+});

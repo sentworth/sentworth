@@ -47,6 +47,13 @@ npx sentworth rules instagram
 npx sentworth upload ./clip.mp4   # png, jpg, gif, webp, mp4 or mov
 npx sentworth upload              # the drop page: anyone with its link can add files, so keep it private
 npx sentworth cancel <id>
+
+# How did my posts do: views, likes and comments of the last 30 days
+npx sentworth results
+npx sentworth results --network youtube --limit 20
+
+# A YouTube video only people with the link can watch
+npx sentworth post --text "Preview for the team" --picture ./clip.mp4 --network youtube --youtube-privacy unlisted --now
 ```
 
 Say where it goes with `--account` (an id or a name), `--network` or `--group`, and when with exactly one of `--at <time>`, `--next-usual-time`, `--now` or `--draft`. With none, or more than one, the tool refuses and sends nothing.

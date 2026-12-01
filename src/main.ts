@@ -42,7 +42,7 @@ const withCommon = (command: Command) =>
 
 const program = new Command('sentworth')
   .description('Schedule posts to your social accounts through Sentworth.')
-  .version('0.2.1')
+  .version('0.3.0')
   .addHelpText(
     'after',
     `
@@ -110,7 +110,8 @@ withCommon(
     .option('--now', 'send now')
     .option('--draft', 'save as a draft')
     .option('--reference <text>', 'reuse it to retry safely; one is made and printed when you give none')
-    .option('--made-with-ai', 'mark it "made with AI" on the networks that have the label'),
+    .option('--made-with-ai', 'mark it "made with AI" on the networks that have the label')
+    .option('--youtube-privacy <who>', 'who can watch a YouTube video: public (the default), unlisted or private'),
 ).action((options: Common & Record<string, unknown>) =>
   go(options, (ctx) =>
     run.post(ctx, {
@@ -118,6 +119,7 @@ withCommon(
       'next-usual-time': options.nextUsualTime === true,
       'time-zone': options.timeZone as string | undefined,
       'made-with-ai': options.madeWithAi === true,
+      'youtube-privacy': options.youtubePrivacy as string | undefined,
     }),
   ),
 );
@@ -141,6 +143,23 @@ withCommon(
     .option('--offset <n>', 'where the page starts'),
 ).action((options: Common & Record<string, unknown>) =>
   go(options, (ctx) => run.list(ctx, { ...options, 'made-by': options.madeBy })),
+);
+
+withCommon(
+  program
+    .command('results')
+    .description('Views, likes and comments of the posts that arrived in the last 30 days, newest first')
+    .option('--network <network>', 'only this network; more than once', collect)
+    .option('--account <id|name>', 'only this account; more than once', collect)
+    .option('--limit <n>', 'how many posts (1 to 50; 10 when left out)'),
+).action((options: Common & Record<string, unknown>) =>
+  go(options, (ctx) =>
+    run.results(ctx, {
+      network: options.network,
+      account: options.account,
+      limit: options.limit as string | undefined,
+    }),
+  ),
 );
 
 withCommon(

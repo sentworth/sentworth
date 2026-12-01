@@ -16,6 +16,7 @@ const COMMANDS = {
   list_accounts: '`sentworth accounts`',
   create_post: '`sentworth post`',
   create_upload_link: '`sentworth upload`',
+  list_results: '`sentworth results`',
   do_not_hand_over_again: 'a post that says so',
 };
 const rulesBlock = instructions
@@ -23,7 +24,8 @@ const rulesBlock = instructions
   .map((sentence) =>
     sentence
       .replace(/\(do_not_hand_over_again\)/g, '')
-      .replace(/\b(list_accounts|create_post|create_upload_link)\b/g, (name) => COMMANDS[name])
+      .replace(/\bcall list_results\b/g, 'run list_results')
+      .replace(/\b(list_accounts|create_post|create_upload_link|list_results)\b/g, (name) => COMMANDS[name])
       .replace(/\s+/g, ' ')
       .replace(/ ([.:])/g, '$1'),
   )
@@ -59,6 +61,8 @@ const LABELS = {
   dailyPosts: 'Posts per account in any 24 hours',
   gapMs: 'Gap between one video’s accounts',
   sameTextMs: 'Wait before the same text again',
+  privacy: 'Who can watch it',
+  sharedDailyUploads: 'Uploads a day, shared by everyone on Sentworth',
   types: 'Picture types',
   reel: 'Reel',
   story: 'Story',
