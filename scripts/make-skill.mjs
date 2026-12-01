@@ -8,6 +8,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFileSync(join(root, file), 'utf8');
 const rules = JSON.parse(read('data/network-rules.json'));
 const { instructions } = JSON.parse(read('data/instructions.json'));
+// The skill names the release it was made with: an unpinned `npx` runs whatever is newest, which scanners flag.
+const { version } = JSON.parse(read('package.json'));
 
 // The server's words name its tools; this tool's commands do the same jobs.
 const COMMANDS = {
@@ -108,6 +110,7 @@ const networks = Object.entries(rules)
   .join('\n\n');
 
 const text = read('scripts/skill-template.md')
+  .replaceAll('{{version}}', version)
   .replace('<!-- RULES -->', rulesBlock)
   .replace('<!-- NETWORKS -->', networks);
 
