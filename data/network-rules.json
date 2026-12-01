@@ -101,6 +101,12 @@
     "dailyPosts": null,
     "accountGapMs": null,
     "rules": {
+      "privacy": [
+        "public",
+        "unlisted",
+        "private"
+      ],
+      "sharedDailyUploads": 100,
       "titleLimit": 100,
       "descriptionBytes": 5000,
       "videoBytes": 1073741824,

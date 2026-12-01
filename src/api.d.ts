@@ -76,6 +76,26 @@ export interface paths {
         patch: operations["update_post"];
         trace?: never;
     };
+    "/v1/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How posts did
+         * @description Views, likes and comments of the person's posts that arrived in the last 30 days, newest first, for each account, with when they were read. X, TikTok and LinkedIn give no numbers. Numbers older than 30 minutes are read again: when `refreshing` is true, ask once more after a minute.
+         */
+        get: operations["list_results"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/uploads": {
         parameters: {
             query?: never;
@@ -220,6 +240,13 @@ export interface operations {
                                 handle: string | null;
                                 /** @enum {string} */
                                 state: "draft" | "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out" | "paused" | "reconnect" | "waiting_for_yes";
+                                numbers: {
+                                    views: number | null;
+                                    likes: number | null;
+                                    comments: number | null;
+                                    read_at: string;
+                                } | null;
+                                numbers_note: string | null;
                             }[];
                             do_not_hand_over_again: boolean;
                         }[];
@@ -293,6 +320,8 @@ export interface operations {
                         youtube?: {
                             title?: string;
                             made_for_kids?: boolean;
+                            /** @enum {string} */
+                            privacy?: "public" | "unlisted" | "private";
                             /** Format: uuid */
                             cover_media_id?: string;
                         };
@@ -368,6 +397,13 @@ export interface operations {
                                 due_at: string | null;
                                 ended_at: string | null;
                                 try_number: number;
+                                numbers: {
+                                    views: number | null;
+                                    likes: number | null;
+                                    comments: number | null;
+                                    read_at: string;
+                                } | null;
+                                numbers_note: string | null;
                             }[];
                             link: string | null;
                             do_not_hand_over_again: boolean;
@@ -471,6 +507,13 @@ export interface operations {
                             due_at: string | null;
                             ended_at: string | null;
                             try_number: number;
+                            numbers: {
+                                views: number | null;
+                                likes: number | null;
+                                comments: number | null;
+                                read_at: string;
+                            } | null;
+                            numbers_note: string | null;
                         }[];
                         link: string | null;
                         do_not_hand_over_again: boolean;
@@ -642,6 +685,8 @@ export interface operations {
                         youtube?: {
                             title?: string;
                             made_for_kids?: boolean;
+                            /** @enum {string} */
+                            privacy?: "public" | "unlisted" | "private";
                             /** Format: uuid */
                             cover_media_id?: string;
                         };
@@ -716,6 +761,13 @@ export interface operations {
                                 due_at: string | null;
                                 ended_at: string | null;
                                 try_number: number;
+                                numbers: {
+                                    views: number | null;
+                                    likes: number | null;
+                                    comments: number | null;
+                                    read_at: string;
+                                } | null;
+                                numbers_note: string | null;
                             }[];
                             link: string | null;
                             do_not_hand_over_again: boolean;
@@ -763,6 +815,56 @@ export interface operations {
                         status: number;
                         message: string;
                         data?: unknown;
+                    };
+                };
+            };
+        };
+    };
+    list_results: {
+        parameters: {
+            query?: {
+                network?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky")[];
+                account_id?: string[];
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        results: {
+                            post_id: string;
+                            text: string;
+                            made_by: {
+                                /** @enum {string} */
+                                kind: "person" | "assistant" | "program";
+                                name: string | null;
+                            };
+                            accounts: {
+                                account_id: string;
+                                /** @enum {string} */
+                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky";
+                                handle: string | null;
+                                link: string | null;
+                                arrived_at: string;
+                                numbers: {
+                                    views: number | null;
+                                    likes: number | null;
+                                    comments: number | null;
+                                    read_at: string;
+                                } | null;
+                                numbers_note: string | null;
+                            }[];
+                        }[];
+                        refreshing: boolean;
                     };
                 };
             };

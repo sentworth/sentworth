@@ -12,6 +12,7 @@ export type Saved = Ok<'create_post'>;
 export type PostList = Ok<'list_posts'>;
 export type Upload = Ok<'create_upload_link'>;
 export type Rules = Ok<'network_rules'>;
+export type Results = Ok<'list_results'>;
 
 export const NOT_CONFIRMED =
   'Sent, not confirmed: it may already be live. Don’t hand it over again.';
@@ -71,11 +72,33 @@ const accountLabel = (info: Info, id: string, network: string, handle: string | 
       ? `${network} ${info.accounts.get(id)?.name ?? ''}`
       : network;
 
+// One line of a list: a post's words on one row, cut at 60.
+const short = (words: string) => {
+  const text = words.replace(/\s+/g, ' ').trim();
+  return text.length > 60 ? `${text.slice(0, 57)}...` : text;
+};
+
+type Numbers = { views: number | null; likes: number | null; comments: number | null; read_at: string } | null;
+const count = (n: number, one: string) => `${String(n)} ${one}${n === 1 ? '' : 's'}`;
+
+// A network leaves out what it doesn't count; with no numbers, the note says why.
+function numbersWords(numbers: Numbers, note: string | null, zone: string | null | undefined): string | null {
+  if (!numbers) return note;
+  const said = [
+    numbers.views === null ? '' : count(numbers.views, 'view'),
+    numbers.likes === null ? '' : count(numbers.likes, 'like'),
+    numbers.comments === null ? '' : count(numbers.comments, 'comment'),
+  ].filter(Boolean);
+  return `${said.length ? said.join(', ') : 'No numbers'}, read ${wallClock(numbers.read_at, zone)}`;
+}
+
 // Whether the account list is needed to say a post in full: a time to show, a missing handle or a draft's accounts.
 export const needsInfoPost = (post: Post) =>
-  Boolean(post.time) || post.lines.some((l) => !l.handle) || (!post.lines.length && post.accounts.length > 0);
+  Boolean(post.time) ||
+  post.lines.some((l) => !l.handle || l.numbers) ||
+  (!post.lines.length && post.accounts.length > 0);
 export const needsInfoList = (data: PostList) =>
-  data.posts.some((p) => Boolean(p.time) || p.accounts.some((a) => !a.handle));
+  data.posts.some((p) => Boolean(p.time) || p.accounts.some((a) => !a.handle || a.numbers));
 
 export function printPost(post: Post, info: Info = NO_INFO): string {
   const out = [
@@ -94,6 +117,8 @@ export function printPost(post: Post, info: Info = NO_INFO): string {
     out.push(
       `  ${bits.join(', ')}${line.link ? `: ${line.link}` : ''}${line.reason ? ` (${line.reason})` : ''}`,
     );
+    const numbers = numbersWords(line.numbers, line.numbers_note, post.time_zone ?? info.zone);
+    if (numbers) out.push(`    ${numbers}`);
   }
   if (!post.lines.length && post.accounts.length)
     out.push(
@@ -150,14 +175,33 @@ export function printList(data: PostList, info: Info = NO_INFO): string {
   if (!data.posts.length) return 'No posts match.';
   const out = data.posts.map((p) => {
     const where = p.accounts.map((a) => accountLabel(info, a.account_id, a.network, a.handle)).join(', ');
-    const text = p.text.length > 60 ? `${p.text.slice(0, 57)}...` : p.text;
-    return `${p.id}  ${word(p.word)}  ${p.time ? wallClock(p.time, info.zone) : 'no time'}  ${where}  “${text}”${p.do_not_hand_over_again ? '  [Sent, not confirmed: don’t hand it over again]' : ''}`;
+    const text = short(p.text);
+    const numbers = p.accounts
+      .filter((a) => a.numbers)
+      .map((a) => `\n    ${accountLabel(info, a.account_id, a.network, a.handle)}: ${numbersWords(a.numbers, null, info.zone) ?? ''}`);
+    return `${p.id}  ${word(p.word)}  ${p.time ? wallClock(p.time, info.zone) : 'no time'}  ${where}  “${text}”${p.do_not_hand_over_again ? '  [Sent, not confirmed: don’t hand it over again]' : ''}${numbers.join('')}`;
   });
   out.push(
     data.next_offset === null
       ? `${String(data.total)} in all.`
       : `${String(data.total)} in all. More: --offset ${String(data.next_offset)}.`,
   );
+  return out.join('\n');
+}
+
+export function printResults(data: Results, info: Info = NO_INFO): string {
+  if (!data.results.length) return 'No posts arrived in the last 30 days.';
+  const out = data.results.flatMap((r) => {
+    const text = short(r.text);
+    return [
+      `${r.post_id}  “${text}”`,
+      ...r.accounts.map(
+        (a) =>
+          `  ${accountLabel(info, a.account_id, a.network, a.handle)}, arrived ${wallClock(a.arrived_at, info.zone)}: ${numbersWords(a.numbers, a.numbers_note, info.zone) ?? 'no numbers'}${a.link ? `  ${a.link}` : ''}`,
+      ),
+    ];
+  });
+  if (data.refreshing) out.push('Fresh numbers are being read: ask again in a minute.');
   return out.join('\n');
 }
 
@@ -190,6 +234,8 @@ const LABELS: Record<string, string> = {
   dailyPosts: 'Posts per account in any 24 hours',
   gapMs: 'Gap between one video’s accounts',
   sameTextMs: 'Wait before the same text again',
+  privacy: 'Who can watch it',
+  sharedDailyUploads: 'Uploads a day, shared by everyone on Sentworth',
   types: 'Picture types',
   reel: 'Reel',
   story: 'Story',

@@ -1,19 +1,19 @@
 ---
 name: sentworth
-description: Schedule, draft, look up and cancel social posts (X, Instagram, TikTok, Facebook, Threads, YouTube, LinkedIn, Bluesky) through Sentworth with the `sentworth` command-line tool. Use when the person asks to post, schedule or draft something to their social accounts, to post a thread, to attach pictures or a video, or to check how a post went.
+description: Schedule, draft, look up and cancel social posts (X, Instagram, TikTok, Facebook, Threads, YouTube, LinkedIn, Bluesky) through Sentworth with the `sentworth` command-line tool. Use when the person asks to post, schedule or draft something to their social accounts, to post a thread, to attach pictures or a video, to check how a post went, or to ask how their posts did (views, likes and comments).
 ---
 
 # Sentworth
 
-Sentworth hands posts to the social accounts a person connected. You use it with the `sentworth` command (`npx sentworth@0.2.1`) and the person's key. You never connect accounts, approve posts or touch billing: the person does that in Sentworth.
+Sentworth hands posts to the social accounts a person connected. You use it with the `sentworth` command (`npx sentworth@0.3.0`) and the person's key. You never connect accounts, approve posts or touch billing: the person does that in Sentworth.
 
 ## Set up
 
-1. The person makes a key in Sentworth: they open Assistants and programs, choose Skill and command line, and press Make a key. Then they run `npx sentworth@0.2.1` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
-2. Nothing else to install (Node 22 or newer): run `npx sentworth@0.2.1 <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` or `--url` changes it, and it must be `https` (only `localhost` and `127.0.0.1` may use `http`): any other address is refused before a call, so the key never travels unencrypted.
-3. Check it works with `npx sentworth@0.2.1 accounts`. "No key" means the person hasn't run `npx sentworth@0.2.1` yet.
+1. The person makes a key in Sentworth: they open Assistants and programs, choose Skill and command line, and press Make a key. Then they run `npx sentworth@0.3.0` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
+2. Nothing else to install (Node 22 or newer): run `npx sentworth@0.3.0 <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` or `--url` changes it, and it must be `https` (only `localhost` and `127.0.0.1` may use `http`): any other address is refused before a call, so the key never travels unencrypted.
+3. Check it works with `npx sentworth@0.3.0 accounts`. "No key" means the person hasn't run `npx sentworth@0.3.0` yet.
 
-Keep the `@0.2.1` on every command: this skill and that release of the tool were made together, and a pinned version can't change under you.
+Keep the `@0.3.0` on every command: this skill and that release of the tool were made together, and a pinned version can't change under you.
 
 ## Commands
 
@@ -27,8 +27,10 @@ Every command takes `--json` for a program to read, and `--key` / `--url`.
   - When: exactly one of `--at "2026-11-20T09:30"` (with `--time-zone` if not the person's), `--next-usual-time`, `--now` or `--draft`. With none or more than one the command refuses.
   - `--reference <text>`: if the command fails or times out, run it again with the same reference and one post is made, not two. When you give none, a fresh one is made and printed.
   - `--made-with-ai`: only when the person says the post is made with AI.
-- `sentworth get <id>` shows a post's state and each account's result.
-- `sentworth list` lists posts, newest first (`--tab`, `--state`, `--network`, `--made-by`, `--words`, `--from`, `--to`, `--limit`, `--offset`).
+  - `--youtube-privacy <public|unlisted|private>`: who can watch a YouTube video. Left out, it is public. Give it only when the person says unlisted or private.
+- `sentworth get <id>` shows a post's state and each account's result, with its views, likes and comments once they were read.
+- `sentworth list` lists posts, newest first (`--tab`, `--state`, `--network`, `--made-by`, `--words`, `--from`, `--to`, `--limit`, `--offset`), with the same numbers.
+- `sentworth results` answers "how did my posts do": the posts that arrived in the last 30 days, newest first, each account with its views, likes and comments and when they were read (`--network`, `--account`, `--limit` up to 50; 10 when left out). Instagram, Facebook, Threads, YouTube and Bluesky give numbers; X, TikTok and LinkedIn give none, and the line says so. The first read is about an hour after a post arrives. Numbers older than 30 minutes are read again when you ask: when the answer says so, ask once more a minute later, not sooner.
 - `sentworth upload <file>` uploads a picture or video (png, jpg, gif, webp, mp4, mov; a picture up to 50 MB) and prints its media id. With no file it prints the person's drop link: anyone with that link can add files, so keep it private.
 - `sentworth rules <network>` prints one network's rules.
 - `sentworth cancel <id>` cancels a post that has not started sending, the person's own included.
@@ -48,16 +50,17 @@ Exit codes: 0 done, 1 refused (the words say why), 2 wrong arguments, 3 key not 
 - Any TikTok or YouTube choice left out takes its default.
 - To connect or reconnect an account, the person opens Accounts in Sentworth.
 - To learn how a post went, ask at most once a minute.
+- For views, likes and comments, run `sentworth results`.
 
 ## Example
 
 A two-part thread to two accounts at 9:30 in the person's time zone:
 
 ```
-npx sentworth@0.2.1 accounts
-npx sentworth@0.2.1 post --part "We shipped the new editor." --part "Here is what changed:" \
+npx sentworth@0.3.0 accounts
+npx sentworth@0.3.0 post --part "We shipped the new editor." --part "Here is what changed:" \
   --account @sentworth_x --account sentworth.bsky.social --at "2026-11-20T09:30"
-npx sentworth@0.2.1 get <id from the answer>
+npx sentworth@0.3.0 get <id from the answer>
 ```
 
 ## Each network's rules
@@ -134,6 +137,8 @@ Read these before you write for a network. They are generated from Sentworth's o
 ### YouTube (`youtube`)
 
 - One part only: no thread and no first comment.
+- Who can watch it: public, unlisted, private
+- Uploads a day, shared by everyone on Sentworth: 100
 - Most characters in the title: 100
 - Longest description: 5000 bytes
 - Biggest video: 1 GB

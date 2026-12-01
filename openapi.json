@@ -434,6 +434,14 @@
                             "made_for_kids": {
                               "type": "boolean"
                             },
+                            "privacy": {
+                              "type": "string",
+                              "enum": [
+                                "public",
+                                "unlisted",
+                                "private"
+                              ]
+                            },
                             "cover_media_id": {
                               "type": "string",
                               "format": "uuid",
@@ -737,6 +745,52 @@
                               },
                               "try_number": {
                                 "type": "number"
+                              },
+                              "numbers": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "views": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      },
+                                      "likes": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      },
+                                      "comments": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      },
+                                      "read_at": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "views",
+                                      "likes",
+                                      "comments",
+                                      "read_at"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "numbers_note": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
                               }
                             },
                             "required": [
@@ -750,7 +804,9 @@
                               "link",
                               "due_at",
                               "ended_at",
-                              "try_number"
+                              "try_number",
+                              "numbers",
+                              "numbers_note"
                             ],
                             "additionalProperties": false
                           }
@@ -1203,13 +1259,61 @@
                                     "reconnect",
                                     "waiting_for_yes"
                                   ]
+                                },
+                                "numbers": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "views": {
+                                          "type": [
+                                            "number",
+                                            "null"
+                                          ]
+                                        },
+                                        "likes": {
+                                          "type": [
+                                            "number",
+                                            "null"
+                                          ]
+                                        },
+                                        "comments": {
+                                          "type": [
+                                            "number",
+                                            "null"
+                                          ]
+                                        },
+                                        "read_at": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "views",
+                                        "likes",
+                                        "comments",
+                                        "read_at"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "numbers_note": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
                                 "account_id",
                                 "network",
                                 "handle",
-                                "state"
+                                "state",
+                                "numbers",
+                                "numbers_note"
                               ],
                               "additionalProperties": false
                             }
@@ -1449,6 +1553,52 @@
                           },
                           "try_number": {
                             "type": "number"
+                          },
+                          "numbers": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "views": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "likes": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "comments": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "read_at": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "views",
+                                  "likes",
+                                  "comments",
+                                  "read_at"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "numbers_note": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -1462,7 +1612,9 @@
                           "link",
                           "due_at",
                           "ended_at",
-                          "try_number"
+                          "try_number",
+                          "numbers",
+                          "numbers_note"
                         ],
                         "additionalProperties": false
                       }
@@ -2027,6 +2179,14 @@
                             "made_for_kids": {
                               "type": "boolean"
                             },
+                            "privacy": {
+                              "type": "string",
+                              "enum": [
+                                "public",
+                                "unlisted",
+                                "private"
+                              ]
+                            },
                             "cover_media_id": {
                               "type": "string",
                               "format": "uuid",
@@ -2325,6 +2485,52 @@
                               },
                               "try_number": {
                                 "type": "number"
+                              },
+                              "numbers": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "views": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      },
+                                      "likes": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      },
+                                      "comments": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      },
+                                      "read_at": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "views",
+                                      "likes",
+                                      "comments",
+                                      "read_at"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "numbers_note": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
                               }
                             },
                             "required": [
@@ -2338,7 +2544,9 @@
                               "link",
                               "due_at",
                               "ended_at",
-                              "try_number"
+                              "try_number",
+                              "numbers",
+                              "numbers_note"
                             ],
                             "additionalProperties": false
                           }
@@ -2516,6 +2724,231 @@
                       ]
                     }
                   ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/results": {
+      "get": {
+        "operationId": "list_results",
+        "summary": "How posts did",
+        "description": "Views, likes and comments of the person's posts that arrived in the last 30 days, newest first, for each account, with when they were read. X, TikTok and LinkedIn give no numbers. Numbers older than 30 minutes are read again: when `refreshing` is true, ask once more after a minute.",
+        "parameters": [
+          {
+            "name": "network",
+            "in": "query",
+            "schema": {
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "x",
+                  "instagram",
+                  "tiktok",
+                  "facebook",
+                  "threads",
+                  "youtube",
+                  "linkedin",
+                  "bluesky"
+                ]
+              }
+            },
+            "style": "form",
+            "explode": true,
+            "allowEmptyValue": true,
+            "allowReserved": true
+          },
+          {
+            "name": "account_id",
+            "in": "query",
+            "schema": {
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "style": "form",
+            "explode": true,
+            "allowEmptyValue": true,
+            "allowReserved": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "default": 10,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "allowEmptyValue": true,
+            "allowReserved": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "post_id": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "made_by": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "person",
+                                  "assistant",
+                                  "program"
+                                ]
+                              },
+                              "name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "name"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "accounts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "account_id": {
+                                  "type": "string"
+                                },
+                                "network": {
+                                  "type": "string",
+                                  "enum": [
+                                    "x",
+                                    "instagram",
+                                    "tiktok",
+                                    "facebook",
+                                    "threads",
+                                    "youtube",
+                                    "linkedin",
+                                    "bluesky"
+                                  ]
+                                },
+                                "handle": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "link": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "arrived_at": {
+                                  "type": "string"
+                                },
+                                "numbers": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "views": {
+                                          "type": [
+                                            "number",
+                                            "null"
+                                          ]
+                                        },
+                                        "likes": {
+                                          "type": [
+                                            "number",
+                                            "null"
+                                          ]
+                                        },
+                                        "comments": {
+                                          "type": [
+                                            "number",
+                                            "null"
+                                          ]
+                                        },
+                                        "read_at": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "views",
+                                        "likes",
+                                        "comments",
+                                        "read_at"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "numbers_note": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "account_id",
+                                "network",
+                                "handle",
+                                "link",
+                                "arrived_at",
+                                "numbers",
+                                "numbers_note"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "post_id",
+                          "text",
+                          "made_by",
+                          "accounts"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "refreshing": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "results",
+                    "refreshing"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
