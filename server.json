@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.sentworth/sentworth",
+  "title": "Sentworth",
+  "description": "Schedule posts to your social accounts from an assistant: X, Instagram, TikTok, LinkedIn and more.",
+  "version": "0.1.0",
+  "websiteUrl": "https://sentworth.com",
+  "repository": {
+    "url": "https://github.com/sentworth/sentworth",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://sentworth.com/mcp"
+    }
+  ]
+}

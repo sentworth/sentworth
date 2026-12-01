@@ -8,6 +8,8 @@
 
 Nothing here connects accounts, approves posts or touches billing: you do that in Sentworth.
 
+![Claude hands a post to Sentworth, and the Posts list shows it as scheduled](https://sentworth.com/films/as-claude-r4-poster.jpg)
+
 ## The command line
 
 You need a key. In Sentworth, open Assistants and programs, choose Skill and command line, and press Make a key. Then run the tool once and paste it:
