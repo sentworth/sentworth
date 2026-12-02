@@ -64,7 +64,7 @@ npx sentworth results --network youtube --limit 20
 npx sentworth post --text "Preview for the team" --picture ./clip.mp4 --network youtube --youtube-privacy unlisted --now
 ```
 
-`--no-signature` leaves your own signature off a post. There is no flag for a first comment: where the second part is a first comment (`npx sentworth rules instagram`), give it as `--part`. `update` takes the same flags as `post` except `--reference`, and the time is optional; changing only the words keeps the files, and `--picture` replaces them.
+`--no-signature` leaves your own signature off a post. `--first-comment "words"` (with `--text`) puts a first comment under the post where a second part is one (`npx sentworth rules instagram`), and is refused where it would make a thread. `update` takes the same flags as `post` except `--reference`, and the time is optional; changing only the words keeps the files, and `--picture` replaces them.
 
 Say where it goes with `--account` (an id or a name), `--network` or `--group`, and when with exactly one of `--at <time>`, `--next-usual-time`, `--now` or `--draft`. With none, or more than one, the tool refuses and sends nothing.
 

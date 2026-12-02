@@ -94,9 +94,10 @@ export type PostFlags = TimeFlags & {
   'made-with-ai'?: boolean;
   'youtube-privacy'?: string;
   'no-signature'?: boolean;
+  'first-comment'?: string;
 };
 
-export type UpdateFlags = Omit<PostFlags, 'reference'>;
+export type UpdateFlags = Omit<PostFlags, 'reference' | 'first-comment'>;
 
 export const NETWORKS = [
   'x',
@@ -159,9 +160,16 @@ function readContent(flags: PostFlags) {
   const long = alts.findIndex((one) => one.length > ALT_TEXT_LIMIT);
   if (long >= 0)
     throw usage(`Description ${String(long + 1)} is ${String(alts[long]?.length)} characters; the most is ${String(ALT_TEXT_LIMIT)}.`);
+  const firstComment = flags['first-comment'];
+  if (firstComment !== undefined) {
+    if (parts.length) throw usage('--first-comment goes with --text. In a thread, give the comment as the second --part.');
+    if (flags.text === undefined && !media.length) throw usage('--first-comment needs a post to sit under: give --text or --picture.');
+    if (firstComment.trim() === '') throw usage('--first-comment can’t be empty.');
+  }
   return {
     parts,
     text: flags.text,
+    firstComment,
     media,
     alts,
     accounts: many(flags.account),

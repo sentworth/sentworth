@@ -110,6 +110,7 @@ withCommon(
     .option('--next-usual-time', 'the next of your usual times')
     .option('--now', 'send now')
     .option('--draft', 'save as a draft')
+    .option('--first-comment <words>', 'a first comment under the post, on the networks where a second part is one (see rules)')
     .option('--reference <text>', 'reuse it to retry safely; one is made and printed when you give none')
     .option('--made-with-ai', 'mark it "made with AI" on the networks that have the label')
     .option('--youtube-privacy <who>', 'who can watch a YouTube video: public (the default), unlisted or private')
@@ -118,6 +119,7 @@ withCommon(
   go(options, (ctx) =>
     run.post(ctx, {
       ...options,
+      'first-comment': options.firstComment as string | undefined,
       'next-usual-time': options.nextUsualTime === true,
       'time-zone': options.timeZone as string | undefined,
       'made-with-ai': options.madeWithAi === true,

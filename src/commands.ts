@@ -90,7 +90,32 @@ async function checkGroup(ctx: Context, name: string) {
   const found = groups.some(
     (g) => g.name.toLowerCase() === name.toLowerCase() && g.account_ids.some((id) => connected.has(id)),
   );
-  if (!found) throw usage(`There is no group "${name}" with connected accounts.`);
+  if (found) return;
+  const usable = groups.filter((g) => g.account_ids.some((id) => connected.has(id))).map((g) => g.name);
+  throw usage(
+    `There is no group "${name}" with connected accounts. ${usable.length ? `Your groups: ${usable.join(', ')}.` : 'You have no groups with connected accounts.'}`,
+  );
+}
+
+// A second part is a first comment on some networks and a reply in a thread on others, so the flag is refused where it would make a thread.
+async function checkFirstComment(ctx: Context, where: { accountIds?: string[]; networks: string[]; group?: string }) {
+  const { accounts: all, groups } = unwrap(await ctx.client.GET('/v1/accounts'));
+  const inGroup = new Set(
+    groups.filter((g) => g.name.toLowerCase() === where.group?.toLowerCase()).flatMap((g) => g.account_ids),
+  );
+  const networks = new Set<string>(where.networks);
+  for (const a of all) if (where.accountIds?.includes(a.id) || inGroup.has(a.id)) networks.add(a.network);
+  const other: string[] = [];
+  for (const network of networks) {
+    const rules = unwrap(
+      await ctx.client.GET('/v1/networks/{network}/rules', { params: { path: { network: network as never } } }),
+    );
+    if (rules.networks.some((one) => one.replies !== 'first_comment')) other.push(network);
+  }
+  if (other.length)
+    throw usage(
+      `--first-comment only works where a second part is a first comment, which ${other.join(', ')} ${other.length === 1 ? 'is' : 'are'} not (see “sentworth rules <network>”). Leave ${other.length === 1 ? 'it' : 'them'} out, or give the words as --part.`,
+    );
 }
 
 // "Who can watch it" is a choice of each YouTube account in the post, so the accounts are looked up first.
@@ -142,10 +167,13 @@ export async function post(ctx: Context, flags: PostFlags) {
         group: read.group,
       })
     : undefined;
+  if (read.firstComment !== undefined)
+    await checkFirstComment(ctx, { accountIds: account_ids, networks: read.networks, group: read.group });
   const media = await mediaIds(ctx, read.media, read.alts);
-  const words = read.parts.length
+  const parts = read.firstComment !== undefined ? [read.text ?? '', read.firstComment] : read.parts;
+  const words = parts.length
     ? {
-        parts: read.parts.map((text, i) => ({
+        parts: parts.map((text, i) => ({
           text,
           ...(i === 0 && media.length ? { media } : {}),
         })),
@@ -328,7 +356,13 @@ export async function rules(ctx: Context, network: string | undefined) {
 export async function cancel(ctx: Context, id: string | undefined) {
   if (!id) throw usage('Give the post’s id: sentworth cancel <id>.');
   checkPostId(id);
-  unwrap(await ctx.client.DELETE('/v1/posts/{id}', { params: { path: { id } } }));
+  const answer = await ctx.client.DELETE('/v1/posts/{id}', { params: { path: { id } } });
+  // Cancelling twice is done, not a failure: a retry after a lost answer must not stop a script.
+  if ((answer.error as { code?: unknown } | undefined)?.code === 'already_cancelled') {
+    show(ctx, { done: true, already_cancelled: true }, `Post ${id} was already cancelled.`);
+    return EXIT.ok;
+  }
+  unwrap(answer);
   show(ctx, { done: true }, `Cancelled post ${id}.`);
   return EXIT.ok;
 }

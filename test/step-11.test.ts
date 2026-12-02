@@ -128,7 +128,7 @@ describe('update: change a post through PATCH /v1/posts/{id}', () => {
     seen.patch = undefined;
     const error = await caught(() => run.update(context().ctx, ID, { group: 'Empty' }));
     expect(error?.exit).toBe(EXIT.usage);
-    expect(error?.message).toBe('There is no group "Empty" with connected accounts.');
+    expect(error?.message).toBe('There is no group "Empty" with connected accounts. Your groups: Team.');
     expect(seen.patch).toBeUndefined();
   });
 
@@ -224,7 +224,7 @@ describe('an unknown --group is a wrong argument, like an unknown --account', ()
     for (const group of ['Nobody', 'Empty']) {
       const error = await caught(() => run.post(context().ctx, { text: 'hi', group, draft: true }));
       expect(error?.exit).toBe(EXIT.usage);
-      expect(error?.message).toBe(`There is no group "${group}" with connected accounts.`);
+      expect(error?.message).toBe(`There is no group "${group}" with connected accounts. Your groups: Team.`);
     }
     const account = await caught(() => run.post(context().ctx, { text: 'hi', account: 'nobody', draft: true }));
     expect(account?.exit).toBe(EXIT.usage);
@@ -334,5 +334,67 @@ describe('exit 6: Sent, not confirmed', () => {
     expect(await run.get(context().ctx, ID)).toBe(EXIT.notConfirmed);
     server.use(http.get(`${BASE}/v1/posts/${ID}`, () => HttpResponse.json(post({ lines: [{ ...line, state: 'arrived' }] }))));
     expect(await run.get(context().ctx, ID)).toBe(EXIT.ok);
+  });
+});
+
+describe('--first-comment, a second cancel and an unknown group', () => {
+  const rules = (replies: string) => ({ networks: [{ replies }] });
+
+  it('hands the comment in as the second part where a second part is a first comment', async () => {
+    let body: Record<string, unknown> | undefined;
+    server.use(
+      http.get(`${BASE}/v1/accounts`, () => HttpResponse.json(accountsAnswer())),
+      http.get(`${BASE}/v1/networks/instagram/rules`, () => HttpResponse.json(rules('first_comment'))),
+      http.post(`${BASE}/v1/posts`, async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(saved());
+      }),
+    );
+    const code = await run.post(context().ctx, {
+      text: 'The post', 'first-comment': 'Link in bio', network: 'instagram', draft: true,
+    });
+    expect(code).toBe(EXIT.ok);
+    expect(body?.parts).toEqual([{ text: 'The post' }, { text: 'Link in bio' }]);
+  });
+
+  it('refuses the comment, before anything is sent, where a second part would be a thread', async () => {
+    server.use(
+      http.get(`${BASE}/v1/accounts`, () => HttpResponse.json(accountsAnswer())),
+      http.get(`${BASE}/v1/networks/x/rules`, () => HttpResponse.json(rules('thread'))),
+    );
+    const error = await caught(() =>
+      run.post(context().ctx, { text: 'The post', 'first-comment': 'More', account: A1, draft: true }),
+    );
+    expect(error?.exit).toBe(EXIT.usage);
+    expect(error?.message).toMatch(/--first-comment only works where a second part is a first comment, which x is not/);
+  });
+
+  it('refuses the comment beside --part, and an empty one', async () => {
+    const both = await caught(() =>
+      run.post(context().ctx, { part: ['One', 'Two'], 'first-comment': 'More', network: 'instagram', draft: true }),
+    );
+    expect(both?.exit).toBe(EXIT.usage);
+    const empty = await caught(() =>
+      run.post(context().ctx, { text: 'The post', 'first-comment': ' ', network: 'instagram', draft: true }),
+    );
+    expect(empty?.message).toBe('--first-comment can’t be empty.');
+  });
+
+  it('treats a post that was already cancelled as done', async () => {
+    server.use(
+      http.delete(`${BASE}/v1/posts/${ID}`, () =>
+        HttpResponse.json({ code: 'already_cancelled', message: 'This post was already cancelled.' }, { status: 409 }),
+      ),
+    );
+    const { ctx, lines } = context();
+    expect(await run.cancel(ctx, ID)).toBe(EXIT.ok);
+    expect(lines[0]).toBe(`Post ${ID} was already cancelled.`);
+  });
+
+  it('names the person’s groups when the group asked for is not one of them', async () => {
+    server.use(http.get(`${BASE}/v1/accounts`, () => HttpResponse.json(accountsAnswer())));
+    const error = await caught(() => run.post(context().ctx, { text: 'x', group: 'Nope', draft: true }));
+    expect(error?.exit).toBe(EXIT.usage);
+    expect(error?.message).toBe('There is no group "Nope" with connected accounts. Your groups: Team.');
   });
 });
