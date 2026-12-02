@@ -43,9 +43,14 @@ npx sentworth post --text "New screenshots" --picture ./shot.png --alt "The cale
 # A draft, to look at in Sentworth first
 npx sentworth post --text "Not yet" --network linkedin --draft
 
+# Change a scheduled post or a draft: give only what changes
+npx sentworth update <id> --text "Better words" --at 2026-11-21T09:30
+npx sentworth update <id> --no-signature
+
 # What happened to it
 npx sentworth get <id>
 npx sentworth list --state did_not_arrive --network x
+npx sentworth list --state will_not_go_out   # cancelled posts too
 npx sentworth rules instagram
 npx sentworth upload ./clip.mp4   # png, jpg, gif, webp, mp4 or mov
 npx sentworth upload              # the drop page: anyone with its link can add files, so keep it private
@@ -59,13 +64,15 @@ npx sentworth results --network youtube --limit 20
 npx sentworth post --text "Preview for the team" --picture ./clip.mp4 --network youtube --youtube-privacy unlisted --now
 ```
 
+`--no-signature` leaves your own signature off a post. There is no flag for a first comment: where the second part is a first comment (`npx sentworth rules instagram`), give it as `--part`. `update` takes the same flags as `post` except `--reference`, and the time is optional; changing only the words keeps the files, and `--picture` replaces them.
+
 Say where it goes with `--account` (an id or a name), `--network` or `--group`, and when with exactly one of `--at <time>`, `--next-usual-time`, `--now` or `--draft`. With none, or more than one, the tool refuses and sends nothing.
 
 **Retrying.** Every `post` carries a reference. Give `--reference <text>` and run the same command again after a failure: one post is made, not two, and the second answer says "Already handed in". With no `--reference` a fresh one is made and printed, so you can reuse it.
 
 **Sent, not confirmed.** When a network didn't confirm that a post arrived, the tool says so and adds "Don’t hand it over again": it may already be live. Check the network before you retry it.
 
-When a network would refuse a post, the tool prints every reason (each problem's line) and exits 1, so the post can be fixed. Wrong input (a network, tab, state or id that does not exist, a number out of range, an empty or unsupported file, a picture over 50 MB, an unknown command, an address that is not `https`) is checked on your computer before any call: one plain line and exit 2. Times print as the clock in your own time zone, such as `Sat 20 Mar 2027, 10:00 (Tbilisi time)`. If Sentworth says "slow down" and asks for 5 seconds or less, the tool waits and tries once more by itself.
+When a network would refuse a post, the tool prints every reason (each problem's line) and exits 1, so the post can be fixed. Wrong input (a network, tab, state, group or id that does not exist, a post that is not there ("This post is not here."), a number out of range, an empty or unsupported file, a picture over 50 MB, an unknown command, an address that is not `https`) is checked on your computer before any call: one plain line and exit 2. Times print as the clock in your own time zone, such as `Sat 20 Mar 2027, 10:00 (Tbilisi time)`. If Sentworth says "slow down" and asks for 5 seconds or less, the tool waits and tries once more by itself.
 
 `--json` prints JSON for a program: the answer on success and, when a call fails, Sentworth's error body on stdout (times stay as exact instants). Exit codes: 0 done, 1 refused, 2 wrong arguments, 3 key not accepted, 4 slow down, 5 could not reach Sentworth, 6 a post is "Sent, not confirmed".
 

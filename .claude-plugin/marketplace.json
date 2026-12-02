@@ -6,7 +6,7 @@
     {
       "name": "sentworth",
       "source": "./",
-      "description": "The Sentworth skill and connector: schedule, draft and look up posts on X, Instagram, TikTok, Facebook, Threads, YouTube, LinkedIn and Bluesky."
+      "description": "The Sentworth skill and connector: schedule, draft and look up posts on X, Instagram, TikTok, Facebook, Threads, YouTube, LinkedIn, Bluesky and Telegram channels."
     }
   ]
 }
