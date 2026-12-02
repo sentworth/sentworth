@@ -383,12 +383,15 @@ describe('--first-comment, a second cancel and an unknown group', () => {
   it('treats a post that was already cancelled as done', async () => {
     server.use(
       http.delete(`${BASE}/v1/posts/${ID}`, () =>
-        HttpResponse.json({ code: 'already_cancelled', message: 'This post was already cancelled.' }, { status: 409 }),
+        HttpResponse.json({ done: true, already_cancelled: true }),
       ),
     );
     const { ctx, lines } = context();
     expect(await run.cancel(ctx, ID)).toBe(EXIT.ok);
     expect(lines[0]).toBe(`Post ${ID} was already cancelled.`);
+    const json = context(true);
+    expect(await run.cancel(json.ctx, ID)).toBe(EXIT.ok);
+    expect(JSON.parse(json.lines[0] ?? '')).toEqual({ done: true, already_cancelled: true });
   });
 
   it('names the person’s groups when the group asked for is not one of them', async () => {

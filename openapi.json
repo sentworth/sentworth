@@ -2067,7 +2067,7 @@
       "delete": {
         "operationId": "cancel_post",
         "summary": "Cancel a post",
-        "description": "Cancels any of the person's posts while it has not gone out, the ones they wrote themselves included. On a repeat it cancels this turn; send every_turn: true in the body to cancel this turn and every one after it in one call.",
+        "description": "Cancels any of the person's posts while it has not gone out, the ones they wrote themselves included. On a repeat it cancels this turn; send every_turn: true in the body to cancel this turn and every one after it in one call. Cancelling a post that is already cancelled is done too: the answer adds already_cancelled: true, so a retry is safe. With every_turn it is refused while a later turn is still due; cancel from that turn.",
         "parameters": [
           {
             "name": "id",
@@ -2104,6 +2104,9 @@
                   "type": "object",
                   "properties": {
                     "done": {
+                      "type": "boolean"
+                    },
+                    "already_cancelled": {
                       "type": "boolean"
                     }
                   },
