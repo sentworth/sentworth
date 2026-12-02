@@ -42,7 +42,7 @@ const withCommon = (command: Command) =>
 
 const program = new Command('sentworth')
   .description('Schedule posts to your social accounts through Sentworth.')
-  .version('0.3.0')
+  .version('0.4.0')
   .addHelpText(
     'after',
     `
@@ -173,7 +173,7 @@ withCommon(
   program
     .command('rules')
     .description('Print a network’s rules: lengths, files, replies, gaps, daily posts')
-    .argument('<network>', 'x, instagram, tiktok, facebook, threads, youtube, linkedin or bluesky'),
+    .argument('<network>', 'x, instagram, tiktok, facebook, threads, youtube, linkedin, bluesky or telegram'),
 ).action((network: string, options: Common) => go(options, (ctx) => run.rules(ctx, network)));
 
 withCommon(

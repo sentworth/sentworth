@@ -51,6 +51,9 @@ const LABELS = {
   gifBytes: 'Biggest GIF',
   photoBytes: 'Biggest photo',
   pictureBytes: 'Biggest picture',
+  captionLimit: 'Most characters under a picture or video',
+  pictureSides: 'Most pixels, width and height added',
+  pictureRatio: 'Longest side over shortest side',
   videoBytes: 'Biggest video',
   bytes: 'Biggest file',
   shortestMs: 'Shortest video',
@@ -68,8 +71,11 @@ const LABELS = {
   story: 'Story',
 };
 
+// Where one network means something else by a key.
+const OWN_LABELS = { telegram: { gapMs: 'Gap between messages in a channel' } };
+
 const split = (key) => key.replace(/([A-Z])/g, ' $1').toLowerCase();
-const label = (key) => LABELS[key] ?? split(key).replace(/^./, (c) => c.toUpperCase());
+const label = (key, id) => OWN_LABELS[id]?.[key] ?? LABELS[key] ?? split(key).replace(/^./, (c) => c.toUpperCase());
 
 function size(bytes) {
   const mb = bytes / 1024 ** 2;
@@ -90,11 +96,11 @@ function value(key, v) {
   }
   return String(v);
 }
-function lines(object, indent = '') {
+function lines(object, indent = '', id = '') {
   return Object.entries(object).flatMap(([key, v]) =>
     v !== null && typeof v === 'object' && !Array.isArray(v)
-      ? [`${indent}- ${label(key)}:`, ...lines(v, `${indent}  `)]
-      : [`${indent}- ${label(key)}: ${value(key, v)}`],
+      ? [`${indent}- ${label(key, id)}:`, ...lines(v, `${indent}  `, id)]
+      : [`${indent}- ${label(key, id)}: ${value(key, v)}`],
   );
 }
 
@@ -106,10 +112,11 @@ const REPLIES = {
 
 const networks = Object.entries(rules)
   .map(([id, n]) => {
-    const out = [`### ${n.name} (\`${id}\`)`, '', `- ${REPLIES[n.replies]}`];
+    const replies = id === 'telegram' ? 'The second part goes as a second message in the channel; later parts are not sent.' : REPLIES[n.replies];
+    const out = [`### ${n.name} (\`${id}\`)`, '', `- ${replies}`];
     if (n.partGapMs) out.push(`- Gap between parts: ${span(n.partGapMs)}.`);
     if (n.accountGapMs) out.push(`- This network's accounts for one post go ${span(n.accountGapMs)} apart.`);
-    return [...out, ...lines(n.rules)].join('\n');
+    return [...out, ...lines(n.rules, '', id)].join('\n');
   })
   .join('\n\n');
 
