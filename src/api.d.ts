@@ -991,7 +991,15 @@ export interface operations {
                             part_gap_ms: number | null;
                             daily_posts: number | null;
                             account_gap_ms: number | null;
+                            daily_posts_note?: string;
+                            gap_between_parts_seconds: number | null;
+                            posts_per_day: number | null;
+                            posts_per_day_note?: string;
+                            gap_between_accounts_seconds: number | null;
                             rules: {
+                                [key: string]: unknown;
+                            };
+                            limits: {
                                 [key: string]: unknown;
                             };
                         }[];
