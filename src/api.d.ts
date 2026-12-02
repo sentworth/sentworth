@@ -269,27 +269,39 @@ export interface operations {
                 "application/json": {
                     text?: string;
                     media?: (string | {
+                        /** Format: uuid */
+                        media_id: string;
+                        alt_text?: string;
+                    } | {
                         /** Format: uri */
                         url: string;
+                        alt_text?: string;
                     } | {
                         /** Format: uri */
                         download_url: string;
                         file_id?: string;
                         name?: string;
                         mime_type?: string;
+                        alt_text?: string;
                     })[];
                     parts?: {
                         text: string;
                         /** @default [] */
                         media?: (string | {
+                            /** Format: uuid */
+                            media_id: string;
+                            alt_text?: string;
+                        } | {
                             /** Format: uri */
                             url: string;
+                            alt_text?: string;
                         } | {
                             /** Format: uri */
                             download_url: string;
                             file_id?: string;
                             name?: string;
                             mime_type?: string;
+                            alt_text?: string;
                         })[];
                     }[];
                     account_ids?: string[];
@@ -381,6 +393,7 @@ export interface operations {
                             parts: {
                                 text: string;
                                 media: string[];
+                                media_alt_text: string[];
                             }[];
                             accounts: string[];
                             lines: {
@@ -491,6 +504,7 @@ export interface operations {
                         parts: {
                             text: string;
                             media: string[];
+                            media_alt_text: string[];
                         }[];
                         accounts: string[];
                         lines: {
@@ -634,27 +648,39 @@ export interface operations {
                 "application/json": {
                     text?: string;
                     media?: (string | {
+                        /** Format: uuid */
+                        media_id: string;
+                        alt_text?: string;
+                    } | {
                         /** Format: uri */
                         url: string;
+                        alt_text?: string;
                     } | {
                         /** Format: uri */
                         download_url: string;
                         file_id?: string;
                         name?: string;
                         mime_type?: string;
+                        alt_text?: string;
                     })[];
                     parts?: {
                         text: string;
                         /** @default [] */
                         media?: (string | {
+                            /** Format: uuid */
+                            media_id: string;
+                            alt_text?: string;
+                        } | {
                             /** Format: uri */
                             url: string;
+                            alt_text?: string;
                         } | {
                             /** Format: uri */
                             download_url: string;
                             file_id?: string;
                             name?: string;
                             mime_type?: string;
+                            alt_text?: string;
                         })[];
                     }[];
                     account_ids?: string[];
@@ -745,6 +771,7 @@ export interface operations {
                             parts: {
                                 text: string;
                                 media: string[];
+                                media_alt_text: string[];
                             }[];
                             accounts: string[];
                             lines: {

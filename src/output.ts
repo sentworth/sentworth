@@ -228,6 +228,12 @@ const LABELS: Record<string, string> = {
   pictureSides: 'Most pixels, width and height added',
   pictureRatio: 'Longest side over shortest side',
   videoBytes: 'Biggest video',
+  altTextLimit: 'Most characters in a picture’s description (alt text)',
+  videoTypes: 'Video types',
+  videoShortestMs: 'Shortest video',
+  videoLongestMs: 'Longest video',
+  videoLeastBytes: 'Smallest video',
+  videoMostBytes: 'Biggest video',
   bytes: 'Biggest file',
   shortestMs: 'Shortest video',
   longestMs: 'Longest video',
@@ -249,6 +255,7 @@ const label = (key: string) =>
 const plural = (n: number, one: string) => `${String(n)} ${one}${n === 1 ? '' : 's'}`;
 const size = (bytes: number) => {
   const mb = bytes / 1024 ** 2;
+  if (mb < 1) return `${String(Math.round(bytes / 1024))} KB`;
   return mb >= 1024 ? `${String(+(mb / 1024).toFixed(1))} GB` : `${String(+mb.toFixed(1))} MB`;
 };
 const span = (ms: number) =>

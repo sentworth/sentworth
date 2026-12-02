@@ -205,10 +205,31 @@
                         {
                           "type": "object",
                           "properties": {
+                            "media_id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "alt_text": {
+                              "type": "string",
+                              "maxLength": 1000
+                            }
+                          },
+                          "required": [
+                            "media_id"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
                             "url": {
                               "type": "string",
                               "maxLength": 2000,
                               "format": "uri"
+                            },
+                            "alt_text": {
+                              "type": "string",
+                              "maxLength": 1000
                             }
                           },
                           "required": [
@@ -234,6 +255,10 @@
                             "mime_type": {
                               "type": "string",
                               "maxLength": 100
+                            },
+                            "alt_text": {
+                              "type": "string",
+                              "maxLength": 1000
                             }
                           },
                           "required": [
@@ -268,10 +293,31 @@
                               {
                                 "type": "object",
                                 "properties": {
+                                  "media_id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "alt_text": {
+                                    "type": "string",
+                                    "maxLength": 1000
+                                  }
+                                },
+                                "required": [
+                                  "media_id"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
                                   "url": {
                                     "type": "string",
                                     "maxLength": 2000,
                                     "format": "uri"
+                                  },
+                                  "alt_text": {
+                                    "type": "string",
+                                    "maxLength": 1000
                                   }
                                 },
                                 "required": [
@@ -297,6 +343,10 @@
                                   "mime_type": {
                                     "type": "string",
                                     "maxLength": 100
+                                  },
+                                  "alt_text": {
+                                    "type": "string",
+                                    "maxLength": 1000
                                   }
                                 },
                                 "required": [
@@ -663,11 +713,18 @@
                                 "items": {
                                   "type": "string"
                                 }
+                              },
+                              "media_alt_text": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
                               }
                             },
                             "required": [
                               "text",
-                              "media"
+                              "media",
+                              "media_alt_text"
                             ],
                             "additionalProperties": false
                           }
@@ -1474,11 +1531,18 @@
                             "items": {
                               "type": "string"
                             }
+                          },
+                          "media_alt_text": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
                           }
                         },
                         "required": [
                           "text",
-                          "media"
+                          "media",
+                          "media_alt_text"
                         ],
                         "additionalProperties": false
                       }
@@ -1955,10 +2019,31 @@
                         {
                           "type": "object",
                           "properties": {
+                            "media_id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "alt_text": {
+                              "type": "string",
+                              "maxLength": 1000
+                            }
+                          },
+                          "required": [
+                            "media_id"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
                             "url": {
                               "type": "string",
                               "maxLength": 2000,
                               "format": "uri"
+                            },
+                            "alt_text": {
+                              "type": "string",
+                              "maxLength": 1000
                             }
                           },
                           "required": [
@@ -1984,6 +2069,10 @@
                             "mime_type": {
                               "type": "string",
                               "maxLength": 100
+                            },
+                            "alt_text": {
+                              "type": "string",
+                              "maxLength": 1000
                             }
                           },
                           "required": [
@@ -2018,10 +2107,31 @@
                               {
                                 "type": "object",
                                 "properties": {
+                                  "media_id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "alt_text": {
+                                    "type": "string",
+                                    "maxLength": 1000
+                                  }
+                                },
+                                "required": [
+                                  "media_id"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
                                   "url": {
                                     "type": "string",
                                     "maxLength": 2000,
                                     "format": "uri"
+                                  },
+                                  "alt_text": {
+                                    "type": "string",
+                                    "maxLength": 1000
                                   }
                                 },
                                 "required": [
@@ -2047,6 +2157,10 @@
                                   "mime_type": {
                                     "type": "string",
                                     "maxLength": 100
+                                  },
+                                  "alt_text": {
+                                    "type": "string",
+                                    "maxLength": 1000
                                   }
                                 },
                                 "required": [
@@ -2408,11 +2522,18 @@
                                 "items": {
                                   "type": "string"
                                 }
+                              },
+                              "media_alt_text": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
                               }
                             },
                             "required": [
                               "text",
-                              "media"
+                              "media",
+                              "media_alt_text"
                             ],
                             "additionalProperties": false
                           }

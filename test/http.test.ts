@@ -106,6 +106,26 @@ describe('post', () => {
     expect(body).toMatchObject({ account_ids: [X], media: [{ url: 'https://example.com/a.png' }], next_usual_time: true, made_with_ai: true });
   });
 
+  it('sends each --alt with the --picture in the same place, and skips an empty one', async () => {
+    let body: Record<string, unknown> = {};
+    server.use(
+      http.post(`${BASE}/v1/posts`, async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(saved());
+      }),
+    );
+    await run.post(context().ctx, { text: 'hi', network: 'x', picture: [P1, 'https://example.com/b.png', X], alt: [' A red door ', '', 'A green hill'], draft: true });
+    expect(body).toMatchObject({
+      media: [{ media_id: P1, alt_text: 'A red door' }, { url: 'https://example.com/b.png' }, { media_id: X, alt_text: 'A green hill' }],
+    });
+  });
+
+  it('refuses more --alt than --picture, and one over 1,000 characters, before any call', async () => {
+    const { ctx } = context();
+    await expect(run.post(ctx, { text: 'hi', network: 'x', picture: P1, alt: ['one', 'two'], draft: true })).rejects.toMatchObject({ exit: EXIT.usage });
+    await expect(run.post(ctx, { text: 'hi', network: 'x', picture: P1, alt: 'a'.repeat(1001), draft: true })).rejects.toMatchObject({ exit: EXIT.usage });
+  });
+
   it('exits 6 and says "Sent, not confirmed" for a post that may be live', async () => {
     server.use(http.get(`${BASE}/v1/posts/${P1}`, () => HttpResponse.json(post({ word: 'not_confirmed', do_not_hand_over_again: true }))));
     const { ctx, lines } = context();

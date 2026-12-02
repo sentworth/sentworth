@@ -37,6 +37,9 @@ npx sentworth post --part "We shipped the new editor." --part "Here is what chan
 # One post with a picture (a file path, an https address or a media id), at your next usual time
 npx sentworth post --text "New screenshots" --picture ./shot.png --network x --next-usual-time
 
+# The same with a description of the picture (alt text), for people who can't see it
+npx sentworth post --text "New screenshots" --picture ./shot.png --alt "The calendar with a week of posts" --network x --next-usual-time
+
 # A draft, to look at in Sentworth first
 npx sentworth post --text "Not yet" --network linkedin --draft
 
