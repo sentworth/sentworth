@@ -70,6 +70,8 @@ Say where it goes with `--account` (an id or a name), `--network` or `--group`, 
 
 **Retrying.** Every `post` carries a reference. Give `--reference <text>` and run the same command again after a failure: one post is made, not two, and the second answer says "Already handed in". With no `--reference` a fresh one is made and printed, so you can reuse it.
 
+**Warnings and where it arrived.** `post`, `update` and `get` print a `Warning:` line for each thing that will not go out as written (a second part a network drops, words a Story does not show). An arrival that is not public says so: a TikTok draft waits in the account's inbox to be finished in TikTok, and a private post is one only the account's owner can see (`arrived_as` with `--json`).
+
 **Sent, not confirmed.** When a network didn't confirm that a post arrived, the tool says so and adds "Don’t hand it over again": it may already be live. Check the network before you retry it.
 
 When a network would refuse a post, the tool prints every reason (each problem's line) and exits 1, so the post can be fixed. Wrong input (a network, tab, state, group or id that does not exist, a post that is not there ("This post is not here."), a number out of range, an empty or unsupported file, a picture over 50 MB, an unknown command, an address that is not `https`) is checked on your computer before any call: one plain line and exit 2. Times print as the clock in your own time zone, such as `Sat 20 Mar 2027, 10:00 (Tbilisi time)`. If Sentworth says "slow down" and asks for 5 seconds or less, the tool waits and tries once more by itself.

@@ -71,6 +71,7 @@ const LABELS = {
   gapMs: 'Gap between one video’s accounts',
   sameTextMs: 'Wait before the same text again',
   privacy: 'Who can watch it',
+  privacy_until_audit: 'Until the network’s audit passes',
   sharedDailyUploads: 'Uploads a day, shared by everyone on Sentworth',
   types: 'Picture types',
   reel: 'Reel',

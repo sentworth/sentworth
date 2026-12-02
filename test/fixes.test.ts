@@ -50,7 +50,7 @@ const post = (over: object = {}) => ({
   created_at: '2027-03-01T08:00:00Z', time: '2027-03-20T06:00:00.000Z', time_zone: 'Asia/Tbilisi',
   parts: [{ text: 'hi', media: [] }], accounts: [ACCOUNT],
   lines: [{ account_id: ACCOUNT, network: 'linkedin', handle: null, part: 0, state: 'scheduled', words: 'hi', reason: null, link: null, due_at: null, ended_at: null, try_number: 0 }],
-  link: null, do_not_hand_over_again: false, note: null, can_change: true, ...over,
+  link: null, do_not_hand_over_again: false, note: null, can_change: true, warnings: [], choices: [], own_texts: [], ...over,
 });
 
 describe('F110: the key only travels over https', () => {

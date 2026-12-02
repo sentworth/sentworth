@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * List accounts
-         * @description The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram, and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). Call it first.
+         * @description The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). Call it first.
          */
         get: operations["list_accounts"];
         put?: never;
@@ -39,7 +39,7 @@ export interface paths {
         put?: never;
         /**
          * Hand in a post
-         * @description Hands in a post, a thread, or a draft to accounts named by id, network or group. Say when with exactly one of time, next_usual_time, now or draft. Send a reference so a retry makes one post.
+         * @description Hands in a post, a thread, or a draft to accounts named by id, network or group. Say when with exactly one of time, next_usual_time, now or draft. Send a reference so a retry makes one post. The answer lists warnings: what would not go out as written.
          */
         post: operations["create_post"];
         delete?: never;
@@ -57,21 +57,21 @@ export interface paths {
         };
         /**
          * Look up a post
-         * @description One post: its state, each account's result in words, and any link. Never hand over again a post that says do_not_hand_over_again.
+         * @description One post: its state, each account's result in words, any link, its warnings and the choices it was saved with. Never hand over again a post that says do_not_hand_over_again.
          */
         get: operations["get_post"];
         put?: never;
         post?: never;
         /**
          * Cancel a post
-         * @description Cancels any of the person's posts while it has not gone out, the ones they wrote themselves included.
+         * @description Cancels any of the person's posts while it has not gone out, the ones they wrote themselves included. On a repeat it cancels this turn; send every_turn: true in the body to cancel this turn and every one after it in one call.
          */
         delete: operations["cancel_post"];
         options?: never;
         head?: never;
         /**
          * Change a post
-         * @description Changes any of the person's posts while it has not gone out, the ones they wrote themselves included. "now" sends it at once.
+         * @description Changes any of the person's posts while it has not gone out, the ones they wrote themselves included. "now" sends it at once. Send only what changes: words, files, accounts, choices and leave_signatures_off left out stay as they were. A thread changes its words or files through parts, every part given.
          */
         patch: operations["update_post"];
         trace?: never;
@@ -381,6 +381,7 @@ export interface operations {
                             state: "active" | "draft" | "waiting_for_yes" | "cancelled" | "paused";
                             /** @enum {string} */
                             word: "draft" | "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out" | "paused" | "reconnect" | "waiting_for_yes";
+                            arrived_as: ("live" | "in_inbox" | "only_you") | null;
                             made_by: {
                                 /** @enum {string} */
                                 kind: "person" | "assistant" | "program";
@@ -404,6 +405,7 @@ export interface operations {
                                 part: number;
                                 /** @enum {string} */
                                 state: "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out";
+                                arrived_as: ("live" | "in_inbox" | "only_you") | null;
                                 words: string;
                                 reason: string | null;
                                 link: string | null;
@@ -422,12 +424,21 @@ export interface operations {
                             do_not_hand_over_again: boolean;
                             note: string | null;
                             can_change: boolean;
+                            warnings: string[];
+                            choices: {
+                                [key: string]: unknown;
+                            }[];
+                            own_texts: {
+                                account_id: string;
+                                text: string;
+                            }[];
                         };
                         post_ids: string[];
                         already_made: boolean;
                         waiting_for_yes: boolean;
                         saved_as_draft: boolean;
                         note: string | null;
+                        warnings: string[];
                     };
                 };
             };
@@ -492,6 +503,7 @@ export interface operations {
                         state: "active" | "draft" | "waiting_for_yes" | "cancelled" | "paused";
                         /** @enum {string} */
                         word: "draft" | "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out" | "paused" | "reconnect" | "waiting_for_yes";
+                        arrived_as: ("live" | "in_inbox" | "only_you") | null;
                         made_by: {
                             /** @enum {string} */
                             kind: "person" | "assistant" | "program";
@@ -515,6 +527,7 @@ export interface operations {
                             part: number;
                             /** @enum {string} */
                             state: "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out";
+                            arrived_as: ("live" | "in_inbox" | "only_you") | null;
                             words: string;
                             reason: string | null;
                             link: string | null;
@@ -533,6 +546,40 @@ export interface operations {
                         do_not_hand_over_again: boolean;
                         note: string | null;
                         can_change: boolean;
+                        warnings: string[];
+                        choices: {
+                            [key: string]: unknown;
+                        }[];
+                        own_texts: {
+                            account_id: string;
+                            text: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "NOT_FOUND";
+                        /** @constant */
+                        status: 404;
+                        /** @default Not Found */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: false;
+                        code: string;
+                        status: number;
+                        message: string;
+                        data?: unknown;
                     };
                 };
             };
@@ -583,7 +630,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    every_turn?: boolean;
+                };
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -593,6 +646,32 @@ export interface operations {
                 content: {
                     "application/json": {
                         done: boolean;
+                    };
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "NOT_FOUND";
+                        /** @constant */
+                        status: 404;
+                        /** @default Not Found */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: false;
+                        code: string;
+                        status: number;
+                        message: string;
+                        data?: unknown;
                     };
                 };
             };
@@ -739,7 +818,6 @@ export interface operations {
                             on: string;
                         };
                     };
-                    /** @default false */
                     leave_signatures_off?: boolean;
                     made_with_ai?: boolean;
                 };
@@ -759,6 +837,7 @@ export interface operations {
                             state: "active" | "draft" | "waiting_for_yes" | "cancelled" | "paused";
                             /** @enum {string} */
                             word: "draft" | "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out" | "paused" | "reconnect" | "waiting_for_yes";
+                            arrived_as: ("live" | "in_inbox" | "only_you") | null;
                             made_by: {
                                 /** @enum {string} */
                                 kind: "person" | "assistant" | "program";
@@ -782,6 +861,7 @@ export interface operations {
                                 part: number;
                                 /** @enum {string} */
                                 state: "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out";
+                                arrived_as: ("live" | "in_inbox" | "only_you") | null;
                                 words: string;
                                 reason: string | null;
                                 link: string | null;
@@ -800,12 +880,47 @@ export interface operations {
                             do_not_hand_over_again: boolean;
                             note: string | null;
                             can_change: boolean;
+                            warnings: string[];
+                            choices: {
+                                [key: string]: unknown;
+                            }[];
+                            own_texts: {
+                                account_id: string;
+                                text: string;
+                            }[];
                         };
                         post_ids: string[];
                         already_made: boolean;
                         waiting_for_yes: boolean;
                         saved_as_draft: boolean;
                         note: string | null;
+                        warnings: string[];
+                    };
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "NOT_FOUND";
+                        /** @constant */
+                        status: 404;
+                        /** @default Not Found */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: false;
+                        code: string;
+                        status: number;
+                        message: string;
+                        data?: unknown;
                     };
                 };
             };
@@ -990,8 +1105,8 @@ export interface operations {
                             replies: "thread" | "first_comment" | "none";
                             part_gap_ms: number | null;
                             daily_posts: number | null;
-                            account_gap_ms: number | null;
                             daily_posts_note?: string;
+                            account_gap_ms: number | null;
                             gap_between_parts_seconds: number | null;
                             posts_per_day: number | null;
                             posts_per_day_note?: string;

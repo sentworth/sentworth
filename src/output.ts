@@ -31,6 +31,11 @@ const WORDS: Record<string, string> = {
 };
 export const word = (state: string) => WORDS[state] ?? state;
 
+const ARRIVED_AS: Record<string, string> = {
+  in_inbox: 'in the account’s inbox on the network, to finish and publish there',
+  only_you: 'only the account’s owner can see it',
+};
+
 // What the account list adds to a post: the person's zone, and each account's name (LinkedIn has no handle).
 export type Info = { zone?: string; accounts: Map<string, { network: string; name: string }> };
 export const NO_INFO: Info = { accounts: new Map() };
@@ -115,6 +120,7 @@ export function printPost(post: Post, info: Info = NO_INFO): string {
       accountLabel(info, line.account_id, line.network, line.handle),
       post.parts.length > 1 ? `part ${String(line.part + 1)}` : '',
       word(line.state),
+      (line.arrived_as && ARRIVED_AS[line.arrived_as]) ?? '',
     ].filter(Boolean);
     out.push(
       `  ${bits.join(', ')}${line.link ? `: ${line.link}` : ''}${line.reason ? ` (${line.reason})` : ''}`,
@@ -132,9 +138,13 @@ export function printPost(post: Post, info: Info = NO_INFO): string {
         .join(', ')}.`,
     );
   if (post.note) out.push(post.note);
+  for (const warning of post.warnings) out.push(`Warning: ${warning}`);
   if (post.do_not_hand_over_again) out.push(NOT_CONFIRMED);
   return out.join('\n');
 }
+
+const ownWarnings = (saved: Saved) =>
+  saved.warnings.filter((w) => !saved.post.warnings.includes(w)).map((w) => `Warning: ${w}`);
 
 export function printSaved(saved: Saved, reference: string, fresh: boolean, info: Info = NO_INFO): string {
   const out: string[] = [];
@@ -144,7 +154,7 @@ export function printSaved(saved: Saved, reference: string, fresh: boolean, info
   else if (saved.waiting_for_yes)
     out.push('Handed in. It waits for your yes in Sentworth before it goes.');
   else out.push('Handed in.');
-  out.push(printPost(saved.post, info));
+  out.push(printPost(saved.post, info), ...ownWarnings(saved));
   if (saved.note) out.push(saved.note);
   out.push(
     fresh
@@ -162,6 +172,7 @@ export function printChanged(saved: Saved, info: Info = NO_INFO): string {
         ? 'Changed. It waits for your yes in Sentworth before it goes.'
         : 'Changed.',
     printPost(saved.post, info),
+    ...ownWarnings(saved),
   ];
   if (saved.note) out.push(saved.note);
   return out.join('\n');

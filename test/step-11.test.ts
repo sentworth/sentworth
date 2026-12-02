@@ -48,10 +48,10 @@ const post = (over: object = {}) => ({
   id: ID, state: 'active', word: 'scheduled', made_by: { kind: 'program', name: 'cli' }, made_with_ai: false,
   created_at: '2027-03-01T08:00:00Z', time: null, time_zone: null,
   parts: [{ text: 'old words', media: [M1], media_alt_text: ['a cat'] }], accounts: [A1], lines: [], link: null,
-  do_not_hand_over_again: false, note: null, can_change: true, ...over,
+  do_not_hand_over_again: false, note: null, can_change: true, warnings: [], choices: [], own_texts: [], ...over,
 });
 const saved = (over: object = {}) => ({
-  post: post(), post_ids: [ID], already_made: false, waiting_for_yes: false, saved_as_draft: false, note: null, ...over,
+  post: post(), post_ids: [ID], already_made: false, waiting_for_yes: false, saved_as_draft: false, note: null, warnings: [], ...over,
 });
 const accountsAnswer = (over: object = {}) => ({
   accounts: [

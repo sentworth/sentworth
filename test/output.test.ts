@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { NOT_CONFIRMED, printList, printPost, printSaved, type Post, type Saved } from '../src/output.js';
+import { NOT_CONFIRMED, printChanged, printList, printPost, printSaved, type Post, type Saved } from '../src/output.js';
 
 const post = (over: Partial<Post> = {}): Post => ({
   id: 'p1',
   state: 'active',
   word: 'scheduled',
+  arrived_as: null,
   made_by: { kind: 'program', name: 'sentworth cli' },
   made_with_ai: false,
   created_at: '2026-11-13T08:00:00Z',
@@ -14,12 +15,15 @@ const post = (over: Partial<Post> = {}): Post => ({
   parts: [{ text: 'one', media: [], media_alt_text: [] }, { text: 'two', media: [], media_alt_text: [] }],
   accounts: ['a1'],
   lines: [
-    { account_id: 'a1', network: 'x', handle: 'me', part: 0, state: 'scheduled', words: 'one', reason: null, link: null, due_at: null, ended_at: null, try_number: 0, numbers: null, numbers_note: null },
+    { account_id: 'a1', network: 'x', handle: 'me', part: 0, state: 'scheduled', arrived_as: null, words: 'one', reason: null, link: null, due_at: null, ended_at: null, try_number: 0, numbers: null, numbers_note: null },
   ],
   link: null,
   do_not_hand_over_again: false,
   note: null,
   can_change: true,
+  warnings: [],
+  choices: [],
+  own_texts: [],
   ...over,
 });
 
@@ -30,10 +34,36 @@ const saved = (over: Partial<Saved> = {}): Saved => ({
   waiting_for_yes: false,
   saved_as_draft: false,
   note: null,
+  warnings: [],
   ...over,
 });
 
 describe('plain words', () => {
+  it('says where a post arrived when it is not live for everyone', () => {
+    const line = post().lines[0]!;
+    const text = printPost(
+      post({
+        word: 'arrived',
+        lines: [
+          { ...line, network: 'tiktok', state: 'arrived', arrived_as: 'in_inbox' },
+          { ...line, network: 'tiktok', state: 'arrived', arrived_as: 'only_you' },
+          { ...line, state: 'arrived', arrived_as: 'live' },
+        ],
+      }),
+    );
+    expect(text).toContain('Arrived, in the account’s inbox on the network');
+    expect(text).toContain('Arrived, only the account’s owner can see it');
+    expect(text.split('\n').at(-1)).toMatch(/Arrived$/);
+  });
+
+  it('prints each warning once after a hand-in and a change', () => {
+    const one = 'The link is removed on X.';
+    const text = printSaved(saved({ post: post({ warnings: [one] }), warnings: [one, 'Second.'] }), 'r', false);
+    expect(text.match(/Warning: The link is removed on X\./g)).toHaveLength(1);
+    expect(text).toContain('Warning: Second.');
+    expect(printChanged(saved({ warnings: ['Only here.'] }))).toContain('Warning: Only here.');
+  });
+
   it('says what was handed in and prints the reference for a retry', () => {
     const text = printSaved(saved(), 'cli-1', true);
     expect(text).toContain('Handed in.');

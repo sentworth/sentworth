@@ -30,7 +30,7 @@
       "get": {
         "operationId": "list_accounts",
         "summary": "List accounts",
-        "description": "The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram, and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). Call it first.",
+        "description": "The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). Call it first.",
         "responses": {
           "200": {
             "description": "OK",
@@ -180,7 +180,7 @@
       "post": {
         "operationId": "create_post",
         "summary": "Hand in a post",
-        "description": "Hands in a post, a thread, or a draft to accounts named by id, network or group. Say when with exactly one of time, next_usual_time, now or draft. Send a reference so a retry makes one post.",
+        "description": "Hands in a post, a thread, or a draft to accounts named by id, network or group. Say when with exactly one of time, next_usual_time, now or draft. Send a reference so a retry makes one post. The answer lists warnings: what would not go out as written.",
         "requestBody": {
           "required": true,
           "content": {
@@ -190,7 +190,7 @@
                 "properties": {
                   "text": {
                     "type": "string",
-                    "maxLength": 25000
+                    "maxLength": 63206
                   },
                   "media": {
                     "maxItems": 35,
@@ -217,7 +217,8 @@
                           },
                           "required": [
                             "media_id"
-                          ]
+                          ],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",
@@ -234,7 +235,8 @@
                           },
                           "required": [
                             "url"
-                          ]
+                          ],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",
@@ -263,7 +265,8 @@
                           },
                           "required": [
                             "download_url"
-                          ]
+                          ],
+                          "additionalProperties": false
                         }
                       ]
                     }
@@ -277,7 +280,7 @@
                       "properties": {
                         "text": {
                           "type": "string",
-                          "maxLength": 25000
+                          "maxLength": 63206
                         },
                         "media": {
                           "default": [],
@@ -305,7 +308,8 @@
                                 },
                                 "required": [
                                   "media_id"
-                                ]
+                                ],
+                                "additionalProperties": false
                               },
                               {
                                 "type": "object",
@@ -322,7 +326,8 @@
                                 },
                                 "required": [
                                   "url"
-                                ]
+                                ],
+                                "additionalProperties": false
                               },
                               {
                                 "type": "object",
@@ -351,7 +356,8 @@
                                 },
                                 "required": [
                                   "download_url"
-                                ]
+                                ],
+                                "additionalProperties": false
                               }
                             ]
                           }
@@ -359,7 +365,8 @@
                       },
                       "required": [
                         "text"
-                      ]
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "account_ids": {
@@ -418,7 +425,8 @@
                           },
                           "required": [
                             "kind"
-                          ]
+                          ],
+                          "additionalProperties": false
                         },
                         "facebook": {
                           "type": "object",
@@ -433,7 +441,8 @@
                           },
                           "required": [
                             "kind"
-                          ]
+                          ],
+                          "additionalProperties": false
                         },
                         "tiktok": {
                           "type": "object",
@@ -475,7 +484,8 @@
                             "inbox": {
                               "type": "boolean"
                             }
-                          }
+                          },
+                          "additionalProperties": false
                         },
                         "youtube": {
                           "type": "object",
@@ -500,12 +510,14 @@
                               "format": "uuid",
                               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                             }
-                          }
+                          },
+                          "additionalProperties": false
                         }
                       },
                       "required": [
                         "account_id"
-                      ]
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "own_texts": {
@@ -522,13 +534,14 @@
                         },
                         "text": {
                           "type": "string",
-                          "maxLength": 25000
+                          "maxLength": 63206
                         }
                       },
                       "required": [
                         "account_id",
                         "text"
-                      ]
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "time": {
@@ -614,7 +627,8 @@
                     "minLength": 1,
                     "maxLength": 200
                   }
-                }
+                },
+                "additionalProperties": false
               }
             }
           }
@@ -656,6 +670,21 @@
                             "paused",
                             "reconnect",
                             "waiting_for_yes"
+                          ]
+                        },
+                        "arrived_as": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "live",
+                                "in_inbox",
+                                "only_you"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
                           ]
                         },
                         "made_by": {
@@ -777,6 +806,21 @@
                                   "will_not_go_out"
                                 ]
                               },
+                              "arrived_as": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "live",
+                                      "in_inbox",
+                                      "only_you"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "words": {
                                 "type": "string"
                               },
@@ -860,6 +904,7 @@
                               "handle",
                               "part",
                               "state",
+                              "arrived_as",
                               "words",
                               "reason",
                               "link",
@@ -889,12 +934,48 @@
                         },
                         "can_change": {
                           "type": "boolean"
+                        },
+                        "warnings": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "choices": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {}
+                          }
+                        },
+                        "own_texts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "account_id": {
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "account_id",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
                         "id",
                         "state",
                         "word",
+                        "arrived_as",
                         "made_by",
                         "made_with_ai",
                         "created_at",
@@ -906,7 +987,10 @@
                         "link",
                         "do_not_hand_over_again",
                         "note",
-                        "can_change"
+                        "can_change",
+                        "warnings",
+                        "choices",
+                        "own_texts"
                       ],
                       "additionalProperties": false
                     },
@@ -930,6 +1014,12 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
                   "required": [
@@ -938,7 +1028,8 @@
                     "already_made",
                     "waiting_for_yes",
                     "saved_as_draft",
-                    "note"
+                    "note",
+                    "warnings"
                   ],
                   "additionalProperties": false
                 }
@@ -1076,6 +1167,7 @@
             "name": "state",
             "in": "query",
             "schema": {
+              "description": "Only posts in one of these states. will_not_go_out also lists the posts that were cancelled, which no other list shows.",
               "maxItems": 20,
               "type": "array",
               "items": {
@@ -1103,6 +1195,7 @@
             "name": "network",
             "in": "query",
             "schema": {
+              "description": "Only posts to one of these networks.",
               "maxItems": 10,
               "type": "array",
               "items": {
@@ -1129,6 +1222,7 @@
             "name": "made_by",
             "in": "query",
             "schema": {
+              "description": "Only posts made by the person, an assistant or a program.",
               "maxItems": 3,
               "type": "array",
               "items": {
@@ -1149,6 +1243,7 @@
             "name": "words",
             "in": "query",
             "schema": {
+              "description": "Only posts with these words in the text.",
               "type": "string",
               "maxLength": 200
             },
@@ -1160,7 +1255,8 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "maxLength": 40
+              "maxLength": 40,
+              "description": "The first day or moment to list. A day like 2026-11-23 starts at midnight in the person’s time zone."
             },
             "allowEmptyValue": true,
             "allowReserved": true
@@ -1170,7 +1266,8 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "maxLength": 40
+              "maxLength": 40,
+              "description": "The last day, or the moment to stop at. A day like 2026-11-23 includes that whole day in the person’s time zone."
             },
             "allowEmptyValue": true,
             "allowReserved": true
@@ -1427,7 +1524,7 @@
       "get": {
         "operationId": "get_post",
         "summary": "Look up a post",
-        "description": "One post: its state, each account's result in words, and any link. Never hand over again a post that says do_not_hand_over_again.",
+        "description": "One post: its state, each account's result in words, any link, its warnings and the choices it was saved with. Never hand over again a post that says do_not_hand_over_again.",
         "parameters": [
           {
             "name": "id",
@@ -1474,6 +1571,21 @@
                         "paused",
                         "reconnect",
                         "waiting_for_yes"
+                      ]
+                    },
+                    "arrived_as": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "live",
+                            "in_inbox",
+                            "only_you"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
                       ]
                     },
                     "made_by": {
@@ -1595,6 +1707,21 @@
                               "will_not_go_out"
                             ]
                           },
+                          "arrived_as": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "live",
+                                  "in_inbox",
+                                  "only_you"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "words": {
                             "type": "string"
                           },
@@ -1678,6 +1805,7 @@
                           "handle",
                           "part",
                           "state",
+                          "arrived_as",
                           "words",
                           "reason",
                           "link",
@@ -1707,12 +1835,48 @@
                     },
                     "can_change": {
                       "type": "boolean"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {}
+                      }
+                    },
+                    "own_texts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "account_id": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "account_id",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
                     "id",
                     "state",
                     "word",
+                    "arrived_as",
                     "made_by",
                     "made_with_ai",
                     "created_at",
@@ -1724,9 +1888,72 @@
                     "link",
                     "do_not_hand_over_again",
                     "note",
-                    "can_change"
+                    "can_change",
+                    "warnings",
+                    "choices",
+                    "own_texts"
                   ],
                   "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "defined": {
+                          "const": true
+                        },
+                        "code": {
+                          "const": "NOT_FOUND"
+                        },
+                        "status": {
+                          "const": 404
+                        },
+                        "message": {
+                          "type": "string",
+                          "default": "Not Found"
+                        },
+                        "data": {}
+                      },
+                      "required": [
+                        "defined",
+                        "code",
+                        "status",
+                        "message"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "defined": {
+                          "const": false
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "number"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {}
+                      },
+                      "required": [
+                        "defined",
+                        "code",
+                        "status",
+                        "message"
+                      ]
+                    }
+                  ]
                 }
               }
             }
@@ -1840,7 +2067,7 @@
       "delete": {
         "operationId": "cancel_post",
         "summary": "Cancel a post",
-        "description": "Cancels any of the person's posts while it has not gone out, the ones they wrote themselves included.",
+        "description": "Cancels any of the person's posts while it has not gone out, the ones they wrote themselves included. On a repeat it cancels this turn; send every_turn: true in the body to cancel this turn and every one after it in one call.",
         "parameters": [
           {
             "name": "id",
@@ -1853,6 +2080,21 @@
             }
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "every_turn": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -1869,6 +2111,66 @@
                     "done"
                   ],
                   "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "defined": {
+                          "const": true
+                        },
+                        "code": {
+                          "const": "NOT_FOUND"
+                        },
+                        "status": {
+                          "const": 404
+                        },
+                        "message": {
+                          "type": "string",
+                          "default": "Not Found"
+                        },
+                        "data": {}
+                      },
+                      "required": [
+                        "defined",
+                        "code",
+                        "status",
+                        "message"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "defined": {
+                          "const": false
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "number"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {}
+                      },
+                      "required": [
+                        "defined",
+                        "code",
+                        "status",
+                        "message"
+                      ]
+                    }
+                  ]
                 }
               }
             }
@@ -1982,7 +2284,7 @@
       "patch": {
         "operationId": "update_post",
         "summary": "Change a post",
-        "description": "Changes any of the person's posts while it has not gone out, the ones they wrote themselves included. \"now\" sends it at once.",
+        "description": "Changes any of the person's posts while it has not gone out, the ones they wrote themselves included. \"now\" sends it at once. Send only what changes: words, files, accounts, choices and leave_signatures_off left out stay as they were. A thread changes its words or files through parts, every part given.",
         "parameters": [
           {
             "name": "id",
@@ -2004,7 +2306,7 @@
                 "properties": {
                   "text": {
                     "type": "string",
-                    "maxLength": 25000
+                    "maxLength": 63206
                   },
                   "media": {
                     "maxItems": 35,
@@ -2031,7 +2333,8 @@
                           },
                           "required": [
                             "media_id"
-                          ]
+                          ],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",
@@ -2048,7 +2351,8 @@
                           },
                           "required": [
                             "url"
-                          ]
+                          ],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",
@@ -2077,7 +2381,8 @@
                           },
                           "required": [
                             "download_url"
-                          ]
+                          ],
+                          "additionalProperties": false
                         }
                       ]
                     }
@@ -2091,7 +2396,7 @@
                       "properties": {
                         "text": {
                           "type": "string",
-                          "maxLength": 25000
+                          "maxLength": 63206
                         },
                         "media": {
                           "default": [],
@@ -2119,7 +2424,8 @@
                                 },
                                 "required": [
                                   "media_id"
-                                ]
+                                ],
+                                "additionalProperties": false
                               },
                               {
                                 "type": "object",
@@ -2136,7 +2442,8 @@
                                 },
                                 "required": [
                                   "url"
-                                ]
+                                ],
+                                "additionalProperties": false
                               },
                               {
                                 "type": "object",
@@ -2165,7 +2472,8 @@
                                 },
                                 "required": [
                                   "download_url"
-                                ]
+                                ],
+                                "additionalProperties": false
                               }
                             ]
                           }
@@ -2173,7 +2481,8 @@
                       },
                       "required": [
                         "text"
-                      ]
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "account_ids": {
@@ -2232,7 +2541,8 @@
                           },
                           "required": [
                             "kind"
-                          ]
+                          ],
+                          "additionalProperties": false
                         },
                         "facebook": {
                           "type": "object",
@@ -2247,7 +2557,8 @@
                           },
                           "required": [
                             "kind"
-                          ]
+                          ],
+                          "additionalProperties": false
                         },
                         "tiktok": {
                           "type": "object",
@@ -2289,7 +2600,8 @@
                             "inbox": {
                               "type": "boolean"
                             }
-                          }
+                          },
+                          "additionalProperties": false
                         },
                         "youtube": {
                           "type": "object",
@@ -2314,12 +2626,14 @@
                               "format": "uuid",
                               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                             }
-                          }
+                          },
+                          "additionalProperties": false
                         }
                       },
                       "required": [
                         "account_id"
-                      ]
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "own_texts": {
@@ -2336,13 +2650,14 @@
                         },
                         "text": {
                           "type": "string",
-                          "maxLength": 25000
+                          "maxLength": 63206
                         }
                       },
                       "required": [
                         "account_id",
                         "text"
-                      ]
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "time": {
@@ -2417,13 +2732,13 @@
                     ]
                   },
                   "leave_signatures_off": {
-                    "default": false,
                     "type": "boolean"
                   },
                   "made_with_ai": {
                     "type": "boolean"
                   }
-                }
+                },
+                "additionalProperties": false
               }
             }
           }
@@ -2465,6 +2780,21 @@
                             "paused",
                             "reconnect",
                             "waiting_for_yes"
+                          ]
+                        },
+                        "arrived_as": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "live",
+                                "in_inbox",
+                                "only_you"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
                           ]
                         },
                         "made_by": {
@@ -2586,6 +2916,21 @@
                                   "will_not_go_out"
                                 ]
                               },
+                              "arrived_as": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "live",
+                                      "in_inbox",
+                                      "only_you"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "words": {
                                 "type": "string"
                               },
@@ -2669,6 +3014,7 @@
                               "handle",
                               "part",
                               "state",
+                              "arrived_as",
                               "words",
                               "reason",
                               "link",
@@ -2698,12 +3044,48 @@
                         },
                         "can_change": {
                           "type": "boolean"
+                        },
+                        "warnings": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "choices": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {}
+                          }
+                        },
+                        "own_texts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "account_id": {
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "account_id",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
                         "id",
                         "state",
                         "word",
+                        "arrived_as",
                         "made_by",
                         "made_with_ai",
                         "created_at",
@@ -2715,7 +3097,10 @@
                         "link",
                         "do_not_hand_over_again",
                         "note",
-                        "can_change"
+                        "can_change",
+                        "warnings",
+                        "choices",
+                        "own_texts"
                       ],
                       "additionalProperties": false
                     },
@@ -2739,6 +3124,12 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
                   "required": [
@@ -2747,9 +3138,70 @@
                     "already_made",
                     "waiting_for_yes",
                     "saved_as_draft",
-                    "note"
+                    "note",
+                    "warnings"
                   ],
                   "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "defined": {
+                          "const": true
+                        },
+                        "code": {
+                          "const": "NOT_FOUND"
+                        },
+                        "status": {
+                          "const": 404
+                        },
+                        "message": {
+                          "type": "string",
+                          "default": "Not Found"
+                        },
+                        "data": {}
+                      },
+                      "required": [
+                        "defined",
+                        "code",
+                        "status",
+                        "message"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "defined": {
+                          "const": false
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "number"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {}
+                      },
+                      "required": [
+                        "defined",
+                        "code",
+                        "status",
+                        "message"
+                      ]
+                    }
+                  ]
                 }
               }
             }
@@ -3341,13 +3793,44 @@
                               "null"
                             ]
                           },
+                          "daily_posts_note": {
+                            "type": "string"
+                          },
                           "account_gap_ms": {
                             "type": [
                               "number",
                               "null"
                             ]
                           },
+                          "gap_between_parts_seconds": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "posts_per_day": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "posts_per_day_note": {
+                            "type": "string"
+                          },
+                          "gap_between_accounts_seconds": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
                           "rules": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {}
+                          },
+                          "limits": {
                             "type": "object",
                             "propertyNames": {
                               "type": "string"
@@ -3362,7 +3845,11 @@
                           "part_gap_ms",
                           "daily_posts",
                           "account_gap_ms",
-                          "rules"
+                          "gap_between_parts_seconds",
+                          "posts_per_day",
+                          "gap_between_accounts_seconds",
+                          "rules",
+                          "limits"
                         ],
                         "additionalProperties": false
                       }

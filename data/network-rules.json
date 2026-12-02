@@ -33,6 +33,7 @@
     "partGapMs": 60000,
     "dailyPosts": 100,
     "accountGapMs": null,
+    "dailyPostsNote": "Up to 100 a day. Instagram sets the figure per account: list_accounts gives each account’s own daily_limit.",
     "rules": {
       "limit": 2200,
       "hashtags": 30,
@@ -65,7 +66,8 @@
       "shortestMs": 3000,
       "longestMs": 600000,
       "dailyPosts": 10,
-      "gapMs": 600000
+      "gapMs": 600000,
+      "privacy_until_audit": "TikTok allows only “Only me” until its audit passes."
     }
   },
   "facebook": {
