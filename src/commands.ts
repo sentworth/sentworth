@@ -357,13 +357,9 @@ export async function cancel(ctx: Context, id: string | undefined) {
   if (!id) throw usage('Give the post’s id: sentworth cancel <id>.');
   checkPostId(id);
   const answer = await ctx.client.DELETE('/v1/posts/{id}', { params: { path: { id } } });
-  // Cancelling twice is done, not a failure: a retry after a lost answer must not stop a script.
-  if ((answer.error as { code?: unknown } | undefined)?.code === 'already_cancelled') {
-    show(ctx, { done: true, already_cancelled: true }, `Post ${id} was already cancelled.`);
-    return EXIT.ok;
-  }
-  unwrap(answer);
-  show(ctx, { done: true }, `Cancelled post ${id}.`);
+  // Sentworth answers a second cancel as done, so a retry after a lost answer does not stop a script.
+  const done = unwrap(answer);
+  show(ctx, done, done.already_cancelled ? `Post ${id} was already cancelled.` : `Cancelled post ${id}.`);
   return EXIT.ok;
 }
 
