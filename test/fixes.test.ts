@@ -87,7 +87,8 @@ describe('F105: a refusal says every reason', () => {
   const refusal = {
     code: 'refused', message: 'Threads would refuse this post.',
     details: { problems: [
-      { level: 'block', message: 'Threads takes 500 characters. This is 600. Shorten it or split it into a thread.' },
+      { level: 'block', message: 'threads, @sentworth: 601 of 500. Shorten it.' },
+      { level: 'block', message: 'threads, @sentworth: Part 2 is 501 of 500. Shorten it.' },
       { level: 'warn', message: 'No picture.' },
     ] },
   };
@@ -97,7 +98,8 @@ describe('F105: a refusal says every reason', () => {
     const error = await caught(() => run.post(context().ctx, { text: 'x', network: 'threads', now: true }));
     expect(error?.exit).toBe(EXIT.refused);
     expect(error?.message).toContain('Threads would refuse this post.');
-    expect(error?.message).toContain('Threads takes 500 characters. This is 600.');
+    expect(error?.message).toContain('threads, @sentworth: 601 of 500. Shorten it.');
+    expect(error?.message).toContain('Part 2 is 501 of 500. Shorten it.');
     expect(error?.message).toContain('Warning: No picture.');
     expect(error?.body).toEqual(refusal);
   });

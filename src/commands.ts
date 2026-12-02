@@ -7,9 +7,11 @@ import {
   MADE_BY,
   oneOf,
   readPostFlags,
+  readUpdateFlags,
   STATES,
   TABS,
   type PostFlags,
+  type UpdateFlags,
 } from './args.js';
 import { type Client, unwrap } from './client.js';
 import { EXIT, usage } from './errors.js';
@@ -25,6 +27,7 @@ import {
   printPost,
   printResults,
   printRules,
+  printChanged,
   printSaved,
   printUpload,
 } from './output.js';
@@ -80,6 +83,16 @@ async function accountIds(ctx: Context, given: string[]) {
   });
 }
 
+// A group nobody can post to is a mistake in the command, like an account that does not exist: exit 2 before anything is sent.
+async function checkGroup(ctx: Context, name: string) {
+  const { accounts: all, groups } = unwrap(await ctx.client.GET('/v1/accounts'));
+  const connected = new Set(all.map((a) => a.id));
+  const found = groups.some(
+    (g) => g.name.toLowerCase() === name.toLowerCase() && g.account_ids.some((id) => connected.has(id)),
+  );
+  if (!found) throw usage(`There is no group "${name}" with connected accounts.`);
+}
+
 // "Who can watch it" is a choice of each YouTube account in the post, so the accounts are looked up first.
 async function youtubeChoices(
   ctx: Context,
@@ -102,14 +115,16 @@ async function youtubeChoices(
 type MediaRef = string | { media_id: string; alt_text: string } | { url: string; alt_text?: string };
 
 // Each file as /v1 takes it, with the description given for its place.
-async function mediaIds(ctx: Context, media: MediaArg[], alts: string[]) {
+// On a change, "" takes a file's description away (left out, it keeps it); on a new post it means none.
+async function mediaIds(ctx: Context, media: MediaArg[], alts: string[], removesAlt = false) {
   const out: MediaRef[] = [];
   for (const [i, one] of media.entries()) {
     const alt = alts[i];
-    if (one.kind === 'url') out.push({ url: one.url, ...(alt ? { alt_text: alt } : {}) });
+    const said = alt !== undefined && (alt !== '' || removesAlt);
+    if (one.kind === 'url') out.push({ url: one.url, ...(said ? { alt_text: alt } : {}) });
     else {
       const id = one.kind === 'id' ? one.id : await uploadFile(ctx, one.path);
-      out.push(alt ? { media_id: id, alt_text: alt } : id);
+      out.push(said ? { media_id: id, alt_text: alt } : id);
     }
   }
   return out;
@@ -119,6 +134,7 @@ export async function post(ctx: Context, flags: PostFlags) {
   const read = readPostFlags(flags);
   for (const one of read.media) if (one.kind === 'file') await checkFile(one.path);
   const account_ids = read.accounts.length ? await accountIds(ctx, read.accounts) : undefined;
+  if (read.group) await checkGroup(ctx, read.group);
   const choices = read.youtubePrivacy
     ? await youtubeChoices(ctx, read.youtubePrivacy, {
         accountIds: account_ids,
@@ -145,12 +161,66 @@ export async function post(ctx: Context, flags: PostFlags) {
         ...(choices ? { choices } : {}),
         ...read.time,
         ...(read.madeWithAi ? { made_with_ai: true } : {}),
+        ...(read.noSignature ? { leave_signatures_off: true } : {}),
         reference: read.reference,
       },
     }),
   );
   const info = await lookUp(ctx, needsInfoPost(saved.post));
   show(ctx, { reference: read.reference, ...saved }, printSaved(saved, read.reference, read.fresh, info));
+  return notConfirmed(saved.post) ? EXIT.notConfirmed : EXIT.ok;
+}
+
+// A change sends the words and files together, so what it does not name is read from the post and handed back as it was.
+export async function update(ctx: Context, id: string | undefined, flags: UpdateFlags) {
+  if (!id) throw usage('Give the post’s id: sentworth update <id> …');
+  checkPostId(id);
+  const read = readUpdateFlags(flags);
+  for (const one of read.media) if (one.kind === 'file') await checkFile(one.path);
+  const named = read.accounts.length > 0 || read.networks.length > 0 || Boolean(read.group);
+  const changesBody = read.text !== undefined || read.parts.length > 0 || read.media.length > 0;
+  const was =
+    changesBody || (read.youtubePrivacy && !named)
+      ? unwrap(await ctx.client.GET('/v1/posts/{id}', { params: { path: { id } } }))
+      : undefined;
+  const account_ids = read.accounts.length ? await accountIds(ctx, read.accounts) : undefined;
+  if (read.group) await checkGroup(ctx, read.group);
+  const choices = read.youtubePrivacy
+    ? await youtubeChoices(ctx, read.youtubePrivacy, {
+        accountIds: account_ids ?? (named ? undefined : was?.accounts),
+        networks: read.networks,
+        group: read.group,
+      })
+    : undefined;
+  let words: Record<string, unknown> = {};
+  if (changesBody) {
+    const before = was?.parts ?? [];
+    const fresh = read.media.length ? await mediaIds(ctx, read.media, read.alts, true) : undefined;
+    const media = (at: number) => (at === 0 && fresh ? fresh : (before[at]?.media ?? []));
+    const texts = read.parts.length ? read.parts : read.text !== undefined ? [read.text] : before.map((one) => one.text);
+    const given = texts.map((text, at) => ({ text, media: media(at) }));
+    words =
+      given.length === 1
+        ? { text: given[0]?.text, ...(given[0]?.media.length ? { media: given[0].media } : {}) }
+        : { parts: given.map((one) => ({ text: one.text, ...(one.media.length ? { media: one.media } : {}) })) };
+  }
+  const saved = unwrap(
+    await ctx.client.PATCH('/v1/posts/{id}', {
+      params: { path: { id } },
+      body: {
+        ...words,
+        ...(account_ids ? { account_ids } : {}),
+        ...(read.networks.length ? { networks: read.networks as never } : {}),
+        ...(read.group ? { group: read.group } : {}),
+        ...(choices ? { choices } : {}),
+        ...read.time,
+        ...(read.madeWithAi ? { made_with_ai: true } : {}),
+        ...(read.noSignature ? { leave_signatures_off: true } : {}),
+      } as never,
+    }),
+  );
+  const info = await lookUp(ctx, needsInfoPost(saved.post));
+  show(ctx, saved, printChanged(saved, info));
   return notConfirmed(saved.post) ? EXIT.notConfirmed : EXIT.ok;
 }
 

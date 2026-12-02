@@ -21,14 +21,18 @@ export type TimeFlags = {
 
 export const TIME_WORDS = '--at <time>, --next-usual-time, --now or --draft';
 
-// Exactly one of the four, so a post never goes out at a time nobody chose.
-export function timeChoice(flags: TimeFlags) {
+// Exactly one of the four, so a post never goes out at a time nobody chose. A change may give none: the time stays.
+export function timeChoice(flags: TimeFlags, mayLeaveOut = false) {
   const chosen = [
     flags.at !== undefined && flags.at !== '' ? 'at' : null,
     flags['next-usual-time'] ? 'next' : null,
     flags.now ? 'now' : null,
     flags.draft ? 'draft' : null,
   ].filter((one) => one !== null);
+  if (mayLeaveOut && chosen.length === 0) {
+    if (flags['time-zone']) throw usage('--time-zone only goes with --at.');
+    return {};
+  }
   if (chosen.length !== 1) {
     throw usage(
       chosen.length === 0
@@ -89,7 +93,10 @@ export type PostFlags = TimeFlags & {
   reference?: string;
   'made-with-ai'?: boolean;
   'youtube-privacy'?: string;
+  'no-signature'?: boolean;
 };
+
+export type UpdateFlags = Omit<PostFlags, 'reference'>;
 
 export const NETWORKS = [
   'x',
@@ -140,8 +147,8 @@ export function unknownCommand(given: string, known: readonly string[]) {
   return usage(`No such command: ${given}\nCommands: ${known.join(', ')}. Run “sentworth --help” for what each does.`);
 }
 
-// What the flags say, before any file is uploaded or name looked up.
-export function readPostFlags(flags: PostFlags) {
+// The words, files and places a post or a change names, checked before any file is uploaded or name looked up.
+function readContent(flags: PostFlags) {
   const parts = many(flags.part);
   if (flags.text !== undefined && parts.length)
     throw usage('Use --text for one post or --part (more than once) for a thread, not both.');
@@ -152,25 +159,49 @@ export function readPostFlags(flags: PostFlags) {
   const long = alts.findIndex((one) => one.length > ALT_TEXT_LIMIT);
   if (long >= 0)
     throw usage(`Description ${String(long + 1)} is ${String(alts[long]?.length)} characters; the most is ${String(ALT_TEXT_LIMIT)}.`);
-  if (flags.text === undefined && !parts.length && !media.length)
-    throw usage('Give the words with --text, or a thread with --part for each part.');
-  const networks = many(flags.network).map(checkNetwork);
-  const accounts = many(flags.account);
-  if (!accounts.length && !networks.length && !flags.group)
-    throw usage('Say where it goes: --account, --network or --group.');
   return {
-    time: timeChoice(flags),
     parts,
     text: flags.text,
     media,
     alts,
-    accounts,
-    networks,
+    accounts: many(flags.account),
+    networks: many(flags.network).map(checkNetwork),
     group: flags.group,
     madeWithAi: flags['made-with-ai'] === true,
+    noSignature: flags['no-signature'] === true,
     youtubePrivacy: flags['youtube-privacy']
       ? (oneOf('a YouTube privacy', flags['youtube-privacy'], PRIVACY) as (typeof PRIVACY)[number])
       : undefined,
-    ...referenceFor(flags.reference),
   };
+}
+
+export function readPostFlags(flags: PostFlags) {
+  const content = readContent(flags);
+  if (content.text === undefined && !content.parts.length && !content.media.length)
+    throw usage('Give the words with --text, or a thread with --part for each part.');
+  if (!content.accounts.length && !content.networks.length && !content.group)
+    throw usage('Say where it goes: --account, --network or --group.');
+  return { ...content, time: timeChoice(flags), ...referenceFor(flags.reference) };
+}
+
+// A change names only what changes; what it leaves out stays as it was.
+export function readUpdateFlags(flags: UpdateFlags) {
+  const content = readContent(flags);
+  const time = timeChoice(flags, true);
+  const changes =
+    content.text !== undefined ||
+    content.parts.length > 0 ||
+    content.media.length > 0 ||
+    content.accounts.length > 0 ||
+    content.networks.length > 0 ||
+    Boolean(content.group) ||
+    Object.keys(time).length > 0 ||
+    content.madeWithAi ||
+    content.noSignature ||
+    content.youtubePrivacy !== undefined;
+  if (!changes)
+    throw usage(
+      `Say what to change: the words (--text or --part), --picture, where it goes (--account, --network or --group), when (${TIME_WORDS}), --made-with-ai, --no-signature or --youtube-privacy.`,
+    );
+  return { ...content, time };
 }
