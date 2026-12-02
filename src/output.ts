@@ -31,6 +31,11 @@ const WORDS: Record<string, string> = {
 };
 export const word = (state: string) => WORDS[state] ?? state;
 
+const ARRIVED_AS: Record<string, string> = {
+  in_inbox: 'in the account’s inbox on the network, to finish and publish there',
+  only_you: 'only the account’s owner can see it',
+};
+
 // What the account list adds to a post: the person's zone, and each account's name (LinkedIn has no handle).
 export type Info = { zone?: string; accounts: Map<string, { network: string; name: string }> };
 export const NO_INFO: Info = { accounts: new Map() };
@@ -100,9 +105,11 @@ export const needsInfoPost = (post: Post) =>
 export const needsInfoList = (data: PostList) =>
   data.posts.some((p) => Boolean(p.time) || p.accounts.some((a) => !a.handle || a.numbers));
 
+const ENDED = new Set(['arrived', 'did_not_arrive', 'not_confirmed', 'will_not_go_out']);
+
 export function printPost(post: Post, info: Info = NO_INFO): string {
   const out = [
-    `Post ${post.id}: ${word(post.word)}. ${post.time ? `Goes out ${wallClock(post.time, post.time_zone ?? info.zone)}.` : 'No time set.'}`,
+    `Post ${post.id}: ${word(post.word)}. ${post.time ? `${ENDED.has(post.word) ? 'Was set for' : 'Goes out'} ${wallClock(post.time, post.time_zone ?? info.zone)}.` : 'No time set.'}`,
   ];
   post.parts.forEach((part, index) => {
     const n = post.parts.length > 1 ? `Part ${String(index + 1)}: ` : 'Words: ';
@@ -113,6 +120,7 @@ export function printPost(post: Post, info: Info = NO_INFO): string {
       accountLabel(info, line.account_id, line.network, line.handle),
       post.parts.length > 1 ? `part ${String(line.part + 1)}` : '',
       word(line.state),
+      (line.arrived_as && ARRIVED_AS[line.arrived_as]) ?? '',
     ].filter(Boolean);
     out.push(
       `  ${bits.join(', ')}${line.link ? `: ${line.link}` : ''}${line.reason ? ` (${line.reason})` : ''}`,
@@ -130,9 +138,13 @@ export function printPost(post: Post, info: Info = NO_INFO): string {
         .join(', ')}.`,
     );
   if (post.note) out.push(post.note);
+  for (const warning of post.warnings) out.push(`Warning: ${warning}`);
   if (post.do_not_hand_over_again) out.push(NOT_CONFIRMED);
   return out.join('\n');
 }
+
+const ownWarnings = (saved: Saved) =>
+  saved.warnings.filter((w) => !saved.post.warnings.includes(w)).map((w) => `Warning: ${w}`);
 
 export function printSaved(saved: Saved, reference: string, fresh: boolean, info: Info = NO_INFO): string {
   const out: string[] = [];
@@ -142,13 +154,27 @@ export function printSaved(saved: Saved, reference: string, fresh: boolean, info
   else if (saved.waiting_for_yes)
     out.push('Handed in. It waits for your yes in Sentworth before it goes.');
   else out.push('Handed in.');
-  out.push(printPost(saved.post, info));
+  out.push(printPost(saved.post, info), ...ownWarnings(saved));
   if (saved.note) out.push(saved.note);
   out.push(
     fresh
       ? `Reference: ${reference} (to retry this exact post, give --reference ${reference}).`
       : `Reference: ${reference}.`,
   );
+  return out.join('\n');
+}
+
+export function printChanged(saved: Saved, info: Info = NO_INFO): string {
+  const out = [
+    saved.saved_as_draft
+      ? 'Changed. It is saved as a draft.'
+      : saved.waiting_for_yes
+        ? 'Changed. It waits for your yes in Sentworth before it goes.'
+        : 'Changed.',
+    printPost(saved.post, info),
+    ...ownWarnings(saved),
+  ];
+  if (saved.note) out.push(saved.note);
   return out.join('\n');
 }
 
@@ -283,18 +309,95 @@ function ruleLines(rules: Record<string, unknown>, indent: string): string[] {
   );
 }
 
+// The plain names `limits` carries, said as the old figures are. Anything not named here is spelled out from its name.
+const LIMIT_LABELS: Record<string, string> = {
+  text_max_characters: 'Most characters',
+  text_max_characters_long_post: LABELS.longLimit as string,
+  text_max_characters_video: 'Most characters with a video',
+  text_max_characters_photo: 'Most characters with photos',
+  caption_max_characters: 'Most characters under a picture or video',
+  title_max_characters: 'Most characters in the title',
+  alt_text_max_characters: 'Most characters in a picture’s description (alt text)',
+  text_max_bytes: 'Most bytes of text',
+  description_max_bytes: 'Longest description',
+  max_hashtags: 'Most hashtags',
+  max_links: 'Most links',
+  max_parts: 'Most parts in a thread',
+  max_pictures: 'Most pictures',
+  max_photos: 'Most photos',
+  max_files: 'Most files in a post',
+  picture_max_bytes: 'Biggest picture',
+  photo_max_bytes: 'Biggest photo',
+  gif_max_bytes: 'Biggest GIF',
+  video_max_bytes: 'Biggest video',
+  video_min_bytes: 'Smallest video',
+  picture_types: 'Picture types',
+  video_types: 'Video types',
+  video_shortest_seconds: 'Shortest video',
+  video_longest_seconds: 'Longest video',
+  short_longest_seconds: 'Longest video that counts as a Short',
+  same_text_wait_seconds: 'Wait before the same text again',
+  picture_width_over_height_min: 'Tallest picture (width over height)',
+  picture_width_over_height_max: 'Widest picture (width over height)',
+  picture_max_width_plus_height_pixels: 'Most pixels, width and height added',
+  picture_longest_over_shortest_side_max: 'Longest side over shortest side',
+  uploads_per_day_for_all_of_sentworth: 'Uploads a day, shared by everyone on Sentworth',
+  privacy_choices: 'Who can watch it',
+  privacy_until_audit: 'Until the network’s audit passes',
+  reel: 'Reel',
+  story: 'Story',
+};
+const limitLabel = (key: string) =>
+  LIMIT_LABELS[key] ?? key.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+
+function limitValue(key: string, value: unknown): string {
+  if (Array.isArray(value)) return value.join(', ');
+  if (typeof value === 'number') {
+    if (/_seconds$/.test(key)) return span(value * 1000);
+    if (/^(text_max_bytes|description_max_bytes)$/.test(key)) return `${String(value)} bytes`;
+    if (/_bytes$/.test(key)) return size(value);
+  }
+  return String(value);
+}
+
+function limitLines(limits: Record<string, unknown>, indent: string): string[] {
+  return Object.entries(limits).flatMap(([key, value]) =>
+    value !== null && typeof value === 'object' && !Array.isArray(value)
+      ? [`${indent}${limitLabel(key)}:`, ...limitLines(value as Record<string, unknown>, `${indent}  `)]
+      : [`${indent}${limitLabel(key)}: ${limitValue(key, value)}`],
+  );
+}
+
+const seconds = (plain: number | null | undefined, ms: number | null | undefined) =>
+  plain ?? (ms ? ms / 1000 : null);
+
 export function printRules(data: Rules): string {
   return data.networks
     .map((n) => {
       const out = [`${n.name}`];
       const telegram = n.name === 'Telegram';
       out.push(`  Later parts: ${telegram ? 'the second part is a second message in the channel' : n.replies === 'thread' ? 'a thread of replies' : n.replies === 'first_comment' ? 'the second part is a first comment' : 'not supported (one part only)'}.`);
-      if (n.part_gap_ms) out.push(`  Gap between parts: ${span(n.part_gap_ms)}.`);
-      if (n.daily_posts) out.push(`  Posts per account in 24 hours: ${String(n.daily_posts)}.`);
-      if (n.account_gap_ms) out.push(`  Gap between this network's accounts: ${span(n.account_gap_ms)}.`);
+      const partGap = seconds(n.gap_between_parts_seconds, n.part_gap_ms);
+      if (partGap) out.push(`  Gap between parts: ${span(partGap * 1000)}.`);
+      const daily = n.posts_per_day ?? n.daily_posts;
+      const dailyNote = n.posts_per_day_note ?? n.daily_posts_note;
+      if (daily) out.push(`  Posts per account in 24 hours: ${String(daily)}.${dailyNote ? ` ${dailyNote}` : ''}`);
+      const accountGap = seconds(n.gap_between_accounts_seconds, n.account_gap_ms);
+      if (accountGap) out.push(`  Gap between this network's accounts: ${span(accountGap * 1000)}.`);
       // The daily count and the account gap are already said above.
-      const { dailyPosts: _daily, gapMs: gap, ...rest } = n.rules as Record<string, unknown>;
-      // On Telegram the gap is between messages in one channel, not between accounts.
+      if (n.limits && Object.keys(n.limits).length) {
+        const {
+          posts_per_day: _daily,
+          gap_between_accounts_seconds: _accounts,
+          gap_between_messages_seconds: messages,
+          ...rest
+        } = n.limits;
+        // On Telegram the gap is between messages in one channel, not between accounts.
+        if (typeof messages === 'number') out.push(`  Gap between messages in a channel: ${span(messages * 1000)}.`);
+        out.push(...limitLines(rest, '  '));
+        return out.join('\n');
+      }
+      const { dailyPosts: _oldDaily, gapMs: gap, ...rest } = n.rules as Record<string, unknown>;
       if (telegram && typeof gap === 'number') out.push(`  Gap between messages in a channel: ${span(gap)}.`);
       out.push(...ruleLines(rest, '  '));
       return out.join('\n');

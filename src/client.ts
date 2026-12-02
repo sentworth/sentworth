@@ -89,13 +89,16 @@ type Answer<T> = { data?: T; error?: unknown; response: Response };
 type Problem = { level?: unknown; message?: unknown };
 type ErrorBody = { message?: unknown; code?: unknown; details?: { problems?: unknown } };
 
+// Sentworth's words name its JSON field; this tool's flag does the same job.
+const forThisTool = (words: string) => words.replace('set leave_signatures_off', 'use --no-signature');
+
 // Every reason a network refused a post, one line each, so whoever wrote the post can fix it.
 function problemLines(body: ErrorBody): string[] {
   const problems = body.details?.problems;
   if (!Array.isArray(problems)) return [];
   return (problems as Problem[])
     .filter((p) => typeof p.message === 'string')
-    .map((p) => `  ${p.level === 'warn' ? 'Warning: ' : ''}${String(p.message)}`);
+    .map((p) => `  ${p.level === 'warn' ? 'Warning: ' : ''}${forThisTool(String(p.message))}`);
 }
 
 // Turns a refused or failed answer into words and an exit code; a good answer's data comes back typed.
@@ -109,6 +112,9 @@ export function unwrap<T>(answer: Answer<T>): T {
   // Sentworth always names an error's code; an answer without one came from somewhere else (429 aside: a proxy's own slow-down).
   if (typeof body.code !== 'string' && status < 500 && status !== 429)
     throw new CliError('That address is not Sentworth. Check --url or SENTWORTH_URL.', EXIT.usage);
+  // A post that is not there, or not this key's: the same plain words, and a wrong id is a wrong argument.
+  if (status === 404 && body.code === 'not_found')
+    throw new CliError(said || 'There is nothing at this address.', EXIT.usage, answer.error);
   if (status === 401 || status === 403)
     throw new CliError(
       said || `This key was not accepted. Check it, or make a new one. ${KEY_HELP}`,
@@ -125,7 +131,7 @@ export function unwrap<T>(answer: Answer<T>): T {
   }
   const lines = problemLines(body);
   throw new CliError(
-    [said || `Sentworth answered ${String(status)} and did not say why.`, ...lines].join('\n'),
+    [said ? forThisTool(said) : `Sentworth answered ${String(status)} and did not say why.`, ...lines].join('\n'),
     status >= 500 ? EXIT.unreachable : EXIT.refused,
     answer.error,
   );

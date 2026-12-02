@@ -42,7 +42,7 @@ const withCommon = (command: Command) =>
 
 const program = new Command('sentworth')
   .description('Schedule posts to your social accounts through Sentworth.')
-  .version('0.5.0')
+  .version('0.6.0')
   .addHelpText(
     'after',
     `
@@ -110,17 +110,54 @@ withCommon(
     .option('--next-usual-time', 'the next of your usual times')
     .option('--now', 'send now')
     .option('--draft', 'save as a draft')
+    .option('--first-comment <words>', 'a first comment under the post, on the networks where a second part is one (see rules)')
     .option('--reference <text>', 'reuse it to retry safely; one is made and printed when you give none')
     .option('--made-with-ai', 'mark it "made with AI" on the networks that have the label')
-    .option('--youtube-privacy <who>', 'who can watch a YouTube video: public (the default), unlisted or private'),
+    .option('--youtube-privacy <who>', 'who can watch a YouTube video: public (the default), unlisted or private')
+    .option('--no-signature', 'leave your signature off this post'),
 ).action((options: Common & Record<string, unknown>) =>
   go(options, (ctx) =>
     run.post(ctx, {
+      ...options,
+      'first-comment': options.firstComment as string | undefined,
+      'next-usual-time': options.nextUsualTime === true,
+      'time-zone': options.timeZone as string | undefined,
+      'made-with-ai': options.madeWithAi === true,
+      'youtube-privacy': options.youtubePrivacy as string | undefined,
+      'no-signature': options.signature === false,
+    }),
+  ),
+);
+
+withCommon(
+  program
+    .command('update')
+    .description('Change a post or draft that has not gone out: give only what changes; the rest stays')
+    .argument('<id>', 'the post’s id')
+    .option('--text <words>', 'new words for a single post')
+    .option('--part <words>', 'new words, one part of a thread; give it more than once, in order', collect)
+    .option('--picture <file|https address|media id>', 'the pictures or videos, replacing the ones it has; more than once for a carousel; goes with the first part', collect)
+    .option('--alt <words>', 'a description (alt text) of the --picture in the same place, up to 1,000 characters; "" takes a description away', collect)
+    .option('--account <id|name>', 'the accounts it goes to, replacing the ones it has; more than once for several', collect)
+    .option('--network <network>', 'every account on this network; more than once for several', collect)
+    .option('--group <name>', 'a group of accounts')
+    .option('--at <time>', 'a new time: 2026-11-20T09:30 (in your time zone) or with an offset')
+    .option('--time-zone <zone>', 'the zone for --at, such as Asia/Tbilisi')
+    .option('--next-usual-time', 'the next of your usual times')
+    .option('--now', 'send now')
+    .option('--draft', 'turn it into a draft')
+    .option('--made-with-ai', 'mark it "made with AI" on the networks that have the label')
+    .option('--youtube-privacy <who>', 'who can watch a YouTube video: public, unlisted or private')
+    .option('--no-signature', 'leave your signature off this post'),
+).action((id: string, options: Common & Record<string, unknown>) =>
+  go(options, (ctx) =>
+    run.update(ctx, id, {
       ...options,
       'next-usual-time': options.nextUsualTime === true,
       'time-zone': options.timeZone as string | undefined,
       'made-with-ai': options.madeWithAi === true,
       'youtube-privacy': options.youtubePrivacy as string | undefined,
+      'no-signature': options.signature === false,
     }),
   ),
 );
@@ -134,7 +171,7 @@ withCommon(
     .command('list')
     .description('List posts, newest first')
     .option('--tab <tab>', 'all, drafts, attention or sent')
-    .option('--state <state>', 'scheduled, arrived, did_not_arrive, not_confirmed, ...; more than once', collect)
+    .option('--state <state>', 'scheduled, arrived, did_not_arrive, not_confirmed, will_not_go_out (cancelled posts too), ...; more than once', collect)
     .option('--network <network>', 'only this network; more than once', collect)
     .option('--made-by <who>', 'person, assistant or program; more than once', collect)
     .option('--words <words>', 'words in the text')
