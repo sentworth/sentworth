@@ -100,9 +100,11 @@ export const needsInfoPost = (post: Post) =>
 export const needsInfoList = (data: PostList) =>
   data.posts.some((p) => Boolean(p.time) || p.accounts.some((a) => !a.handle || a.numbers));
 
+const ENDED = new Set(['arrived', 'did_not_arrive', 'not_confirmed', 'will_not_go_out']);
+
 export function printPost(post: Post, info: Info = NO_INFO): string {
   const out = [
-    `Post ${post.id}: ${word(post.word)}. ${post.time ? `Goes out ${wallClock(post.time, post.time_zone ?? info.zone)}.` : 'No time set.'}`,
+    `Post ${post.id}: ${word(post.word)}. ${post.time ? `${ENDED.has(post.word) ? 'Was set for' : 'Goes out'} ${wallClock(post.time, post.time_zone ?? info.zone)}.` : 'No time set.'}`,
   ];
   post.parts.forEach((part, index) => {
     const n = post.parts.length > 1 ? `Part ${String(index + 1)}: ` : 'Words: ';

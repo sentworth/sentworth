@@ -59,6 +59,11 @@ describe('plain words', () => {
     expect(text).toContain('Don’t hand it over again');
   });
 
+  it('says "Goes out" while a post waits and "Was set for" once it has ended', () => {
+    expect(printPost(post({ word: 'scheduled', time: '2026-11-21T06:00:00Z', time_zone: 'Asia/Tbilisi' }))).toContain('Goes out Sat 21 Nov');
+    expect(printPost(post({ word: 'arrived', time: '2026-11-21T06:00:00Z', time_zone: 'Asia/Tbilisi' }))).toContain('Was set for Sat 21 Nov');
+  });
+
   it('prints a line’s views, likes and comments with when they were read, or the note where there are none', () => {
     const line = post().lines[0]!;
     const text = printPost(
