@@ -224,6 +224,9 @@ const LABELS: Record<string, string> = {
   gifBytes: 'Biggest GIF',
   photoBytes: 'Biggest photo',
   pictureBytes: 'Biggest picture',
+  captionLimit: 'Most characters under a picture or video',
+  pictureSides: 'Most pixels, width and height added',
+  pictureRatio: 'Longest side over shortest side',
   videoBytes: 'Biggest video',
   bytes: 'Biggest file',
   shortestMs: 'Shortest video',
@@ -277,12 +280,15 @@ export function printRules(data: Rules): string {
   return data.networks
     .map((n) => {
       const out = [`${n.name}`];
-      out.push(`  Later parts: ${n.replies === 'thread' ? 'a thread of replies' : n.replies === 'first_comment' ? 'the second part is a first comment' : 'not supported (one part only)'}.`);
+      const telegram = n.name === 'Telegram';
+      out.push(`  Later parts: ${telegram ? 'the second part is a second message in the channel' : n.replies === 'thread' ? 'a thread of replies' : n.replies === 'first_comment' ? 'the second part is a first comment' : 'not supported (one part only)'}.`);
       if (n.part_gap_ms) out.push(`  Gap between parts: ${span(n.part_gap_ms)}.`);
       if (n.daily_posts) out.push(`  Posts per account in 24 hours: ${String(n.daily_posts)}.`);
       if (n.account_gap_ms) out.push(`  Gap between this network's accounts: ${span(n.account_gap_ms)}.`);
       // The daily count and the account gap are already said above.
-      const { dailyPosts: _daily, gapMs: _gap, ...rest } = n.rules as Record<string, unknown>;
+      const { dailyPosts: _daily, gapMs: gap, ...rest } = n.rules as Record<string, unknown>;
+      // On Telegram the gap is between messages in one channel, not between accounts.
+      if (telegram && typeof gap === 'number') out.push(`  Gap between messages in a channel: ${span(gap)}.`);
       out.push(...ruleLines(rest, '  '));
       return out.join('\n');
     })

@@ -97,6 +97,7 @@ export const NETWORKS = [
   'youtube',
   'linkedin',
   'bluesky',
+  'telegram',
 ] as const;
 
 export const PRIVACY = ['public', 'unlisted', 'private'] as const;

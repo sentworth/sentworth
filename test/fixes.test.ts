@@ -6,7 +6,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { unknownCommand } from '../src/args.js';
+import { readPostFlags, unknownCommand } from '../src/args.js';
 import { checkAddress, makeClient, settingsFrom, unwrap } from '../src/client.js';
 import * as run from '../src/commands.js';
 import { CliError, EXIT, KEY_HELP } from '../src/errors.js';
@@ -192,6 +192,20 @@ describe('F106: rules in plain words', () => {
     expect(text).toContain('Biggest file: 300 MB');
     expect(text.match(/Posts per account/g)).toHaveLength(1);
     expect(text).not.toMatch(/shortLimit|imageBytes|Ms|\{/);
+  });
+});
+
+describe('Telegram channels', () => {
+  it('reads telegram as a network and says its second part is a second message', () => {
+    expect(readPostFlags({ text: 'a', network: 'Telegram', draft: true }).networks).toEqual(['telegram']);
+    const text = printRules({ networks: [
+      { network: 'telegram', name: 'Telegram', replies: 'first_comment', part_gap_ms: 60000, daily_posts: 50, account_gap_ms: null, always_asks_first: false,
+        rules: { limit: 4096, captionLimit: 1024, dailyPosts: 50, gapMs: 3000 } },
+    ] } as never);
+    expect(text).toContain('Later parts: the second part is a second message in the channel.');
+    expect(text).toContain('Most characters under a picture or video: 1024');
+    expect(text).toContain('Gap between messages in a channel: 3 seconds.');
+    expect(text).not.toContain('first comment');
   });
 });
 
