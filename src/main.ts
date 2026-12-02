@@ -42,7 +42,7 @@ const withCommon = (command: Command) =>
 
 const program = new Command('sentworth')
   .description('Schedule posts to your social accounts through Sentworth.')
-  .version('0.4.0')
+  .version('0.5.0')
   .addHelpText(
     'after',
     `
@@ -101,6 +101,7 @@ withCommon(
     .option('--text <words>', 'the words of a single post')
     .option('--part <words>', 'one part of a thread; give it more than once, in order', collect)
     .option('--picture <file|https address|media id>', 'a picture or video; more than once for a carousel; goes with the first part', collect)
+    .option('--alt <words>', 'a description (alt text) of the --picture in the same place, up to 1,000 characters; "" skips one', collect)
     .option('--account <id|name>', 'an account; more than once for several', collect)
     .option('--network <network>', 'every account on this network; more than once for several', collect)
     .option('--group <name>', 'a group of accounts')

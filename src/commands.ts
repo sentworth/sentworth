@@ -99,12 +99,18 @@ async function youtubeChoices(
   return channels.map((a) => ({ account_id: a.id, youtube: { privacy } }));
 }
 
-async function mediaIds(ctx: Context, media: MediaArg[]) {
-  const out: (string | { url: string })[] = [];
-  for (const one of media) {
-    if (one.kind === 'id') out.push(one.id);
-    else if (one.kind === 'url') out.push({ url: one.url });
-    else out.push(await uploadFile(ctx, one.path));
+type MediaRef = string | { media_id: string; alt_text: string } | { url: string; alt_text?: string };
+
+// Each file as /v1 takes it, with the description given for its place.
+async function mediaIds(ctx: Context, media: MediaArg[], alts: string[]) {
+  const out: MediaRef[] = [];
+  for (const [i, one] of media.entries()) {
+    const alt = alts[i];
+    if (one.kind === 'url') out.push({ url: one.url, ...(alt ? { alt_text: alt } : {}) });
+    else {
+      const id = one.kind === 'id' ? one.id : await uploadFile(ctx, one.path);
+      out.push(alt ? { media_id: id, alt_text: alt } : id);
+    }
   }
   return out;
 }
@@ -120,7 +126,7 @@ export async function post(ctx: Context, flags: PostFlags) {
         group: read.group,
       })
     : undefined;
-  const media = await mediaIds(ctx, read.media);
+  const media = await mediaIds(ctx, read.media, read.alts);
   const words = read.parts.length
     ? {
         parts: read.parts.map((text, i) => ({

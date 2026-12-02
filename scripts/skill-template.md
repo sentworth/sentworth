@@ -24,6 +24,7 @@ Every command takes `--json` for a program to read, and `--key` / `--url`.
   - Words: `--text "…"`, or a thread with `--part "one" --part "two"` (in order).
   - Where: `--account <id or name>`, `--network <x|instagram|…>`, `--group <name>`, each repeatable.
   - Pictures or video: `--picture <file path | https address | media id>`, repeatable for a carousel; they go with the first part. A file path is uploaded for you.
+  - A picture's description (alt text): `--alt "<words>"`, once for each `--picture` in the same order, up to 1,000 characters; `--alt ""` skips one. It goes to X, LinkedIn, Bluesky, Instagram, Facebook Pages and Threads; the others take none. Write one when the person describes the picture or asks for alt text.
   - When: exactly one of `--at "2026-11-20T09:30"` (with `--time-zone` if not the person's), `--next-usual-time`, `--now` or `--draft`. With none or more than one the command refuses.
   - `--reference <text>`: if the command fails or times out, run it again with the same reference and one post is made, not two. When you give none, a fresh one is made and printed.
   - `--made-with-ai`: only when the person says the post is made with AI.

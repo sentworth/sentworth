@@ -63,6 +63,8 @@ export function referenceFor(given: string | undefined) {
     : { reference: `cli-${randomUUID()}`, fresh: true };
 }
 
+export const ALT_TEXT_LIMIT = 1000;
+
 export type MediaArg =
   | { kind: 'id'; id: string }
   | { kind: 'url'; url: string }
@@ -80,6 +82,7 @@ export type PostFlags = TimeFlags & {
   text?: string;
   part?: unknown;
   picture?: unknown;
+  alt?: unknown;
   account?: unknown;
   network?: unknown;
   group?: string;
@@ -143,6 +146,12 @@ export function readPostFlags(flags: PostFlags) {
   if (flags.text !== undefined && parts.length)
     throw usage('Use --text for one post or --part (more than once) for a thread, not both.');
   const media = many(flags.picture).map(mediaArg);
+  const alts = many(flags.alt).map((one) => one.trim());
+  if (alts.length > media.length)
+    throw usage('There are more --alt descriptions than --picture files. Each --alt describes the --picture in the same place.');
+  const long = alts.findIndex((one) => one.length > ALT_TEXT_LIMIT);
+  if (long >= 0)
+    throw usage(`Description ${String(long + 1)} is ${String(alts[long]?.length)} characters; the most is ${String(ALT_TEXT_LIMIT)}.`);
   if (flags.text === undefined && !parts.length && !media.length)
     throw usage('Give the words with --text, or a thread with --part for each part.');
   const networks = many(flags.network).map(checkNetwork);
@@ -154,6 +163,7 @@ export function readPostFlags(flags: PostFlags) {
     parts,
     text: flags.text,
     media,
+    alts,
     accounts,
     networks,
     group: flags.group,

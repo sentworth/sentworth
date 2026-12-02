@@ -11,7 +11,7 @@ const post = (over: Partial<Post> = {}): Post => ({
   created_at: '2026-11-13T08:00:00Z',
   time: '2026-11-20T09:30:00+04:00',
   time_zone: 'Asia/Tbilisi',
-  parts: [{ text: 'one', media: [] }, { text: 'two', media: [] }],
+  parts: [{ text: 'one', media: [], media_alt_text: [] }, { text: 'two', media: [], media_alt_text: [] }],
   accounts: ['a1'],
   lines: [
     { account_id: 'a1', network: 'x', handle: 'me', part: 0, state: 'scheduled', words: 'one', reason: null, link: null, due_at: null, ended_at: null, try_number: 0, numbers: null, numbers_note: null },

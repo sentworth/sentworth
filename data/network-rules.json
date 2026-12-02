@@ -17,7 +17,14 @@
         "image/png",
         "image/webp",
         "image/gif"
-      ]
+      ],
+      "altTextLimit": 1000,
+      "videoTypes": [
+        "video/mp4",
+        "video/quicktime"
+      ],
+      "videoBytes": 536870912,
+      "videoLongestMs": 1200000
     }
   },
   "instagram": {
@@ -41,7 +48,8 @@
         "longestMs": 60000,
         "bytes": 104857600
       },
-      "dailyPosts": 100
+      "dailyPosts": 100,
+      "altTextLimit": 1000
     }
   },
   "tiktok": {
@@ -74,7 +82,8 @@
       "reel": {
         "shortestMs": 3000,
         "longestMs": 90000
-      }
+      },
+      "altTextLimit": 1000
     }
   },
   "threads": {
@@ -91,7 +100,8 @@
       "pictureBytes": 8388608,
       "videoBytes": 1073741824,
       "longestMs": 300000,
-      "dailyPosts": 250
+      "dailyPosts": 250,
+      "altTextLimit": 1000
     }
   },
   "youtube": {
@@ -122,7 +132,16 @@
     "rules": {
       "limit": 3000,
       "maxPictures": 20,
-      "sameTextMs": 600000
+      "sameTextMs": 600000,
+      "altTextLimit": 1000,
+      "videoTypes": [
+        "video/mp4",
+        "video/quicktime"
+      ],
+      "videoShortestMs": 3000,
+      "videoLongestMs": 1800000,
+      "videoLeastBytes": 76800,
+      "videoMostBytes": 524288000
     }
   },
   "bluesky": {
@@ -136,7 +155,14 @@
       "textBytes": 3000,
       "maxPictures": 4,
       "pictureBytes": 2097152,
-      "maxParts": 25
+      "maxParts": 25,
+      "altTextLimit": 1000,
+      "videoTypes": [
+        "video/mp4",
+        "video/quicktime"
+      ],
+      "videoBytes": 314572800,
+      "videoLongestMs": 600000
     }
   },
   "telegram": {

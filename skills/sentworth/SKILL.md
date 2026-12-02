@@ -5,15 +5,15 @@ description: Schedule, draft, look up and cancel social posts (X, Instagram, Tik
 
 # Sentworth
 
-Sentworth hands posts to the social accounts a person connected. You use it with the `sentworth` command (`npx sentworth@0.4.0`) and the person's key. You never connect accounts, approve posts or touch billing: the person does that in Sentworth.
+Sentworth hands posts to the social accounts a person connected. You use it with the `sentworth` command (`npx sentworth@0.5.0`) and the person's key. You never connect accounts, approve posts or touch billing: the person does that in Sentworth.
 
 ## Set up
 
-1. The person makes a key in Sentworth: they open Assistants and programs, choose Skill and command line, and press Make a key. Then they run `npx sentworth@0.4.0` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
-2. Nothing else to install (Node 22 or newer): run `npx sentworth@0.4.0 <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` or `--url` changes it, and it must be `https` (only `localhost` and `127.0.0.1` may use `http`): any other address is refused before a call, so the key never travels unencrypted.
-3. Check it works with `npx sentworth@0.4.0 accounts`. "No key" means the person hasn't run `npx sentworth@0.4.0` yet.
+1. The person makes a key in Sentworth: they open Assistants and programs, choose Skill and command line, and press Make a key. Then they run `npx sentworth@0.5.0` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
+2. Nothing else to install (Node 22 or newer): run `npx sentworth@0.5.0 <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` or `--url` changes it, and it must be `https` (only `localhost` and `127.0.0.1` may use `http`): any other address is refused before a call, so the key never travels unencrypted.
+3. Check it works with `npx sentworth@0.5.0 accounts`. "No key" means the person hasn't run `npx sentworth@0.5.0` yet.
 
-Keep the `@0.4.0` on every command: this skill and that release of the tool were made together, and a pinned version can't change under you.
+Keep the `@0.5.0` on every command: this skill and that release of the tool were made together, and a pinned version can't change under you.
 
 ## Commands
 
@@ -24,6 +24,7 @@ Every command takes `--json` for a program to read, and `--key` / `--url`.
   - Words: `--text "…"`, or a thread with `--part "one" --part "two"` (in order).
   - Where: `--account <id or name>`, `--network <x|instagram|…>`, `--group <name>`, each repeatable.
   - Pictures or video: `--picture <file path | https address | media id>`, repeatable for a carousel; they go with the first part. A file path is uploaded for you.
+  - A picture's description (alt text): `--alt "<words>"`, once for each `--picture` in the same order, up to 1,000 characters; `--alt ""` skips one. It goes to X, LinkedIn, Bluesky, Instagram, Facebook Pages and Threads; the others take none. Write one when the person describes the picture or asks for alt text.
   - When: exactly one of `--at "2026-11-20T09:30"` (with `--time-zone` if not the person's), `--next-usual-time`, `--now` or `--draft`. With none or more than one the command refuses.
   - `--reference <text>`: if the command fails or times out, run it again with the same reference and one post is made, not two. When you give none, a fresh one is made and printed.
   - `--made-with-ai`: only when the person says the post is made with AI.
@@ -57,10 +58,10 @@ Exit codes: 0 done, 1 refused (the words say why), 2 wrong arguments, 3 key not 
 A two-part thread to two accounts at 9:30 in the person's time zone:
 
 ```
-npx sentworth@0.4.0 accounts
-npx sentworth@0.4.0 post --part "We shipped the new editor." --part "Here is what changed:" \
+npx sentworth@0.5.0 accounts
+npx sentworth@0.5.0 post --part "We shipped the new editor." --part "Here is what changed:" \
   --account @sentworth_x --account sentworth.bsky.social --at "2026-11-20T09:30"
-npx sentworth@0.4.0 get <id from the answer>
+npx sentworth@0.5.0 get <id from the answer>
 ```
 
 ## Each network's rules
@@ -78,6 +79,10 @@ Read these before you write for a network. They are generated from Sentworth's o
 - Biggest picture: 5 MB
 - Biggest GIF: 15 MB
 - Picture types: image/jpeg, image/png, image/webp, image/gif
+- Most characters in a picture’s description (alt text): 1000
+- Video types: video/mp4, video/quicktime
+- Biggest video: 512 MB
+- Longest video: 20 minutes
 
 ### Instagram (`instagram`)
 
@@ -96,6 +101,7 @@ Read these before you write for a network. They are generated from Sentworth's o
   - Longest video: 60 seconds
   - Biggest file: 100 MB
 - Posts per account in any 24 hours: 100
+- Most characters in a picture’s description (alt text): 1000
 
 ### TikTok (`tiktok`)
 
@@ -120,6 +126,7 @@ Read these before you write for a network. They are generated from Sentworth's o
 - Reel:
   - Shortest video: 3 seconds
   - Longest video: 90 seconds
+- Most characters in a picture’s description (alt text): 1000
 
 ### Threads (`threads`)
 
@@ -133,6 +140,7 @@ Read these before you write for a network. They are generated from Sentworth's o
 - Biggest video: 1 GB
 - Longest video: 5 minutes
 - Posts per account in any 24 hours: 250
+- Most characters in a picture’s description (alt text): 1000
 
 ### YouTube (`youtube`)
 
@@ -151,6 +159,12 @@ Read these before you write for a network. They are generated from Sentworth's o
 - Most characters: 3000
 - Most pictures: 20
 - Wait before the same text again: 10 minutes
+- Most characters in a picture’s description (alt text): 1000
+- Video types: video/mp4, video/quicktime
+- Shortest video: 3 seconds
+- Longest video: 30 minutes
+- Smallest video: 75 KB
+- Biggest video: 500 MB
 
 ### Bluesky (`bluesky`)
 
@@ -161,6 +175,10 @@ Read these before you write for a network. They are generated from Sentworth's o
 - Most pictures: 4
 - Biggest picture: 2 MB
 - Most parts in a thread: 25
+- Most characters in a picture’s description (alt text): 1000
+- Video types: video/mp4, video/quicktime
+- Biggest video: 300 MB
+- Longest video: 10 minutes
 
 ### Telegram (`telegram`)
 
