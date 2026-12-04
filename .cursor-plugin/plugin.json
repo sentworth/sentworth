@@ -1,0 +1,11 @@
+{
+  "name": "sentworth",
+  "version": "0.6.1",
+  "description": "Schedule posts to your social accounts from Cursor: the Sentworth skill and the Sentworth connector for X, Instagram, TikTok, Facebook, Threads, YouTube, LinkedIn, Bluesky and Telegram channels.",
+  "author": { "name": "Sentworth", "email": "support@sentworth.com" },
+  "homepage": "https://sentworth.com",
+  "repository": "https://github.com/sentworth/sentworth",
+  "license": "MIT",
+  "keywords": ["social media", "scheduler", "posts", "mcp"],
+  "logo": "assets/logo.png"
+}

@@ -4,7 +4,7 @@
 
 - `npx sentworth`, a small command-line tool (this package on npm);
 - `skills/sentworth/SKILL.md`, a skill that teaches an assistant the tool and each network's rules;
-- the Claude Code plugin and its marketplace file, a Cursor `mcp.json` and the Codex line, for the assistant address `https://sentworth.com/mcp`.
+- the Claude Code plugin and its marketplace file, the Cursor plugin and its `mcp.json`, and the Codex line, for the assistant address `https://sentworth.com/mcp`.
 
 Nothing here connects accounts, approves posts or touches billing: you do that in Sentworth.
 
@@ -96,6 +96,8 @@ The plugin brings the skill and the connector to `https://sentworth.com/mcp`. Ru
 To use only the skill and a key (no connector), copy `skills/sentworth` to `~/.claude/skills/sentworth` and run `npx sentworth` once to save the key.
 
 ### Cursor
+
+This repository is a Cursor plugin: once it is in Cursor's marketplace, add Sentworth there and sign in when Cursor asks. Until then, or to set it up by hand:
 
 Put [`mcp.json`](mcp.json) in your project as `.cursor/mcp.json`, or merge its `sentworth` entry into `~/.cursor/mcp.json`, then sign in when Cursor asks:
 
