@@ -1,6 +1,6 @@
 # Sentworth for assistants and programs
 
-[Sentworth](https://sentworth.com) schedules posts to the social accounts you connected: X, Instagram, TikTok, Facebook, Threads, YouTube, LinkedIn, Bluesky and Telegram channels. This repository has what lets an assistant or a program hand posts to it:
+[Sentworth](https://sentworth.com/?utm_source=sentworth-readme&utm_medium=package&utm_content=readme) schedules posts to the social accounts you connected: X, Instagram, TikTok, Facebook, Threads, YouTube, LinkedIn, Bluesky and Telegram channels. This repository has what lets an assistant or a program hand posts to it:
 
 - `npx sentworth`, a small command-line tool (this package on npm);
 - `skills/sentworth/SKILL.md`, a skill that teaches an assistant the tool and each network's rules;
