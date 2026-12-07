@@ -711,6 +711,41 @@
                           ],
                           "additionalProperties": false
                         },
+                        "cancelled_by": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "person",
+                                    "assistant",
+                                    "program"
+                                  ]
+                                },
+                                "name": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "at": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "name",
+                                "at"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "made_with_ai": {
                           "type": "boolean"
                         },
@@ -977,6 +1012,7 @@
                         "word",
                         "arrived_as",
                         "made_by",
+                        "cancelled_by",
                         "made_with_ai",
                         "created_at",
                         "time",
@@ -1612,6 +1648,41 @@
                       ],
                       "additionalProperties": false
                     },
+                    "cancelled_by": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "person",
+                                "assistant",
+                                "program"
+                              ]
+                            },
+                            "name": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "at": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "name",
+                            "at"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "made_with_ai": {
                       "type": "boolean"
                     },
@@ -1878,6 +1949,7 @@
                     "word",
                     "arrived_as",
                     "made_by",
+                    "cancelled_by",
                     "made_with_ai",
                     "created_at",
                     "time",
@@ -2823,6 +2895,41 @@
                           ],
                           "additionalProperties": false
                         },
+                        "cancelled_by": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "person",
+                                    "assistant",
+                                    "program"
+                                  ]
+                                },
+                                "name": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "at": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "name",
+                                "at"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "made_with_ai": {
                           "type": "boolean"
                         },
@@ -3089,6 +3196,7 @@
                         "word",
                         "arrived_as",
                         "made_by",
+                        "cancelled_by",
                         "made_with_ai",
                         "created_at",
                         "time",

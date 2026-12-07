@@ -5,15 +5,15 @@ description: Schedule, draft, look up and cancel social posts (X, Instagram, Tik
 
 # Sentworth
 
-Sentworth hands posts to the social accounts a person connected. You use it with the `sentworth` command (`npx sentworth@0.6.2`) and the person's key. You never connect accounts, approve posts or touch billing: the person does that in Sentworth.
+Sentworth hands posts to the social accounts a person connected. You use it with the `sentworth` command (`npx sentworth@0.7.0`) and the person's key. You never connect accounts, approve posts or touch billing: the person does that in Sentworth.
 
 ## Set up
 
-1. The person makes a key in Sentworth: they open Assistants and programs, choose Skill and command line, and press Make a key. Then they run `npx sentworth@0.6.2` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
-2. Nothing else to install (Node 22 or newer): run `npx sentworth@0.6.2 <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` or `--url` changes it, and it must be `https` (only `localhost` and `127.0.0.1` may use `http`): any other address is refused before a call, so the key never travels unencrypted.
-3. Check it works with `npx sentworth@0.6.2 accounts`. "No key" means the person hasn't run `npx sentworth@0.6.2` yet.
+1. The person makes a key in Sentworth: they open Assistants and programs, choose Skill and command line, and press Make a key. Then they run `npx sentworth@0.7.0` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
+2. Nothing else to install (Node 22 or newer): run `npx sentworth@0.7.0 <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` or `--url` changes it, and it must be `https` (only `localhost` and `127.0.0.1` may use `http`): any other address is refused before a call, so the key never travels unencrypted.
+3. Check it works with `npx sentworth@0.7.0 accounts`. "No key" means the person hasn't run `npx sentworth@0.7.0` yet.
 
-Keep the `@0.6.2` on every command: this skill and that release of the tool were made together, and a pinned version can't change under you.
+Keep the `@0.7.0` on every command: this skill and that release of the tool were made together, and a pinned version can't change under you.
 
 ## Commands
 
@@ -31,7 +31,7 @@ Every command takes `--json` for a program to read, and `--key` / `--url`.
   - `--youtube-privacy <public|unlisted|private>`: who can watch a YouTube video. Left out, it is public. Give it only when the person says unlisted or private.
   - `--no-signature`: leave the person's own signature off this post. Give it only when the person asks. `--first-comment "words"` (with `--text`) puts a first comment under the post on the networks where a second part is one (see the rules); it is refused, before anything is sent, where a second part would be a thread.
 - `sentworth update <id>` changes a post or draft that has not started sending. Give only what changes; the rest stays. It takes the flags of `post` that change a post: the words (`--text` or `--part`), `--picture` (replaces the files; `--alt ""` takes a description away), where it goes (`--account`, `--network`, `--group`, replacing the accounts), when (at most one of `--at`, `--next-usual-time`, `--now`, `--draft`), `--made-with-ai`, `--no-signature` and `--youtube-privacy`. Changing only the words keeps the files, and changing only the files keeps the words. It has no `--reference`. With nothing to change it refuses.
-- `sentworth get <id>` shows a post's state and each account's result, with its views, likes and comments once they were read. An arrival that is not public says so: "in the account’s inbox on the network" is a TikTok draft the person still finishes and publishes in TikTok, and "only the account’s owner can see it" is a private post (`arrived_as` with `--json`: `live`, `in_inbox` or `only_you`). `post`, `update` and `get` print a `Warning:` line for each thing that will not go out as written; tell the person.
+- `sentworth get <id>` shows a post's state and each account's result, with its views, likes and comments once they were read. An arrival that is not public says so: "in the account’s inbox on the network" is a TikTok draft the person still finishes and publishes in TikTok, and "only the account’s owner can see it" is a private post (`arrived_as` with `--json`: `live`, `in_inbox` or `only_you`). A cancelled post says who cancelled it and when: the person, an assistant or a program by its key name (`cancelled_by` with `--json`, null when no one did, as for a repeat's turn whose time passed while it waited for a yes). `post`, `update` and `get` print a `Warning:` line for each thing that will not go out as written; tell the person.
 - `sentworth list` lists posts, newest first (`--tab`, `--state`, `--network`, `--made-by`, `--words`, `--from`, `--to`, `--limit`, `--offset`), with the same numbers. `--state will_not_go_out` also lists the posts that were cancelled, which no other list shows.
 - `sentworth results` answers "how did my posts do": the posts that arrived in the last 30 days, newest first, each account with its views, likes and comments and when they were read (`--network`, `--account`, `--limit` up to 50; 10 when left out). Instagram, Facebook, Threads, YouTube and Bluesky give numbers; X, TikTok, LinkedIn and Telegram give none, and the line says so. The first read is about an hour after a post arrives. Numbers older than 30 minutes are read again when you ask: when the answer says so, ask once more a minute later, not sooner.
 - `sentworth upload <file>` uploads a picture or video (png, jpg, gif, webp, mp4, mov; a picture up to 50 MB) and prints its media id. With no file it prints the person's drop link: anyone with that link can add files, so keep it private.
@@ -61,10 +61,10 @@ Exit codes: 0 done, 1 refused (the words say why), 2 wrong arguments, 3 key not 
 A two-part thread to two accounts at 9:30 in the person's time zone:
 
 ```
-npx sentworth@0.6.2 accounts
-npx sentworth@0.6.2 post --part "We shipped the new editor." --part "Here is what changed:" \
+npx sentworth@0.7.0 accounts
+npx sentworth@0.7.0 post --part "We shipped the new editor." --part "Here is what changed:" \
   --account @sentworth_x --account sentworth.bsky.social --at "2026-11-20T09:30"
-npx sentworth@0.6.2 get <id from the answer>
+npx sentworth@0.7.0 get <id from the answer>
 ```
 
 ## Each network's rules
