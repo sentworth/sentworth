@@ -71,7 +71,7 @@ export interface paths {
         head?: never;
         /**
          * Change a post
-         * @description Changes any of the person's posts while it has not gone out, the ones they wrote themselves included. "now" sends it at once. Send only what changes: words, files, accounts, choices and leave_signatures_off left out stay as they were. A thread changes its words or files through parts, every part given.
+         * @description Changes any of the person's posts while it has not gone out, the ones they wrote themselves included. "now" sends it at once. Send only what changes: words, files, accounts, choices, own_texts and leave_signatures_off left out stay as they were, and an empty own_texts removes every account’s own words. A thread changes its words or files through parts, every part given.
          */
         patch: operations["update_post"];
         trace?: never;
@@ -797,7 +797,6 @@ export interface operations {
                             cover_media_id?: string;
                         };
                     }[];
-                    /** @default [] */
                     own_texts?: {
                         /** Format: uuid */
                         account_id: string;
