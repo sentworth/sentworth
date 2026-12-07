@@ -8,6 +8,7 @@ const post = (over: Partial<Post> = {}): Post => ({
   word: 'scheduled',
   arrived_as: null,
   made_by: { kind: 'program', name: 'sentworth cli' },
+  cancelled_by: null,
   made_with_ai: false,
   created_at: '2026-11-13T08:00:00Z',
   time: '2026-11-20T09:30:00+04:00',
@@ -92,6 +93,15 @@ describe('plain words', () => {
   it('says "Goes out" while a post waits and "Was set for" once it has ended', () => {
     expect(printPost(post({ word: 'scheduled', time: '2026-11-21T06:00:00Z', time_zone: 'Asia/Tbilisi' }))).toContain('Goes out Sat 21 Nov');
     expect(printPost(post({ word: 'arrived', time: '2026-11-21T06:00:00Z', time_zone: 'Asia/Tbilisi' }))).toContain('Was set for Sat 21 Nov');
+  });
+
+  it('says who cancelled a post and when', () => {
+    const at = '2026-12-07T15:02:41Z';
+    const cancelled = (by: Post['cancelled_by']) => printPost(post({ state: 'cancelled', word: 'will_not_go_out', cancelled_by: by }));
+    expect(cancelled({ kind: 'person', name: null, at })).toContain('Cancelled by the person on Mon 7 Dec');
+    expect(cancelled({ kind: 'assistant', name: 'Claude', at })).toContain('Cancelled by the assistant Claude on');
+    expect(cancelled({ kind: 'program', name: 'n8n', at })).toContain('Cancelled by a program (key: n8n) on');
+    expect(printPost(post())).not.toContain('Cancelled by');
   });
 
   it('prints a line’s views, likes and comments with when they were read, or the note where there are none', () => {

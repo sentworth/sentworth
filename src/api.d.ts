@@ -387,6 +387,12 @@ export interface operations {
                                 kind: "person" | "assistant" | "program";
                                 name: string | null;
                             };
+                            cancelled_by: {
+                                /** @enum {string} */
+                                kind: "person" | "assistant" | "program";
+                                name: string | null;
+                                at: string;
+                            } | null;
                             made_with_ai: boolean;
                             created_at: string;
                             time: string | null;
@@ -509,6 +515,12 @@ export interface operations {
                             kind: "person" | "assistant" | "program";
                             name: string | null;
                         };
+                        cancelled_by: {
+                            /** @enum {string} */
+                            kind: "person" | "assistant" | "program";
+                            name: string | null;
+                            at: string;
+                        } | null;
                         made_with_ai: boolean;
                         created_at: string;
                         time: string | null;
@@ -843,6 +855,12 @@ export interface operations {
                                 kind: "person" | "assistant" | "program";
                                 name: string | null;
                             };
+                            cancelled_by: {
+                                /** @enum {string} */
+                                kind: "person" | "assistant" | "program";
+                                name: string | null;
+                                at: string;
+                            } | null;
                             made_with_ai: boolean;
                             created_at: string;
                             time: string | null;

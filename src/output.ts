@@ -107,6 +107,13 @@ export const needsInfoList = (data: PostList) =>
 
 const ENDED = new Set(['arrived', 'did_not_arrive', 'not_confirmed', 'will_not_go_out']);
 
+const cancelledBy = (by: NonNullable<Post['cancelled_by']>) =>
+  by.kind === 'person'
+    ? 'Cancelled by the person'
+    : by.kind === 'assistant'
+      ? `Cancelled by the assistant ${by.name ?? ''}`.trimEnd()
+      : `Cancelled by a program${by.name ? ` (key: ${by.name})` : ''}`;
+
 export function printPost(post: Post, info: Info = NO_INFO): string {
   const out = [
     `Post ${post.id}: ${word(post.word)}. ${post.time ? `${ENDED.has(post.word) ? 'Was set for' : 'Goes out'} ${wallClock(post.time, post.time_zone ?? info.zone)}.` : 'No time set.'}`,
@@ -137,6 +144,7 @@ export function printPost(post: Post, info: Info = NO_INFO): string {
         })
         .join(', ')}.`,
     );
+  if (post.cancelled_by) out.push(`${cancelledBy(post.cancelled_by)} on ${wallClock(post.cancelled_by.at, post.time_zone ?? info.zone)}.`);
   if (post.note) out.push(post.note);
   for (const warning of post.warnings) out.push(`Warning: ${warning}`);
   if (post.do_not_hand_over_again) out.push(NOT_CONFIRMED);
