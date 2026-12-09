@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * List accounts
-         * @description The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). Call it first.
+         * @description The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). networks_in_review lists networks that can't be connected yet, with a note to pass on. When nothing is connected, next_step says what the person does first and gives the link. Call it first.
          */
         get: operations["list_accounts"];
         put?: never;
@@ -185,6 +185,15 @@ export interface operations {
                         }[];
                         time_zone: string;
                         time_now: string;
+                        networks_in_review: {
+                            /** @enum {string} */
+                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram";
+                            note: string;
+                        }[];
+                        next_step: {
+                            says: string;
+                            link: string;
+                        } | null;
                         x_posts_left_today: number;
                         tiktok_posts_left_today: number | null;
                     };

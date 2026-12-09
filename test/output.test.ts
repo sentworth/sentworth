@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { NOT_CONFIRMED, printChanged, printList, printPost, printSaved, type Post, type Saved } from '../src/output.js';
+import { NOT_CONFIRMED, printAccounts, printChanged, printList, printPost, printSaved, type Accounts, type Post, type Saved } from '../src/output.js';
 
 const post = (over: Partial<Post> = {}): Post => ({
   id: 'p1',
@@ -130,5 +130,29 @@ describe('plain words', () => {
     });
     expect(text).toContain('p2');
     expect(text).toContain('don’t hand it over again');
+  });
+});
+
+describe('accounts', () => {
+  const accounts = (over: Partial<Accounts> = {}): Accounts => ({
+    accounts: [],
+    groups: [],
+    time_zone: 'Asia/Tbilisi',
+    time_now: '2026-12-09T18:00:00+04:00',
+    networks_in_review: [],
+    next_step: null,
+    x_posts_left_today: 10,
+    tiktok_posts_left_today: null,
+    ...over,
+  });
+
+  it('gives the first step and its link when nothing is connected', () => {
+    const out = printAccounts(accounts({ next_step: { says: 'Start your free trial, then connect an account.', link: 'https://sentworth.com/start/plan' } }));
+    expect(out).toContain('No accounts connected. Start your free trial, then connect an account. https://sentworth.com/start/plan');
+  });
+
+  it('names a network in review with its note', () => {
+    const out = printAccounts(accounts({ networks_in_review: [{ network: 'instagram', note: 'Instagram is in review, expected by 23 Dec.' }] }));
+    expect(out).toContain("instagram can't be connected yet: Instagram is in review, expected by 23 Dec.");
   });
 });

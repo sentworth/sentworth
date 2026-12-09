@@ -95,7 +95,7 @@ describe('post', () => {
     let body: Record<string, unknown> = {};
     server.use(
       http.get(`${BASE}/v1/accounts`, () =>
-        HttpResponse.json({ accounts: [{ id: X, network: 'x', name: '@me', kind: 'profile', state: 'connected', groups: [], usual_times: [], posts_left_today: null, daily_limit: null, waits_for_yes: false }], groups: [], time_zone: 'Asia/Tbilisi', time_now: 'now', x_posts_left_today: 10, tiktok_posts_left_today: null }),
+        HttpResponse.json({ accounts: [{ id: X, network: 'x', name: '@me', kind: 'profile', state: 'connected', groups: [], usual_times: [], posts_left_today: null, daily_limit: null, waits_for_yes: false }], groups: [], time_zone: 'Asia/Tbilisi', time_now: 'now', networks_in_review: [], next_step: null, x_posts_left_today: 10, tiktok_posts_left_today: null }),
       ),
       http.post(`${BASE}/v1/posts`, async ({ request }) => {
         body = (await request.json()) as Record<string, unknown>;
@@ -240,7 +240,7 @@ describe('results and who can watch a YouTube video', () => {
   const YT = '7c2d0e3f-1111-4222-8333-444455556666';
   const list = {
     time_zone: 'Asia/Tbilisi', time_now: '2026-12-01T10:00:00+04:00', groups: [{ name: 'Video', account_ids: [YT] }],
-    x_posts_left_today: 10, tiktok_posts_left_today: null,
+    networks_in_review: [], next_step: null, x_posts_left_today: 10, tiktok_posts_left_today: null,
     accounts: [
       { id: X, network: 'x', name: '@me', state: 'connected', waits_for_yes: false, posts_left_today: null, groups: [], usual_times: [] },
       { id: YT, network: 'youtube', name: 'My channel', state: 'connected', waits_for_yes: false, posts_left_today: null, groups: ['Video'], usual_times: [] },

@@ -19,7 +19,7 @@ Keep the `@{{version}}` on every command: this skill and that release of the too
 
 Every command takes `--json` for a program to read, and `--key` / `--url`.
 
-- `sentworth accounts` lists the accounts (ids, network, state, groups, usual times), the person's time zone and the time now. Run it first. Times in every answer print as the clock in the person's time zone; `--json` keeps the exact instant.
+- `sentworth accounts` lists the accounts (ids, network, state, groups, usual times), the person's time zone and the time now. Run it first. With nothing connected it prints the person's first step and its link (the free trial when they have no plan): pass both on. A network it says can't be connected yet is in review: tell the person its note, offer the networks that work now, and don't post there. Times in every answer print as the clock in the person's time zone; `--json` keeps the exact instant.
 - `sentworth post` hands in a post.
   - Words: `--text "…"`, or a thread with `--part "one" --part "two"` (in order).
   - Where: `--account <id or name>`, `--network <x|instagram|…>`, `--group <name>`, each repeatable.

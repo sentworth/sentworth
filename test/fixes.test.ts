@@ -42,7 +42,7 @@ const accountsAnswer = (over: object = {}) => ({
     { id: ACCOUNT, network: 'linkedin', name: 'Ada Lovelace', kind: 'profile', state: 'connected', groups: [], usual_times: [], posts_left_today: null, daily_limit: null, waits_for_yes: false },
     { id: 'a2', network: 'x', name: '@ada', kind: 'profile', state: 'connected', groups: [], usual_times: [], posts_left_today: null, daily_limit: null, waits_for_yes: false },
   ],
-  groups: [], time_zone: 'Asia/Tbilisi', time_now: 'now', x_posts_left_today: 10, tiktok_posts_left_today: null, ...over,
+  groups: [], time_zone: 'Asia/Tbilisi', time_now: 'now', networks_in_review: [], next_step: null, x_posts_left_today: 10, tiktok_posts_left_today: null, ...over,
 });
 
 const post = (over: object = {}) => ({
