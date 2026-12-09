@@ -5,21 +5,21 @@ description: Schedule, draft, look up and cancel social posts (X, Instagram, Tik
 
 # Sentworth
 
-Sentworth hands posts to the social accounts a person connected. You use it with the `sentworth` command (`npx sentworth@0.7.0`) and the person's key. You never connect accounts, approve posts or touch billing: the person does that in Sentworth.
+Sentworth hands posts to the social accounts a person connected. You use it with the `sentworth` command (`npx sentworth@0.7.1`) and the person's key. You never connect accounts, approve posts or touch billing: the person does that in Sentworth.
 
 ## Set up
 
-1. The person makes a key in Sentworth: they open Assistants and programs, choose Skill and command line, and press Make a key. Then they run `npx sentworth@0.7.0` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
-2. Nothing else to install (Node 22 or newer): run `npx sentworth@0.7.0 <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` or `--url` changes it, and it must be `https` (only `localhost` and `127.0.0.1` may use `http`): any other address is refused before a call, so the key never travels unencrypted.
-3. Check it works with `npx sentworth@0.7.0 accounts`. "No key" means the person hasn't run `npx sentworth@0.7.0` yet.
+1. The person makes a key in Sentworth: they open Assistants and programs, choose Skill and command line, and press Make a key. Then they run `npx sentworth@0.7.1` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
+2. Nothing else to install (Node 22 or newer): run `npx sentworth@0.7.1 <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` or `--url` changes it, and it must be `https` (only `localhost` and `127.0.0.1` may use `http`): any other address is refused before a call, so the key never travels unencrypted.
+3. Check it works with `npx sentworth@0.7.1 accounts`. "No key" means the person hasn't run `npx sentworth@0.7.1` yet.
 
-Keep the `@0.7.0` on every command: this skill and that release of the tool were made together, and a pinned version can't change under you.
+Keep the `@0.7.1` on every command: this skill and that release of the tool were made together, and a pinned version can't change under you.
 
 ## Commands
 
 Every command takes `--json` for a program to read, and `--key` / `--url`.
 
-- `sentworth accounts` lists the accounts (ids, network, state, groups, usual times), the person's time zone and the time now. Run it first. Times in every answer print as the clock in the person's time zone; `--json` keeps the exact instant.
+- `sentworth accounts` lists the accounts (ids, network, state, groups, usual times), the person's time zone and the time now. Run it first. With nothing connected it prints the person's first step and its link (the free trial when they have no plan): pass both on. A network it says can't be connected yet is in review: tell the person its note, offer the networks that work now, and don't post there. Times in every answer print as the clock in the person's time zone; `--json` keeps the exact instant.
 - `sentworth post` hands in a post.
   - Words: `--text "…"`, or a thread with `--part "one" --part "two"` (in order).
   - Where: `--account <id or name>`, `--network <x|instagram|…>`, `--group <name>`, each repeatable.
@@ -53,6 +53,8 @@ Exit codes: 0 done, 1 refused (the words say why), 2 wrong arguments, 3 key not 
 - Any TikTok or YouTube choice left out takes its default.
 - The answer’s warnings list what will not go out as written (a second part a network drops, words a Story does not show); tell the person.
 - To connect or reconnect an account, the person opens Accounts in Sentworth.
+- When `sentworth accounts` has a next_step, nothing is connected yet: tell the person its words and give them its link, which starts the free trial when they have no plan.
+- A network in `sentworth accounts`' networks_in_review can't be connected yet: tell the person its note, offer the networks that work now, and don't promise a post there.
 - To learn how a post went, ask at most once a minute.
 - For views, likes and comments, run `sentworth results`.
 
@@ -61,10 +63,10 @@ Exit codes: 0 done, 1 refused (the words say why), 2 wrong arguments, 3 key not 
 A two-part thread to two accounts at 9:30 in the person's time zone:
 
 ```
-npx sentworth@0.7.0 accounts
-npx sentworth@0.7.0 post --part "We shipped the new editor." --part "Here is what changed:" \
+npx sentworth@0.7.1 accounts
+npx sentworth@0.7.1 post --part "We shipped the new editor." --part "Here is what changed:" \
   --account @sentworth_x --account sentworth.bsky.social --at "2026-11-20T09:30"
-npx sentworth@0.7.0 get <id from the answer>
+npx sentworth@0.7.1 get <id from the answer>
 ```
 
 ## Each network's rules

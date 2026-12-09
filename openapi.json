@@ -30,7 +30,7 @@
       "get": {
         "operationId": "list_accounts",
         "summary": "List accounts",
-        "description": "The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). Call it first.",
+        "description": "The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). networks_in_review lists networks that can't be connected yet, with a note to pass on. When nothing is connected, next_step says what the person does first and gives the link. Call it first.",
         "responses": {
           "200": {
             "description": "OK",
@@ -150,6 +150,59 @@
                     "time_now": {
                       "type": "string"
                     },
+                    "networks_in_review": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "network": {
+                            "type": "string",
+                            "enum": [
+                              "x",
+                              "instagram",
+                              "tiktok",
+                              "facebook",
+                              "threads",
+                              "youtube",
+                              "linkedin",
+                              "bluesky",
+                              "telegram"
+                            ]
+                          },
+                          "note": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "network",
+                          "note"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "next_step": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "says": {
+                              "type": "string"
+                            },
+                            "link": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "says",
+                            "link"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "x_posts_left_today": {
                       "type": "number"
                     },
@@ -165,6 +218,8 @@
                     "groups",
                     "time_zone",
                     "time_now",
+                    "networks_in_review",
+                    "next_step",
                     "x_posts_left_today",
                     "tiktok_posts_left_today"
                   ],

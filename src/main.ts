@@ -42,7 +42,7 @@ const withCommon = (command: Command) =>
 
 const program = new Command('sentworth')
   .description('Schedule posts to your social accounts through Sentworth.')
-  .version('0.7.0')
+  .version('0.7.1')
   .addHelpText(
     'after',
     `

@@ -188,7 +188,12 @@ export function printChanged(saved: Saved, info: Info = NO_INFO): string {
 
 export function printAccounts(data: Accounts): string {
   const out = [`Time zone: ${data.time_zone}. Time now: ${data.time_now}.`];
-  if (!data.accounts.length) out.push('No accounts connected. Connect one under Accounts in Sentworth.');
+  if (!data.accounts.length)
+    out.push(
+      data.next_step
+        ? `No accounts connected. ${data.next_step.says} ${data.next_step.link}`
+        : 'No accounts connected. Connect one under Accounts in Sentworth.',
+    );
   for (const a of data.accounts) {
     const extra = [
       a.state === 'broken' ? 'needs reconnecting' : '',
@@ -201,6 +206,7 @@ export function printAccounts(data: Accounts): string {
   }
   if (data.groups.length)
     out.push(`Groups: ${data.groups.map((g) => `${g.name} (${String(g.account_ids.length)})`).join(', ')}`);
+  for (const r of data.networks_in_review) out.push(`${r.network} can't be connected yet: ${r.note}`);
   out.push(`X posts left today: ${String(data.x_posts_left_today)}.${data.tiktok_posts_left_today !== null ? ` TikTok posts left today: ${String(data.tiktok_posts_left_today)}.` : ''}`);
   return out.join('\n');
 }
