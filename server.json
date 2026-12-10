@@ -3,7 +3,7 @@
   "name": "com.sentworth/sentworth",
   "title": "Sentworth",
   "description": "Schedule posts to your social accounts from an assistant: X, Instagram, TikTok, LinkedIn and more.",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "websiteUrl": "https://sentworth.com",
   "repository": {
     "url": "https://github.com/sentworth/sentworth",
