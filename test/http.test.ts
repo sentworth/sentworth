@@ -37,7 +37,7 @@ const post = (over: object = {}) => ({
   do_not_hand_over_again: false, note: null, can_change: true, warnings: [], choices: [], own_texts: [], ...over,
 });
 const saved = (over: object = {}) => ({
-  post: post(), post_ids: [P1], already_made: false, waiting_for_yes: false, saved_as_draft: false, note: null, warnings: [], ...over,
+  post: post(), post_ids: [P1], already_made: false, waiting_for_yes: false, saved_as_draft: false, note: null, warnings: [], saved_not_sent: false, next_step: null, ...over,
 });
 
 describe('settings', () => {
@@ -84,6 +84,47 @@ describe('post', () => {
     expect(seen[1]).toBe('same');
     expect(seen[2]).not.toBe(seen[3]);
     expect(seen[2]).toMatch(/^cli-/);
+  });
+
+  it('prints a kept post as saved, not sent, with its link once, and --json carries both fields', async () => {
+    const says = 'Saved, not sent: no x account is connected yet, so nothing went out. Show the person this link: they connect one and press Post it now.';
+    const link = `https://sentworth.com/start/connect?post=${P1}`;
+    const dropped = 'The time was not kept: a saved post has no time, and goes out when the person presses Post it now.';
+    const keptPost = post({
+      parts: [{ text: 'hi', media: [] }],
+      note: `${says} ${link}`,
+      warnings: [dropped],
+      saved_not_sent: true,
+      wanted_networks: ['x'],
+      next_step: { says, link },
+    });
+    const kept = saved({ post: keptPost, saved_as_draft: true, warnings: [dropped], saved_not_sent: true, next_step: { says, link } });
+    server.use(
+      http.get(`${BASE}/v1/accounts`, () =>
+        HttpResponse.json({ accounts: [], groups: [], time_zone: 'Asia/Tbilisi', time_now: 'now', networks_in_review: [], next_step: null, saved_posts: [], x_posts_left_today: 10, tiktok_posts_left_today: null }),
+      ),
+      http.post(`${BASE}/v1/posts`, () => HttpResponse.json(kept)),
+      http.get(`${BASE}/v1/posts/${P1}`, () => HttpResponse.json(keptPost)),
+    );
+    const plain = context();
+    expect(await run.post(plain.ctx, { text: 'hi', network: 'x', at: '2026-12-20T09:30', reference: 'r-k' })).toBe(EXIT.ok);
+    const text = plain.lines.join('\n');
+    expect(text).toContain('Saved, not sent: nothing went out.');
+    expect(text.split(link)).toHaveLength(2);
+    expect(text.split(says)).toHaveLength(2);
+    expect(text).toContain(`Warning: ${dropped}`);
+    expect(text).not.toMatch(/Scheduled|Goes out/);
+
+    const json = context(true);
+    await run.post(json.ctx, { text: 'hi', network: 'x', now: true, reference: 'r-k' });
+    expect(JSON.parse(json.lines.join(''))).toMatchObject({ reference: 'r-k', saved_not_sent: true, next_step: { says, link } });
+
+    const got = context();
+    expect(await run.get(got.ctx, P1)).toBe(EXIT.ok);
+    const shown = got.lines.join('\n');
+    expect(shown).toContain(`Post ${P1}: Saved, not sent.`);
+    expect(shown).toContain('Networks it asked for: x.');
+    expect(shown.split(link)).toHaveLength(2);
   });
 
   it('sends nothing when the time rule is broken', async () => {

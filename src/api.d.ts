@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * List accounts
-         * @description The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). networks_in_review lists networks that can't be connected yet, with a note to pass on. When nothing is connected, next_step says what the person does first and gives the link. Call it first.
+         * @description The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). networks_in_review lists networks that can't be connected yet, with a note to pass on. When the person has no plan, or nothing is connected, next_step says what the person does first and gives the link; a post handed in before then is saved, not sent. saved_posts lists the posts saved, not sent, each with its link. Call it first.
          */
         get: operations["list_accounts"];
         put?: never;
@@ -39,7 +39,7 @@ export interface paths {
         put?: never;
         /**
          * Hand in a post
-         * @description Hands in a post, a thread, or a draft to accounts named by id, network or group. Say when with exactly one of time, next_usual_time, now or draft. Send a reference so a retry makes one post. The answer lists warnings: what would not go out as written.
+         * @description Hands in a post, a thread, or a draft to accounts named by id, network or group. Say when with exactly one of time, next_usual_time, now or draft. Send a reference so a retry makes one post. The answer lists warnings: what would not go out as written. With no plan, or no account on a named network, the post is saved, not sent: saved_not_sent is true and next_step gives the words and the link to show the person.
          */
         post: operations["create_post"];
         delete?: never;
@@ -57,7 +57,7 @@ export interface paths {
         };
         /**
          * Look up a post
-         * @description One post: its state, each account's result in words, any link, its warnings and the choices it was saved with. Never hand over again a post that says do_not_hand_over_again.
+         * @description One post: its state, each account's result in words, any link, its warnings and the choices it was saved with. Never hand over again a post that says do_not_hand_over_again, or one that says saved_not_sent: show the person its next_step link instead.
          */
         get: operations["get_post"];
         put?: never;
@@ -194,6 +194,11 @@ export interface operations {
                             says: string;
                             link: string;
                         } | null;
+                        saved_posts: {
+                            post_id: string;
+                            networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram")[];
+                            link: string;
+                        }[];
                         x_posts_left_today: number;
                         tiktok_posts_left_today: number | null;
                     };
@@ -258,6 +263,12 @@ export interface operations {
                                 numbers_note: string | null;
                             }[];
                             do_not_hand_over_again: boolean;
+                            saved_not_sent: boolean;
+                            wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram")[] | null;
+                            next_step: {
+                                says: string;
+                                link: string;
+                            } | null;
                         }[];
                         total: number;
                         next_offset: number | null;
@@ -447,6 +458,12 @@ export interface operations {
                                 account_id: string;
                                 text: string;
                             }[];
+                            saved_not_sent: boolean;
+                            wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram")[] | null;
+                            next_step: {
+                                says: string;
+                                link: string;
+                            } | null;
                         };
                         post_ids: string[];
                         already_made: boolean;
@@ -454,6 +471,11 @@ export interface operations {
                         saved_as_draft: boolean;
                         note: string | null;
                         warnings: string[];
+                        saved_not_sent: boolean;
+                        next_step: {
+                            says: string;
+                            link: string;
+                        } | null;
                     };
                 };
             };
@@ -575,6 +597,12 @@ export interface operations {
                             account_id: string;
                             text: string;
                         }[];
+                        saved_not_sent: boolean;
+                        wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram")[] | null;
+                        next_step: {
+                            says: string;
+                            link: string;
+                        } | null;
                     };
                 };
             };
@@ -915,6 +943,12 @@ export interface operations {
                                 account_id: string;
                                 text: string;
                             }[];
+                            saved_not_sent: boolean;
+                            wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram")[] | null;
+                            next_step: {
+                                says: string;
+                                link: string;
+                            } | null;
                         };
                         post_ids: string[];
                         already_made: boolean;
@@ -922,6 +956,11 @@ export interface operations {
                         saved_as_draft: boolean;
                         note: string | null;
                         warnings: string[];
+                        saved_not_sent: boolean;
+                        next_step: {
+                            says: string;
+                            link: string;
+                        } | null;
                     };
                 };
             };

@@ -51,7 +51,7 @@ const post = (over: object = {}) => ({
   do_not_hand_over_again: false, note: null, can_change: true, warnings: [], choices: [], own_texts: [], ...over,
 });
 const saved = (over: object = {}) => ({
-  post: post(), post_ids: [ID], already_made: false, waiting_for_yes: false, saved_as_draft: false, note: null, warnings: [], ...over,
+  post: post(), post_ids: [ID], already_made: false, waiting_for_yes: false, saved_as_draft: false, note: null, warnings: [], saved_not_sent: false, next_step: null, ...over,
 });
 const accountsAnswer = (over: object = {}) => ({
   accounts: [

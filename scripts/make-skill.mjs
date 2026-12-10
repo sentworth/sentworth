@@ -15,6 +15,7 @@ const { version } = JSON.parse(read('package.json'));
 const COMMANDS = {
   list_accounts: '`sentworth accounts`',
   create_post: '`sentworth post`',
+  get_post: '`sentworth get`',
   create_upload_link: '`sentworth upload`',
   list_results: '`sentworth results`',
   do_not_hand_over_again: 'a post that says so',
@@ -25,7 +26,7 @@ const rulesBlock = instructions
     sentence
       .replace(/\(do_not_hand_over_again\)/g, '')
       .replace(/\bcall list_results\b/g, 'run list_results')
-      .replace(/\b(list_accounts|create_post|create_upload_link|list_results)\b/g, (name) => COMMANDS[name])
+      .replace(/\b(list_accounts|create_post|get_post|create_upload_link|list_results)\b/g, (name) => COMMANDS[name])
       .replace(/\s+/g, ' ')
       .replace(/ ([.:])/g, '$1'),
   )
