@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { NOT_CONFIRMED, printAccounts, printChanged, printList, printPost, printSaved, type Accounts, type Post, type Saved } from '../src/output.js';
+import { NOT_CONFIRMED, printAccounts, printChanged, printList, printPost, printSaved, SAVED_NOT_SENT, type Accounts, type Post, type Saved } from '../src/output.js';
 
 const post = (over: Partial<Post> = {}): Post => ({
   id: 'p1',
@@ -36,6 +36,8 @@ const saved = (over: Partial<Saved> = {}): Saved => ({
   saved_as_draft: false,
   note: null,
   warnings: [],
+  saved_not_sent: false,
+  next_step: null,
   ...over,
 });
 
@@ -75,6 +77,66 @@ describe('plain words', () => {
   it('says when it waits for a yes and when the reference was already used', () => {
     expect(printSaved(saved({ waiting_for_yes: true }), 'r', false)).toContain('waits for your yes');
     expect(printSaved(saved({ already_made: true }), 'r', false)).toContain('Already handed in');
+  });
+
+  it('says "Saved, not sent" with the words and the link, and never that it goes out', () => {
+    const says = 'Saved, not sent. Show the person this link: they start the free week, connect an account, and press Post it now.';
+    const link = 'https://sentworth.com/start/plan?post=p1';
+    const kept = saved({
+      post: post({ state: 'draft', word: 'draft', lines: [] }),
+      saved_as_draft: true,
+      note: says,
+      saved_not_sent: true,
+      next_step: { says, link },
+    });
+    const text = printSaved(kept, 'r', false);
+    expect(text.split('\n')[0]).toBe(SAVED_NOT_SENT);
+    expect(text).toContain('Post p1: Saved, not sent.');
+    expect(text).toContain(`${says}\n${link}`);
+    expect(text.match(/Show the person this link/g)).toHaveLength(1);
+    expect(text).not.toMatch(/Scheduled|Goes out|Saved as a draft|Handed in/);
+
+    const changed = printChanged(kept);
+    expect(changed).toContain(`Changed. ${SAVED_NOT_SENT}`);
+    expect(changed).toContain(link);
+    expect(changed).not.toMatch(/Scheduled|Goes out/);
+
+    const again = printSaved({ ...kept, already_made: true }, 'r', false);
+    expect(again).toContain('Already handed in');
+    expect(again).toContain(link);
+  });
+
+  it('says the kept post’s words and link once when the post’s note carries them too', () => {
+    const says = 'Nothing is connected yet. Show the person this link: they start the free trial, then connect an account.';
+    const link = 'https://sentworth.com/start/plan?post=p1';
+    const keptPost = post({ state: 'draft', word: 'draft', time: null, lines: [], note: `${says} ${link}`, saved_not_sent: true, wanted_networks: ['instagram', 'x'], next_step: { says, link } });
+    const kept = saved({ post: keptPost, saved_as_draft: true, saved_not_sent: true, next_step: { says, link } });
+    for (const text of [printSaved(kept, 'r', false), printChanged(kept), printPost(keptPost)]) {
+      expect(text.split(link)).toHaveLength(2);
+      expect(text.split(says)).toHaveLength(2);
+      expect(text).toContain('Networks it asked for: instagram, x.');
+    }
+    expect(printPost(keptPost)).toContain('Post p1: Saved, not sent.');
+    expect(printPost(keptPost)).not.toMatch(/Draft|No time set/);
+  });
+
+  it('prints the post’s note when a kept post has no next_step of its own', () => {
+    const note = 'Saved, not sent. https://sentworth.com/start/plan?post=p1';
+    const text = printPost(post({ lines: [], note, saved_not_sent: true }));
+    expect(text).toContain(note);
+    const answer = printSaved(saved({ post: post({ lines: [], note }), saved_not_sent: true, next_step: { says: 'Saved, not sent.', link: 'https://sentworth.com/start/plan?post=p1' } }), 'r', false);
+    expect(answer.split('https://sentworth.com/start/plan?post=p1')).toHaveLength(2);
+  });
+
+  it('prints every warning in Sentworth’s own words', () => {
+    const warnings = [
+      'The time was not kept: a saved post has no time, and goes out when the person presses Post it now.',
+      'Not sent to Instagram: no account is connected there.',
+      'Instagram would refuse this at Post it now: a post there needs a picture or a video.',
+      '@me on X needs reconnecting before Post it now: the person reconnects it in Accounts.',
+    ];
+    const text = printSaved(saved({ post: post({ warnings }), warnings, saved_not_sent: true }), 'r', false);
+    for (const one of warnings) expect(text.split(`Warning: ${one}`)).toHaveLength(2);
   });
 
   it('prints "Sent, not confirmed" with "don’t hand it over again"', () => {
@@ -131,6 +193,18 @@ describe('plain words', () => {
     expect(text).toContain('p2');
     expect(text).toContain('don’t hand it over again');
   });
+
+  it('lists a kept post as saved, not sent, with its networks and its link', () => {
+    const text = printList({
+      total: 1,
+      next_offset: null,
+      posts: [
+        { id: 'p3', state: 'draft', word: 'draft', made_by: { kind: 'assistant', name: 'Claude' }, made_with_ai: false, time: null, text: 'hello', parts: 1, accounts: [], do_not_hand_over_again: false, saved_not_sent: true, wanted_networks: ['tiktok', 'x'], next_step: { says: 'Press Post it now.', link: 'https://sentworth.com/start/plan?post=p3' } },
+      ],
+    });
+    expect(text).toContain('p3  Saved, not sent  tiktok, x  “hello”  Post it now at https://sentworth.com/start/plan?post=p3');
+    expect(text).not.toContain('Draft');
+  });
 });
 
 describe('accounts', () => {
@@ -148,7 +222,22 @@ describe('accounts', () => {
 
   it('gives the first step and its link when nothing is connected', () => {
     const out = printAccounts(accounts({ next_step: { says: 'Start your free trial, then connect an account.', link: 'https://sentworth.com/start/plan' } }));
-    expect(out).toContain('No accounts connected. Start your free trial, then connect an account. https://sentworth.com/start/plan');
+    expect(out).toContain('No accounts connected.\nStart your free trial, then connect an account. https://sentworth.com/start/plan');
+  });
+
+  it('gives the next step with accounts connected once the plan has ended, and lists the saved posts', () => {
+    const out = printAccounts(
+      accounts({
+        accounts: [{ id: 'a1', network: 'x', name: 'Me', kind: 'profile', state: 'connected', groups: [], usual_times: [], posts_left_today: null, daily_limit: null, waits_for_yes: false }],
+        next_step: { says: 'The person’s plan has ended. Show them this link to start it again.', link: 'https://sentworth.com/start/plan' },
+        saved_posts: [{ post_id: 'p7', networks: ['instagram', 'x'], link: 'https://sentworth.com/start/plan?post=p7' }],
+      }),
+    );
+    expect(out).not.toContain('No accounts connected');
+    expect(out).toContain('The person’s plan has ended. Show them this link to start it again. https://sentworth.com/start/plan');
+    expect(out).toContain('Saved, not sent');
+    expect(out).toContain('  p7  instagram, x  https://sentworth.com/start/plan?post=p7');
+    expect(printAccounts(accounts())).not.toContain('Saved, not sent');
   });
 
   it('names a network in review with its note', () => {

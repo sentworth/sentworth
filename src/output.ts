@@ -6,10 +6,17 @@ type Ok<Name extends keyof operations> = operations[Name] extends {
   ? Body
   : never;
 
-export type Accounts = Ok<'list_accounts'>;
-export type Post = Ok<'get_post'>;
-export type Saved = Ok<'create_post'>;
-export type PostList = Ok<'list_posts'>;
+// Answers from before saved posts leave these out.
+type Step = { says: string; link: string };
+type SavedFields = { saved_not_sent?: boolean; wanted_networks?: string[] | null; next_step?: Step | null };
+type SavedPost = { post_id: string; networks: string[]; link: string };
+type Before<T> = Omit<T, keyof SavedFields> & SavedFields;
+
+export type Accounts = Omit<Ok<'list_accounts'>, 'saved_posts'> & { saved_posts?: SavedPost[] };
+export type Post = Before<Ok<'get_post'>>;
+export type Saved = Omit<Ok<'create_post'>, 'post'> & { post: Post };
+type ListItem = Before<Ok<'list_posts'>['posts'][number]>;
+export type PostList = Omit<Ok<'list_posts'>, 'posts'> & { posts: ListItem[] };
 export type Upload = Ok<'create_upload_link'>;
 export type Rules = Ok<'network_rules'>;
 export type Results = Ok<'list_results'>;
@@ -114,14 +121,20 @@ const cancelledBy = (by: NonNullable<Post['cancelled_by']>) =>
       ? `Cancelled by the assistant ${by.name ?? ''}`.trimEnd()
       : `Cancelled by a program${by.name ? ` (key: ${by.name})` : ''}`;
 
-export function printPost(post: Post, info: Info = NO_INFO): string {
+// A kept post has no time to go out: only the person's "Post it now" sends it.
+export function printPost(post: Post, info: Info = NO_INFO, kept = false): string {
+  const isKept = kept || post.saved_not_sent === true;
+  const step = isKept ? post.next_step : null;
   const out = [
-    `Post ${post.id}: ${word(post.word)}. ${post.time ? `${ENDED.has(post.word) ? 'Was set for' : 'Goes out'} ${wallClock(post.time, post.time_zone ?? info.zone)}.` : 'No time set.'}`,
+    isKept
+      ? `Post ${post.id}: Saved, not sent.`
+      : `Post ${post.id}: ${word(post.word)}. ${post.time ? `${ENDED.has(post.word) ? 'Was set for' : 'Goes out'} ${wallClock(post.time, post.time_zone ?? info.zone)}.` : 'No time set.'}`,
   ];
   post.parts.forEach((part, index) => {
     const n = post.parts.length > 1 ? `Part ${String(index + 1)}: ` : 'Words: ';
     out.push(`${n}${part.text}${part.media.length ? ` (${String(part.media.length)} file${part.media.length === 1 ? '' : 's'})` : ''}`);
   });
+  if (isKept && post.wanted_networks?.length) out.push(`Networks it asked for: ${post.wanted_networks.join(', ')}.`);
   for (const line of post.lines) {
     const bits = [
       accountLabel(info, line.account_id, line.network, line.handle),
@@ -145,7 +158,9 @@ export function printPost(post: Post, info: Info = NO_INFO): string {
         .join(', ')}.`,
     );
   if (post.cancelled_by) out.push(`${cancelledBy(post.cancelled_by)} on ${wallClock(post.cancelled_by.at, post.time_zone ?? info.zone)}.`);
-  if (post.note) out.push(post.note);
+  // For a kept post the note repeats next_step's words and link, for readers that don't know next_step.
+  if (step) out.push(step.says, step.link);
+  else if (post.note) out.push(post.note);
   for (const warning of post.warnings) out.push(`Warning: ${warning}`);
   if (post.do_not_hand_over_again) out.push(NOT_CONFIRMED);
   return out.join('\n');
@@ -154,16 +169,34 @@ export function printPost(post: Post, info: Info = NO_INFO): string {
 const ownWarnings = (saved: Saved) =>
   saved.warnings.filter((w) => !saved.post.warnings.includes(w)).map((w) => `Warning: ${w}`);
 
+export const SAVED_NOT_SENT = 'Saved, not sent: nothing went out. It is kept, so don’t hand it over again.';
+
+// With no plan or no account on a network, the post is kept: the words and the one link where the person presses "Post it now", said once.
+function keptLines(saved: Saved, printed: string): string[] {
+  const step = saved.next_step;
+  const out = step && !printed.includes(step.link) ? [step.says, step.link] : [];
+  if (saved.note && saved.note !== step?.says && !printed.includes(saved.note)) out.push(saved.note);
+  return out;
+}
+
 export function printSaved(saved: Saved, reference: string, fresh: boolean, info: Info = NO_INFO): string {
   const out: string[] = [];
+  const kept = saved.saved_not_sent === true;
   if (saved.already_made)
     out.push('Already handed in with this reference. Nothing new was made; here is the first answer.');
-  else if (saved.saved_as_draft) out.push('Saved as a draft.');
-  else if (saved.waiting_for_yes)
-    out.push('Handed in. It waits for your yes in Sentworth before it goes.');
-  else out.push('Handed in.');
-  out.push(printPost(saved.post, info), ...ownWarnings(saved));
-  if (saved.note) out.push(saved.note);
+  if (kept) out.push(SAVED_NOT_SENT);
+  else if (!saved.already_made)
+    out.push(
+      saved.saved_as_draft
+        ? 'Saved as a draft.'
+        : saved.waiting_for_yes
+          ? 'Handed in. It waits for your yes in Sentworth before it goes.'
+          : 'Handed in.',
+    );
+  const printed = printPost(saved.post, info, kept);
+  out.push(printed, ...ownWarnings(saved));
+  if (kept) out.push(...keptLines(saved, printed));
+  else if (saved.note) out.push(saved.note);
   out.push(
     fresh
       ? `Reference: ${reference} (to retry this exact post, give --reference ${reference}).`
@@ -173,27 +206,29 @@ export function printSaved(saved: Saved, reference: string, fresh: boolean, info
 }
 
 export function printChanged(saved: Saved, info: Info = NO_INFO): string {
+  const kept = saved.saved_not_sent === true;
+  const printed = printPost(saved.post, info, kept);
   const out = [
-    saved.saved_as_draft
-      ? 'Changed. It is saved as a draft.'
-      : saved.waiting_for_yes
-        ? 'Changed. It waits for your yes in Sentworth before it goes.'
-        : 'Changed.',
-    printPost(saved.post, info),
+    kept
+      ? `Changed. ${SAVED_NOT_SENT}`
+      : saved.saved_as_draft
+        ? 'Changed. It is saved as a draft.'
+        : saved.waiting_for_yes
+          ? 'Changed. It waits for your yes in Sentworth before it goes.'
+          : 'Changed.',
+    printed,
     ...ownWarnings(saved),
   ];
-  if (saved.note) out.push(saved.note);
+  if (kept) out.push(...keptLines(saved, printed));
+  else if (saved.note) out.push(saved.note);
   return out.join('\n');
 }
 
 export function printAccounts(data: Accounts): string {
   const out = [`Time zone: ${data.time_zone}. Time now: ${data.time_now}.`];
-  if (!data.accounts.length)
-    out.push(
-      data.next_step
-        ? `No accounts connected. ${data.next_step.says} ${data.next_step.link}`
-        : 'No accounts connected. Connect one under Accounts in Sentworth.',
-    );
+  if (!data.accounts.length) out.push(data.next_step ? 'No accounts connected.' : 'No accounts connected. Connect one under Accounts in Sentworth.');
+  // Also set when the plan has ended, with accounts still connected.
+  if (data.next_step) out.push(`${data.next_step.says} ${data.next_step.link}`);
   for (const a of data.accounts) {
     const extra = [
       a.state === 'broken' ? 'needs reconnecting' : '',
@@ -207,6 +242,11 @@ export function printAccounts(data: Accounts): string {
   if (data.groups.length)
     out.push(`Groups: ${data.groups.map((g) => `${g.name} (${String(g.account_ids.length)})`).join(', ')}`);
   for (const r of data.networks_in_review) out.push(`${r.network} can't be connected yet: ${r.note}`);
+  if (data.saved_posts?.length)
+    out.push(
+      'Saved, not sent (nothing went out; don’t hand these over again). The person presses Post it now at each link:',
+      ...data.saved_posts.map((s) => `  ${s.post_id}  ${s.networks.join(', ')}  ${s.link}`),
+    );
   out.push(`X posts left today: ${String(data.x_posts_left_today)}.${data.tiktok_posts_left_today !== null ? ` TikTok posts left today: ${String(data.tiktok_posts_left_today)}.` : ''}`);
   return out.join('\n');
 }
@@ -214,8 +254,10 @@ export function printAccounts(data: Accounts): string {
 export function printList(data: PostList, info: Info = NO_INFO): string {
   if (!data.posts.length) return 'No posts match.';
   const out = data.posts.map((p) => {
-    const where = p.accounts.map((a) => accountLabel(info, a.account_id, a.network, a.handle)).join(', ');
     const text = short(p.text);
+    if (p.saved_not_sent)
+      return `${p.id}  Saved, not sent  ${p.wanted_networks?.join(', ') ?? ''}  “${text}”${p.next_step ? `  Post it now at ${p.next_step.link}` : ''}`;
+    const where = p.accounts.map((a) => accountLabel(info, a.account_id, a.network, a.handle)).join(', ');
     const numbers = p.accounts
       .filter((a) => a.numbers)
       .map((a) => `\n    ${accountLabel(info, a.account_id, a.network, a.handle)}: ${numbersWords(a.numbers, null, info.zone) ?? ''}`);
