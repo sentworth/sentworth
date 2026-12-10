@@ -67,8 +67,7 @@
       "shortestMs": 3000,
       "longestMs": 600000,
       "dailyPosts": 10,
-      "gapMs": 600000,
-      "privacy_until_audit": "TikTok allows only “Only me” until its audit passes."
+      "gapMs": 600000
     }
   },
   "facebook": {
