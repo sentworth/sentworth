@@ -5,15 +5,15 @@ description: Schedule, draft, look up and cancel social posts (X, Instagram, Tik
 
 # Sentworth
 
-Sentworth hands posts to the social accounts a person connected. You use it with the `sentworth` command (`npx sentworth@0.8.0`) and the person's key. You never connect accounts, approve posts or touch billing: the person does that in Sentworth.
+Sentworth hands posts to the social accounts a person connected. You use it with the `sentworth` command (`npx sentworth@0.8.1`) and the person's key. You never connect accounts, approve posts or touch billing: the person does that in Sentworth.
 
 ## Set up
 
-1. The person makes a key in Sentworth: they open Assistants and programs, choose Skill and command line, and press Make a key. Then they run `npx sentworth@0.8.0` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
-2. Nothing else to install (Node 22 or newer): run `npx sentworth@0.8.0 <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` or `--url` changes it, and it must be `https` (only `localhost` and `127.0.0.1` may use `http`): any other address is refused before a call, so the key never travels unencrypted.
-3. Check it works with `npx sentworth@0.8.0 accounts`. "No key" means the person hasn't run `npx sentworth@0.8.0` yet.
+1. The person makes a key in Sentworth: they open Assistants and programs, choose Skill and command line, and press Make a key. Then they run `npx sentworth@0.8.1` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
+2. Nothing else to install (Node 22 or newer): run `npx sentworth@0.8.1 <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` or `--url` changes it, and it must be `https` (only `localhost` and `127.0.0.1` may use `http`): any other address is refused before a call, so the key never travels unencrypted.
+3. Check it works with `npx sentworth@0.8.1 accounts`. "No key" means the person hasn't run `npx sentworth@0.8.1` yet.
 
-Keep the `@0.8.0` on every command: this skill and that release of the tool were made together, and a pinned version can't change under you.
+Keep the `@0.8.1` on every command: this skill and that release of the tool were made together, and a pinned version can't change under you.
 
 ## Commands
 
@@ -31,6 +31,7 @@ Every command takes `--json` for a program to read, and `--key` / `--url`.
   - `--youtube-privacy <public|unlisted|private>`: who can watch a YouTube video. Left out, it is public. Give it only when the person says unlisted or private.
   - `--no-signature`: leave the person's own signature off this post. Give it only when the person asks. `--first-comment "words"` (with `--text`) puts a first comment under the post on the networks where a second part is one (see the rules); it is refused, before anything is sent, where a second part would be a thread.
   - With no plan, or no account on a network the post names, Sentworth either refuses the post with words to pass on, or keeps it, not sent: then the answer starts "Saved, not sent", then gives Sentworth's words and one link. Pass both on: the person opens the link and presses "Post it now". Nothing went out and it has no time yet (a time you gave is not kept, and a warning says so), so never say it is scheduled, and never hand that post over again (`saved_not_sent` and `next_step` with `--json`).
+  - YouTube: while Google allows Sentworth 100 uploads a day, each person gets 1 a day, so a video may go out later than asked; a warning says when ("YouTube goes out …"), and you tell the person. One that would wait more than 3 days is refused with the next free day: pass the words on, and pick that day or leave YouTube off.
 - `sentworth update <id>` changes a post or draft that has not started sending. Give only what changes; the rest stays. It takes the flags of `post` that change a post: the words (`--text` or `--part`), `--picture` (replaces the files; `--alt ""` takes a description away), where it goes (`--account`, `--network`, `--group`, replacing the accounts), when (at most one of `--at`, `--next-usual-time`, `--now`, `--draft`), `--made-with-ai`, `--no-signature` and `--youtube-privacy`. Changing only the words keeps the files, and changing only the files keeps the words. It has no `--reference`. With nothing to change it refuses.
 - `sentworth get <id>` shows a post's state and each account's result, with its views, likes and comments once they were read. An arrival that is not public says so: "in the account’s inbox on the network" is a TikTok draft the person still finishes and publishes in TikTok, and "only the account’s owner can see it" is a private post (`arrived_as` with `--json`: `live`, `in_inbox` or `only_you`). A cancelled post says who cancelled it and when: the person, an assistant or a program by its key name (`cancelled_by` with `--json`, null when no one did, as for a repeat's turn whose time passed while it waited for a yes). A post saved, not sent says so, with the networks it asked for and the link where the person presses "Post it now" (`saved_not_sent`, `wanted_networks` and `next_step` with `--json`). `post`, `update` and `get` print a `Warning:` line for each thing that will not go out as written; tell the person.
 - `sentworth list` lists posts, newest first (`--tab`, `--state`, `--network`, `--made-by`, `--words`, `--from`, `--to`, `--limit`, `--offset`), with the same numbers. `--state will_not_go_out` also lists the posts that were cancelled, which no other list shows. A post saved, not sent shows its networks and its link.
@@ -67,10 +68,10 @@ Exit codes: 0 done, 1 refused (the words say why), 2 wrong arguments, 3 key not 
 A two-part thread to two accounts at 9:30 in the person's time zone:
 
 ```
-npx sentworth@0.8.0 accounts
-npx sentworth@0.8.0 post --part "We shipped the new editor." --part "Here is what changed:" \
+npx sentworth@0.8.1 accounts
+npx sentworth@0.8.1 post --part "We shipped the new editor." --part "Here is what changed:" \
   --account @sentworth_x --account sentworth.bsky.social --at "2026-11-20T09:30"
-npx sentworth@0.8.0 get <id from the answer>
+npx sentworth@0.8.1 get <id from the answer>
 ```
 
 ## Each network's rules
@@ -158,6 +159,7 @@ Read these before you write for a network. They are generated from Sentworth's o
 - One part only: no thread and no first comment.
 - Who can watch it: public, unlisted, private
 - Uploads a day, shared by everyone on Sentworth: 100
+- Uploads a day for each person: 1
 - Most characters in the title: 100
 - Longest description: 5000 bytes
 - Biggest video: 1 GB

@@ -74,6 +74,7 @@ const LABELS = {
   privacy: 'Who can watch it',
   privacy_until_audit: 'Until the network’s audit passes',
   sharedDailyUploads: 'Uploads a day, shared by everyone on Sentworth',
+  personDailyUploads: 'Uploads a day for each person',
   types: 'Picture types',
   reel: 'Reel',
   story: 'Story',
