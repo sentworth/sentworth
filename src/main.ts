@@ -211,7 +211,7 @@ withCommon(
   program
     .command('rules')
     .description('Print a network’s rules: lengths, files, replies, gaps, daily posts')
-    .argument('<network>', 'x, instagram, tiktok, facebook, threads, youtube, linkedin, bluesky or telegram'),
+    .argument('<network>', 'x, instagram, tiktok, facebook, threads, youtube, linkedin, bluesky, telegram or discord'),
 ).action((network: string, options: Common) => go(options, (ctx) => run.rules(ctx, network)));
 
 withCommon(
