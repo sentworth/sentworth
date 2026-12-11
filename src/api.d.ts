@@ -504,6 +504,12 @@ export interface operations {
                             }[];
                             /** @enum {string} */
                             why?: "changed" | "started";
+                            post_id?: string;
+                            next_step?: {
+                                says: string;
+                                link: string;
+                            };
+                            saved_not_sent?: boolean;
                         };
                     } | {
                         /** @constant */
@@ -657,6 +663,12 @@ export interface operations {
                             }[];
                             /** @enum {string} */
                             why?: "changed" | "started";
+                            post_id?: string;
+                            next_step?: {
+                                says: string;
+                                link: string;
+                            };
+                            saved_not_sent?: boolean;
                         };
                     } | {
                         /** @constant */
@@ -750,6 +762,12 @@ export interface operations {
                             }[];
                             /** @enum {string} */
                             why?: "changed" | "started";
+                            post_id?: string;
+                            next_step?: {
+                                says: string;
+                                link: string;
+                            };
+                            saved_not_sent?: boolean;
                         };
                     } | {
                         /** @constant */
@@ -1015,6 +1033,12 @@ export interface operations {
                             }[];
                             /** @enum {string} */
                             why?: "changed" | "started";
+                            post_id?: string;
+                            next_step?: {
+                                says: string;
+                                link: string;
+                            };
+                            saved_not_sent?: boolean;
                         };
                     } | {
                         /** @constant */
@@ -1132,6 +1156,12 @@ export interface operations {
                             }[];
                             /** @enum {string} */
                             why?: "changed" | "started";
+                            post_id?: string;
+                            next_step?: {
+                                says: string;
+                                link: string;
+                            };
+                            saved_not_sent?: boolean;
                         };
                     } | {
                         /** @constant */
@@ -1212,6 +1242,12 @@ export interface operations {
                             }[];
                             /** @enum {string} */
                             why?: "changed" | "started";
+                            post_id?: string;
+                            next_step?: {
+                                says: string;
+                                link: string;
+                            };
+                            saved_not_sent?: boolean;
                         };
                     } | {
                         /** @constant */

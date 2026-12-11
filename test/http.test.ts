@@ -347,3 +347,31 @@ describe('results and who can watch a YouTube video', () => {
     await expect(run.post(context().ctx, { ...base, network: 'youtube', 'youtube-privacy': 'friends' })).rejects.toThrow(/not a YouTube privacy/);
   });
 });
+
+describe('a post with no plan yet, kept but not posted', () => {
+  it('prints Sentworth’s words with the link and the kept post, exits 1, and never says saved or scheduled', async () => {
+    const link = `https://sentworth.com/start/plan?post=${P1}`;
+    const says =
+      'Not posted: this person has no plan yet. Show them this link to start the 7-day free trial; their post is kept and goes out when they press Post it now.';
+    server.use(
+      http.post(`${BASE}/v1/posts`, () =>
+        HttpResponse.json(
+          {
+            code: 'refused',
+            message: `${says} ${link}`,
+            details: { problems: [], post_id: P1, next_step: { says, link }, saved_not_sent: true },
+          },
+          { status: 409 },
+        ),
+      ),
+    );
+    const { ctx } = context();
+    const error = await run.post(ctx, { text: 'hi', network: 'x', now: true }).then(
+      () => null,
+      (e: CliError) => e,
+    );
+    expect(error?.exit).toBe(EXIT.refused);
+    expect(error?.message).toBe(`${says} ${link}\nKept as post ${P1}: don’t hand it over again.`);
+    expect(error?.message).not.toMatch(/Saved, not sent|scheduled/i);
+  });
+});

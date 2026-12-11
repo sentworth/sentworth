@@ -1304,6 +1304,28 @@
                                 "changed",
                                 "started"
                               ]
+                            },
+                            "post_id": {
+                              "type": "string"
+                            },
+                            "next_step": {
+                              "type": "object",
+                              "properties": {
+                                "says": {
+                                  "type": "string"
+                                },
+                                "link": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "says",
+                                "link"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "saved_not_sent": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -2368,6 +2390,28 @@
                                 "changed",
                                 "started"
                               ]
+                            },
+                            "post_id": {
+                              "type": "string"
+                            },
+                            "next_step": {
+                              "type": "object",
+                              "properties": {
+                                "says": {
+                                  "type": "string"
+                                },
+                                "link": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "says",
+                                "link"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "saved_not_sent": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -2588,6 +2632,28 @@
                                 "changed",
                                 "started"
                               ]
+                            },
+                            "post_id": {
+                              "type": "string"
+                            },
+                            "next_step": {
+                              "type": "object",
+                              "properties": {
+                                "says": {
+                                  "type": "string"
+                                },
+                                "link": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "says",
+                                "link"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "saved_not_sent": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -3735,6 +3801,28 @@
                                 "changed",
                                 "started"
                               ]
+                            },
+                            "post_id": {
+                              "type": "string"
+                            },
+                            "next_step": {
+                              "type": "object",
+                              "properties": {
+                                "says": {
+                                  "type": "string"
+                                },
+                                "link": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "says",
+                                "link"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "saved_not_sent": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -4139,6 +4227,28 @@
                                 "changed",
                                 "started"
                               ]
+                            },
+                            "post_id": {
+                              "type": "string"
+                            },
+                            "next_step": {
+                              "type": "object",
+                              "properties": {
+                                "says": {
+                                  "type": "string"
+                                },
+                                "link": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "says",
+                                "link"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "saved_not_sent": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -4392,6 +4502,28 @@
                                 "changed",
                                 "started"
                               ]
+                            },
+                            "post_id": {
+                              "type": "string"
+                            },
+                            "next_step": {
+                              "type": "object",
+                              "properties": {
+                                "says": {
+                                  "type": "string"
+                                },
+                                "link": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "says",
+                                "link"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "saved_not_sent": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
