@@ -120,6 +120,7 @@
         "private"
       ],
       "sharedDailyUploads": 100,
+      "personDailyUploads": 1,
       "titleLimit": 100,
       "descriptionBytes": 5000,
       "videoBytes": 1073741824,
