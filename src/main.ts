@@ -42,7 +42,7 @@ const withCommon = (command: Command) =>
 
 const program = new Command('sentworth')
   .description('Schedule posts to your social accounts through Sentworth.')
-  .version('0.8.2')
+  .version('0.9.0')
   .addHelpText(
     'after',
     `
@@ -186,7 +186,7 @@ withCommon(
 withCommon(
   program
     .command('results')
-    .description('Views, likes and comments of the posts that arrived in the last 30 days, newest first')
+    .description('Views, likes and comments (and saves and link clicks, where a network counts them) of the posts that arrived in the last 30 days, newest first')
     .option('--network <network>', 'only this network; more than once', collect)
     .option('--account <id|name>', 'only this account; more than once', collect)
     .option('--limit <n>', 'how many posts (1 to 50; 10 when left out)'),

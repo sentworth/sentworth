@@ -258,6 +258,8 @@ export interface operations {
                                     views: number | null;
                                     likes: number | null;
                                     comments: number | null;
+                                    saves: number | null;
+                                    clicks: number | null;
                                     read_at: string;
                                 } | null;
                                 numbers_note: string | null;
@@ -442,6 +444,8 @@ export interface operations {
                                     views: number | null;
                                     likes: number | null;
                                     comments: number | null;
+                                    saves: number | null;
+                                    clicks: number | null;
                                     read_at: string;
                                 } | null;
                                 numbers_note: string | null;
@@ -587,6 +591,8 @@ export interface operations {
                                 views: number | null;
                                 likes: number | null;
                                 comments: number | null;
+                                saves: number | null;
+                                clicks: number | null;
                                 read_at: string;
                             } | null;
                             numbers_note: string | null;
@@ -945,6 +951,8 @@ export interface operations {
                                     views: number | null;
                                     likes: number | null;
                                     comments: number | null;
+                                    saves: number | null;
+                                    clicks: number | null;
                                     read_at: string;
                                 } | null;
                                 numbers_note: string | null;
@@ -1091,6 +1099,8 @@ export interface operations {
                                     views: number | null;
                                     likes: number | null;
                                     comments: number | null;
+                                    saves: number | null;
+                                    clicks: number | null;
                                     read_at: string;
                                 } | null;
                                 numbers_note: string | null;
