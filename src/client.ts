@@ -87,7 +87,7 @@ export type Client = ReturnType<typeof makeClient>;
 type Answer<T> = { data?: T; error?: unknown; response: Response };
 
 type Problem = { level?: unknown; message?: unknown };
-type ErrorBody = { message?: unknown; code?: unknown; details?: { problems?: unknown } };
+type ErrorBody = { message?: unknown; code?: unknown; details?: { problems?: unknown; post_id?: unknown } };
 
 // Sentworth's words name its JSON field; this tool's flag does the same job.
 const forThisTool = (words: string) => words.replace('set leave_signatures_off', 'use --no-signature');
@@ -130,6 +130,9 @@ export function unwrap<T>(answer: Answer<T>): T {
     throw new CliError(words, EXIT.slowDown, answer.error);
   }
   const lines = problemLines(body);
+  // "Not posted" with the post kept (no plan yet): the post is saved, so it must not be handed in again.
+  const kept = body.details?.post_id;
+  if (typeof kept === 'string') lines.push(`Kept as post ${kept}: don’t hand it over again.`);
   throw new CliError(
     [said ? forThisTool(said) : `Sentworth answered ${String(status)} and did not say why.`, ...lines].join('\n'),
     status >= 500 ? EXIT.unreachable : EXIT.refused,

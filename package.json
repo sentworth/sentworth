@@ -1,6 +1,6 @@
 {
   "name": "sentworth",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "Schedule posts to your social accounts from the command line or from an assistant, through Sentworth.",
   "license": "MIT",
   "type": "module",
