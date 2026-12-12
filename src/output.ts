@@ -90,7 +90,14 @@ const short = (words: string) => {
   return text.length > 60 ? `${text.slice(0, 57)}...` : text;
 };
 
-type Numbers = { views: number | null; likes: number | null; comments: number | null; read_at: string } | null;
+type Numbers = {
+  views: number | null;
+  likes: number | null;
+  comments: number | null;
+  saves?: number | null;
+  clicks?: number | null;
+  read_at: string;
+} | null;
 const count = (n: number, one: string) => `${String(n)} ${one}${n === 1 ? '' : 's'}`;
 
 // A network leaves out what it doesn't count; with no numbers, the note says why.
@@ -100,6 +107,8 @@ function numbersWords(numbers: Numbers, note: string | null, zone: string | null
     numbers.views === null ? '' : count(numbers.views, 'view'),
     numbers.likes === null ? '' : count(numbers.likes, 'like'),
     numbers.comments === null ? '' : count(numbers.comments, 'comment'),
+    numbers.saves == null ? '' : count(numbers.saves, 'save'),
+    numbers.clicks == null ? '' : count(numbers.clicks, 'link click'),
   ].filter(Boolean);
   return `${said.length ? said.join(', ') : 'No numbers'}, read ${wallClock(numbers.read_at, zone)}`;
 }

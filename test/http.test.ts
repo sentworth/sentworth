@@ -301,7 +301,7 @@ describe('results and who can watch a YouTube video', () => {
               post_id: P1, text: 'A clip\nwith a second line', made_by: { kind: 'program', name: 'cli' },
               accounts: [
                 { account_id: YT, network: 'youtube', handle: null, link: 'https://youtu.be/abc', arrived_at: '2026-11-30T06:00:00Z',
-                  numbers: { views: 120, likes: 4, comments: 1, read_at: '2026-12-01T05:00:00Z' }, numbers_note: null },
+                  numbers: { views: 120, likes: 4, comments: 1, saves: null, clicks: null, read_at: '2026-12-01T05:00:00Z' }, numbers_note: null },
                 { account_id: X, network: 'x', handle: 'me', link: null, arrived_at: '2026-11-30T06:00:00Z',
                   numbers: null, numbers_note: 'X gives no numbers.' },
               ],

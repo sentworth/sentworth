@@ -172,13 +172,30 @@ describe('plain words', () => {
       post({
         word: 'arrived',
         lines: [
-          { ...line, network: 'youtube', state: 'arrived', numbers: { views: 1, likes: null, comments: 2, read_at: '2026-11-21T06:00:00Z' } },
+          { ...line, network: 'youtube', state: 'arrived', numbers: { views: 1, likes: null, comments: 2, saves: null, clicks: null, read_at: '2026-11-21T06:00:00Z' } },
           { ...line, state: 'arrived', numbers_note: 'X gives no numbers.' },
         ],
       }),
     );
     expect(text).toContain('    1 view, 2 comments, read Sat 21 Nov, 10:00 (Tbilisi time)');
     expect(text).toContain('    X gives no numbers.');
+  });
+
+  it('adds saves and link clicks where the network counts them', () => {
+    const line = post().lines[0]!;
+    const text = printPost(
+      post({
+        word: 'arrived',
+        lines: [
+          {
+            ...line,
+            state: 'arrived',
+            numbers: { views: 10, likes: null, comments: null, saves: 1, clicks: 3, read_at: '2026-11-21T06:00:00Z' },
+          },
+        ],
+      }),
+    );
+    expect(text).toContain('    10 views, 1 save, 3 link clicks, read Sat 21 Nov, 10:00 (Tbilisi time)');
   });
 
   it('lists posts and marks one not confirmed', () => {

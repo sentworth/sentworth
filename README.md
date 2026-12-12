@@ -56,7 +56,7 @@ npx sentworth upload ./clip.mp4   # png, jpg, gif, webp, mp4 or mov
 npx sentworth upload              # the drop page: anyone with its link can add files, so keep it private
 npx sentworth cancel <id>
 
-# How did my posts do: views, likes and comments of the last 30 days
+# How did my posts do: views, likes, comments (saves and link clicks where a network counts them) of the last 30 days
 npx sentworth results
 npx sentworth results --network youtube --limit 20
 
