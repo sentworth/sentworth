@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * List accounts
-         * @description The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). networks_in_review lists networks that can't be connected yet, with a note to pass on. When the person has no plan, or nothing is connected, next_step says what the person does first and gives the link; a post handed in before then is saved, not sent. saved_posts lists the posts saved, not sent, each with its link. Call it first.
+         * @description The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). networks_in_review lists networks that can't be connected yet, with a note to pass on. When the person has no plan, or nothing is connected, next_step says what the person does first and gives the link; a post handed in before then is saved, not sent, or refused as "Not posted" with the post_id it was kept as. saved_posts lists the posts saved, not sent, each with its link. Call it first.
          */
         get: operations["list_accounts"];
         put?: never;
@@ -39,7 +39,7 @@ export interface paths {
         put?: never;
         /**
          * Hand in a post
-         * @description Hands in a post, a thread, or a draft to accounts named by id, network or group. Say when with exactly one of time, next_usual_time, now or draft. Send a reference so a retry makes one post. The answer lists warnings: what would not go out as written. With no plan, or no account on a named network, the post is saved, not sent: saved_not_sent is true and next_step gives the words and the link to show the person.
+         * @description Hands in a post, a thread, or a draft to accounts named by id, network or group. Say when with exactly one of time, next_usual_time, now or draft. Send a reference so a retry makes one post. The answer lists warnings: what would not go out as written. With no plan, or no account on a named network, the post is saved, not sent: saved_not_sent is true and next_step gives the words and the link to show the person. It may instead be refused with a 409 that says "Not posted" and carries post_id: that post is kept the same way, so never hand it in again.
          */
         post: operations["create_post"];
         delete?: never;
