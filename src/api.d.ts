@@ -85,7 +85,7 @@ export interface paths {
         };
         /**
          * How posts did
-         * @description Views, likes and comments of the person's posts that arrived in the last 30 days, newest first, for each account, with when they were read. X, TikTok, LinkedIn and Telegram give no numbers. Numbers older than 30 minutes are read again: when `refreshing` is true, ask once more after a minute.
+         * @description Views, likes and comments of the person's posts that arrived in the last 30 days, newest first, for each account, with when they were read. X, TikTok, LinkedIn, Telegram and Discord give no numbers. Numbers older than 30 minutes are read again: when `refreshing` is true, ask once more after a minute.
          */
         get: operations["list_results"];
         put?: never;
@@ -167,7 +167,7 @@ export interface operations {
                         accounts: {
                             id: string;
                             /** @enum {string} */
-                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram";
+                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
                             name: string;
                             /** @enum {string} */
                             kind: "profile" | "page" | "channel";
@@ -187,7 +187,7 @@ export interface operations {
                         time_now: string;
                         networks_in_review: {
                             /** @enum {string} */
-                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram";
+                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
                             note: string;
                         }[];
                         next_step: {
@@ -196,7 +196,7 @@ export interface operations {
                         } | null;
                         saved_posts: {
                             post_id: string;
-                            networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram")[];
+                            networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[];
                             link: string;
                         }[];
                         x_posts_left_today: number;
@@ -211,7 +211,7 @@ export interface operations {
             query?: {
                 tab?: "all" | "drafts" | "attention" | "sent";
                 state?: ("draft" | "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out" | "paused" | "reconnect" | "waiting_for_yes")[];
-                network?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram")[];
+                network?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[];
                 made_by?: ("person" | "assistant" | "program")[];
                 words?: string;
                 from?: string;
@@ -250,7 +250,7 @@ export interface operations {
                             accounts: {
                                 account_id: string;
                                 /** @enum {string} */
-                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram";
+                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
                                 handle: string | null;
                                 /** @enum {string} */
                                 state: "draft" | "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out" | "paused" | "reconnect" | "waiting_for_yes";
@@ -266,7 +266,7 @@ export interface operations {
                             }[];
                             do_not_hand_over_again: boolean;
                             saved_not_sent: boolean;
-                            wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram")[] | null;
+                            wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[] | null;
                             next_step: {
                                 says: string;
                                 link: string;
@@ -327,7 +327,7 @@ export interface operations {
                         })[];
                     }[];
                     account_ids?: string[];
-                    networks?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram")[];
+                    networks?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[];
                     group?: string;
                     /** @default [] */
                     choices?: {
@@ -428,7 +428,7 @@ export interface operations {
                             lines: {
                                 account_id: string;
                                 /** @enum {string} */
-                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram";
+                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
                                 handle: string | null;
                                 part: number;
                                 /** @enum {string} */
@@ -463,7 +463,7 @@ export interface operations {
                                 text: string;
                             }[];
                             saved_not_sent: boolean;
-                            wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram")[] | null;
+                            wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[] | null;
                             next_step: {
                                 says: string;
                                 link: string;
@@ -575,7 +575,7 @@ export interface operations {
                         lines: {
                             account_id: string;
                             /** @enum {string} */
-                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram";
+                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
                             handle: string | null;
                             part: number;
                             /** @enum {string} */
@@ -610,7 +610,7 @@ export interface operations {
                             text: string;
                         }[];
                         saved_not_sent: boolean;
-                        wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram")[] | null;
+                        wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[] | null;
                         next_step: {
                             says: string;
                             link: string;
@@ -837,7 +837,7 @@ export interface operations {
                         })[];
                     }[];
                     account_ids?: string[];
-                    networks?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram")[];
+                    networks?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[];
                     group?: string;
                     /** @default [] */
                     choices?: {
@@ -935,7 +935,7 @@ export interface operations {
                             lines: {
                                 account_id: string;
                                 /** @enum {string} */
-                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram";
+                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
                                 handle: string | null;
                                 part: number;
                                 /** @enum {string} */
@@ -970,7 +970,7 @@ export interface operations {
                                 text: string;
                             }[];
                             saved_not_sent: boolean;
-                            wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram")[] | null;
+                            wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[] | null;
                             next_step: {
                                 says: string;
                                 link: string;
@@ -1063,7 +1063,7 @@ export interface operations {
     list_results: {
         parameters: {
             query?: {
-                network?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram")[];
+                network?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[];
                 account_id?: string[];
                 limit?: number;
             };
@@ -1091,7 +1091,7 @@ export interface operations {
                             accounts: {
                                 account_id: string;
                                 /** @enum {string} */
-                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram";
+                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
                                 handle: string | null;
                                 link: string | null;
                                 arrived_at: string;
@@ -1190,7 +1190,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram";
+                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
             };
             cookie?: never;
         };
@@ -1205,7 +1205,7 @@ export interface operations {
                     "application/json": {
                         networks: {
                             /** @enum {string} */
-                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram";
+                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
                             name: string;
                             /** @enum {string} */
                             replies: "thread" | "first_comment" | "none";
