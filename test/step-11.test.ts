@@ -146,7 +146,8 @@ describe('update: change a post through PATCH /v1/posts/{id}', () => {
     expect((await caught(() => run.update(context().ctx, 'nope', { now: true })))?.exit).toBe(EXIT.usage);
     expect((await caught(() => run.update(context().ctx, undefined, { now: true })))?.exit).toBe(EXIT.usage);
     expect((await caught(() => run.update(context().ctx, ID, { now: true, draft: true })))?.message).toMatch(/Give only one of/);
-    expect((await caught(() => run.update(context().ctx, ID, { 'time-zone': 'Asia/Tbilisi', text: 'x' })))?.message).toBe('--time-zone only goes with --at.');
+    expect(() => timeChoice({})).toThrow('Say when it goes: give exactly one of --at <time>, --next-usual-time, --now or --draft. Nothing was saved.');
+    expect((await caught(() => run.update(context().ctx, ID, { 'time-zone': 'Asia/Tbilisi', text: 'x' })))?.message).toBe('--time-zone only goes with --at. Nothing was changed.');
     expect((await caught(() => run.update(context().ctx, ID, { text: 'x', part: 'y' })))?.exit).toBe(EXIT.usage);
     expect(seen.patch).toBeUndefined();
     expect(seen.gets).toBe(0);
@@ -167,7 +168,7 @@ describe('update: change a post through PATCH /v1/posts/{id}', () => {
   });
 
   it('exits 6 when the changed post is Sent, not confirmed, and prints the answer as JSON when asked', async () => {
-    server.use(http.patch(`${BASE}/v1/posts/${ID}`, () => HttpResponse.json(saved({ post: post({ do_not_hand_over_again: true }) }))));
+    server.use(http.patch(`${BASE}/v1/posts/${ID}`, () => HttpResponse.json(saved({ post: post({ word: 'not_confirmed', do_not_hand_over_again: true }) }))));
     expect(await run.update(context().ctx, ID, { now: true })).toBe(EXIT.notConfirmed);
     const { ctx, lines } = context(true);
     await run.update(ctx, ID, { now: true });
@@ -327,6 +328,15 @@ describe('exit 6: Sent, not confirmed', () => {
       expect(await run.post(ctx, { text: 'hi', network: 'x', now: true, reference: 'n' })).toBe(EXIT.notConfirmed);
       expect(lines.join('\n')).toContain('Reference: n.');
     }
+  });
+
+  it('MM-8: a line that waits and goes out by itself says so and exits 0, not 6', async () => {
+    const waits = { ...line, network: 'youtube', state: 'scheduled', reason: 'waiting', due_at: '2027-03-21T08:00:00.000Z' };
+    server.use(http.get(`${BASE}/v1/posts/${ID}`, () => HttpResponse.json(post({ word: 'scheduled', do_not_hand_over_again: true, lines: [waits] }))));
+    const { ctx, lines } = context();
+    expect(await run.get(ctx, ID)).toBe(EXIT.ok);
+    expect(lines.join('\n')).toContain('It waits and goes out by itself. Don’t hand it over again.');
+    expect(lines.join('\n')).not.toContain('Sent, not confirmed');
   });
 
   it('get exits 6 when only a line ended not_confirmed, and 0 for a post that arrived', async () => {

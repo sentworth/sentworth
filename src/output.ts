@@ -23,6 +23,9 @@ export type Results = Ok<'list_results'>;
 
 export const NOT_CONFIRMED =
   'Sent, not confirmed: it may already be live. Don’t hand it over again.';
+// do_not_hand_over_again is also true for a line that waits and goes out by itself (a video on a later YouTube day).
+export const WAITS_BY_ITSELF = 'It waits and goes out by itself. Don’t hand it over again.';
+export const unconfirmed = (post: Post) => post.word === 'not_confirmed' || post.lines.some((l) => l.state === 'not_confirmed');
 
 const WORDS: Record<string, string> = {
   draft: 'Draft',
@@ -151,8 +154,12 @@ export function printPost(post: Post, info: Info = NO_INFO, kept = false): strin
       word(line.state),
       (line.arrived_as && ARRIVED_AS[line.arrived_as]) ?? '',
     ].filter(Boolean);
+    // Sentworth's own sentence for the line, when it sends one, says the state, its time or link, and what to do.
+    const part = post.parts.length > 1 ? `Part ${String(line.part + 1)}: ` : '';
     out.push(
-      `  ${bits.join(', ')}${line.link ? `: ${line.link}` : ''}${line.reason ? ` (${line.reason})` : ''}`,
+      line.says
+        ? `  ${part}${line.says}`
+        : `  ${bits.join(', ')}${line.link ? `: ${line.link}` : ''}${line.reason ? ` (${line.reason})` : ''}`,
     );
     const numbers = numbersWords(line.numbers, line.numbers_note, post.time_zone ?? info.zone);
     if (numbers) out.push(`    ${numbers}`);
@@ -171,7 +178,8 @@ export function printPost(post: Post, info: Info = NO_INFO, kept = false): strin
   if (step) out.push(step.says, step.link);
   else if (post.note) out.push(post.note);
   for (const warning of post.warnings) out.push(`Warning: ${warning}`);
-  if (post.do_not_hand_over_again) out.push(NOT_CONFIRMED);
+  if (unconfirmed(post)) out.push(NOT_CONFIRMED);
+  else if (post.do_not_hand_over_again) out.push(WAITS_BY_ITSELF);
   return out.join('\n');
 }
 
@@ -235,6 +243,7 @@ export function printChanged(saved: Saved, info: Info = NO_INFO): string {
 
 export function printAccounts(data: Accounts): string {
   const out = [`Time zone: ${data.time_zone}. Time now: ${data.time_now}.`];
+  if (data.plan) out.push(`Plan: ${data.plan.says}`);
   if (!data.accounts.length) out.push(data.next_step ? 'No accounts connected.' : 'No accounts connected. Connect one under Accounts in Sentworth.');
   // Also set when the plan has ended, with accounts still connected.
   if (data.next_step) out.push(`${data.next_step.says} ${data.next_step.link}`);
@@ -251,6 +260,11 @@ export function printAccounts(data: Accounts): string {
   if (data.groups.length)
     out.push(`Groups: ${data.groups.map((g) => `${g.name} (${String(g.account_ids.length)})`).join(', ')}`);
   for (const r of data.networks_in_review) out.push(`${r.network} can't be connected yet: ${r.note}`);
+  if (data.connect_links?.length)
+    out.push(
+      'Connect links (the person opens one to add that network, or to reconnect the account named):',
+      ...data.connect_links.map((l) => `  ${l.network}${l.account_id ? ` (reconnect ${l.account_id})` : ''}  ${l.link}`),
+    );
   if (data.saved_posts?.length)
     out.push(
       'Saved, not sent (nothing went out; don’t hand these over again). The person presses Post it now at each link:',
@@ -270,7 +284,7 @@ export function printList(data: PostList, info: Info = NO_INFO): string {
     const numbers = p.accounts
       .filter((a) => a.numbers)
       .map((a) => `\n    ${accountLabel(info, a.account_id, a.network, a.handle)}: ${numbersWords(a.numbers, null, info.zone) ?? ''}`);
-    return `${p.id}  ${word(p.word)}  ${p.time ? wallClock(p.time, info.zone) : 'no time'}  ${where}  “${text}”${p.do_not_hand_over_again ? '  [Sent, not confirmed: don’t hand it over again]' : ''}${numbers.join('')}`;
+    return `${p.id}  ${word(p.word)}  ${p.time ? wallClock(p.time, info.zone) : 'no time'}  ${where}  “${text}”${p.do_not_hand_over_again ? (p.word === 'not_confirmed' || p.accounts.some((a) => a.state === 'not_confirmed') ? '  [Sent, not confirmed: don’t hand it over again]' : '  [Goes out by itself: don’t hand it over again]') : ''}${numbers.join('')}`;
   });
   out.push(
     data.next_offset === null

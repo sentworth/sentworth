@@ -29,19 +29,22 @@ export function timeChoice(flags: TimeFlags, mayLeaveOut = false) {
     flags.now ? 'now' : null,
     flags.draft ? 'draft' : null,
   ].filter((one) => one !== null);
+  // Refused here, before the server: the person is told nothing was kept, as the server's refusals say.
+  const kept = mayLeaveOut ? 'Nothing was changed.' : 'Nothing was saved.';
   if (mayLeaveOut && chosen.length === 0) {
-    if (flags['time-zone']) throw usage('--time-zone only goes with --at.');
+    if (flags['time-zone'])
+      throw usage(`--time-zone only goes with --at. ${kept}`);
     return {};
   }
   if (chosen.length !== 1) {
     throw usage(
       chosen.length === 0
-        ? `Say when it goes: give exactly one of ${TIME_WORDS}.`
-        : `Give only one of ${TIME_WORDS}; you gave ${String(chosen.length)}.`,
+        ? `Say when it goes: give exactly one of ${TIME_WORDS}. ${kept}`
+        : `Give only one of ${TIME_WORDS}; you gave ${String(chosen.length)}. ${kept}`,
     );
   }
   if (flags['time-zone'] && chosen[0] !== 'at') {
-    throw usage('--time-zone only goes with --at.');
+    throw usage(`--time-zone only goes with --at. ${kept}`);
   }
   switch (chosen[0]) {
     case 'at':

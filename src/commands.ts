@@ -21,7 +21,6 @@ import {
   needsInfoList,
   needsInfoPost,
   NO_INFO,
-  type Post,
   printAccounts,
   printList,
   printPost,
@@ -30,6 +29,8 @@ import {
   printChanged,
   printSaved,
   printUpload,
+  // Exit 6 is for a send not confirmed; do_not_hand_over_again alone may be a line that waits by itself.
+  unconfirmed as notConfirmed,
 } from './output.js';
 import { checkFile, uploadFile } from './upload.js';
 
@@ -53,9 +54,6 @@ async function lookUp(ctx: Context, needed: boolean): Promise<Info> {
     return NO_INFO;
   }
 }
-
-const notConfirmed = (post: Post) =>
-  post.do_not_hand_over_again || post.lines.some((l) => l.state === 'not_confirmed');
 
 export async function accounts(ctx: Context) {
   const data = unwrap(await ctx.client.GET('/v1/accounts'));
@@ -359,7 +357,7 @@ export async function cancel(ctx: Context, id: string | undefined) {
   const answer = await ctx.client.DELETE('/v1/posts/{id}', { params: { path: { id } } });
   // Sentworth answers a second cancel as done, so a retry after a lost answer does not stop a script.
   const done = unwrap(answer);
-  show(ctx, done, done.already_cancelled ? `Post ${id} was already cancelled.` : `Cancelled post ${id}.`);
+  show(ctx, done, `${done.already_cancelled ? `Post ${id} was already cancelled.` : `Cancelled post ${id}.`}${done.says ? ` ${done.says}` : ''}`);
   return EXIT.ok;
 }
 

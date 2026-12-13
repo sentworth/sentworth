@@ -16,7 +16,7 @@ const post = (over: Partial<Post> = {}): Post => ({
   parts: [{ text: 'one', media: [], media_alt_text: [] }, { text: 'two', media: [], media_alt_text: [] }],
   accounts: ['a1'],
   lines: [
-    { account_id: 'a1', network: 'x', handle: 'me', part: 0, state: 'scheduled', arrived_as: null, words: 'one', reason: null, link: null, due_at: null, ended_at: null, try_number: 0, numbers: null, numbers_note: null },
+    { account_id: 'a1', network: 'x', handle: 'me', part: 0, state: 'scheduled', arrived_as: null, words: 'one', reason: null, link: null, due_at: null, ended_at: null, try_number: 0, numbers: null, numbers_note: null, says: '' },
   ],
   link: null,
   do_not_hand_over_again: false,
@@ -211,6 +211,16 @@ describe('plain words', () => {
     expect(text).toContain('don’t hand it over again');
   });
 
+  it('MM-8: lists a post that waits by itself as going out by itself, not as not confirmed', () => {
+    const text = printList({
+      total: 1,
+      next_offset: null,
+      posts: [{ id: 'p4', state: 'active', word: 'scheduled', made_by: { kind: 'person', name: null }, made_with_ai: false, time: null, text: 'video', parts: 1, accounts: [], do_not_hand_over_again: true }],
+    });
+    expect(text).toContain('[Goes out by itself: don’t hand it over again]');
+    expect(text).not.toContain('not confirmed');
+  });
+
   it('lists a kept post as saved, not sent, with its networks and its link', () => {
     const text = printList({
       total: 1,
@@ -232,6 +242,8 @@ describe('accounts', () => {
     time_now: '2026-12-09T18:00:00+04:00',
     networks_in_review: [],
     next_step: null,
+    plan: { state: 'active', says: 'On the plan.' },
+    connect_links: [],
     x_posts_left_today: 10,
     tiktok_posts_left_today: null,
     ...over,
@@ -260,5 +272,28 @@ describe('accounts', () => {
   it('names a network in review with its note', () => {
     const out = printAccounts(accounts({ networks_in_review: [{ network: 'instagram', note: 'Instagram is in review, expected by 23 Dec.' }] }));
     expect(out).toContain("instagram can't be connected yet: Instagram is in review, expected by 23 Dec.");
+  });
+
+  it('says the plan in its own line, and gives a connect link per network', () => {
+    const out = printAccounts(
+      accounts({
+        plan: { state: 'no_plan', says: 'No plan yet: the 7-day free trial, then $19 a month, card first.' },
+        connect_links: [
+          { network: 'linkedin', account_id: null, link: 'https://sentworth.com/accounts?add=linkedin' },
+          { network: 'x', account_id: 'a1', link: 'https://sentworth.com/accounts?account=a1' },
+        ],
+      }),
+    );
+    expect(out.split('\n')[1]).toBe('Plan: No plan yet: the 7-day free trial, then $19 a month, card first.');
+    expect(out).toContain('  linkedin  https://sentworth.com/accounts?add=linkedin');
+    expect(out).toContain('  x (reconnect a1)  https://sentworth.com/accounts?account=a1');
+  });
+});
+
+describe('Sentworth’s own line words', () => {
+  it('prints a line’s sentence when Sentworth sends one, with its part in a thread', () => {
+    const line = post().lines[0]!;
+    const text = printPost(post({ lines: [{ ...line, says: 'Waiting to go out on X (@me) today at 11:41.' }] }));
+    expect(text).toContain('  Part 1: Waiting to go out on X (@me) today at 11:41.');
   });
 });
