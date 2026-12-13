@@ -109,6 +109,7 @@ export const NETWORKS = [
   'linkedin',
   'bluesky',
   'telegram',
+  'discord',
 ] as const;
 
 export const PRIVACY = ['public', 'unlisted', 'private'] as const;

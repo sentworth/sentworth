@@ -442,8 +442,9 @@ export function printRules(data: Rules): string {
   return data.networks
     .map((n) => {
       const out = [`${n.name}`];
-      const telegram = n.name === 'Telegram';
-      out.push(`  Later parts: ${telegram ? 'the second part is a second message in the channel' : n.replies === 'thread' ? 'a thread of replies' : n.replies === 'first_comment' ? 'the second part is a first comment' : 'not supported (one part only)'}.`);
+      // Telegram and Discord post to a channel, where a second part is a second message.
+      const channel = n.name === 'Telegram' || n.name === 'Discord';
+      out.push(`  Later parts: ${channel ? 'the second part is a second message in the channel' : n.replies === 'thread' ? 'a thread of replies' : n.replies === 'first_comment' ? 'the second part is a first comment' : 'not supported (one part only)'}.`);
       const partGap = seconds(n.gap_between_parts_seconds, n.part_gap_ms);
       if (partGap) out.push(`  Gap between parts: ${span(partGap * 1000)}.`);
       const daily = n.posts_per_day ?? n.daily_posts;
@@ -459,13 +460,13 @@ export function printRules(data: Rules): string {
           gap_between_messages_seconds: messages,
           ...rest
         } = n.limits;
-        // On Telegram the gap is between messages in one channel, not between accounts.
+        // On Telegram and Discord the gap is between messages in one channel, not between accounts.
         if (typeof messages === 'number') out.push(`  Gap between messages in a channel: ${span(messages * 1000)}.`);
         out.push(...limitLines(rest, '  '));
         return out.join('\n');
       }
       const { dailyPosts: _oldDaily, gapMs: gap, ...rest } = n.rules as Record<string, unknown>;
-      if (telegram && typeof gap === 'number') out.push(`  Gap between messages in a channel: ${span(gap)}.`);
+      if (channel && typeof gap === 'number') out.push(`  Gap between messages in a channel: ${span(gap)}.`);
       out.push(...ruleLines(rest, '  '));
       return out.join('\n');
     })

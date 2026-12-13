@@ -186,5 +186,20 @@
       "dailyPosts": 50,
       "gapMs": 3000
     }
+  },
+  "discord": {
+    "name": "Discord",
+    "replies": "first_comment",
+    "partGapMs": 60000,
+    "dailyPosts": null,
+    "accountGapMs": null,
+    "rules": {
+      "limit": 2000,
+      "maxFiles": 10,
+      "pictureBytes": 20971520,
+      "videoBytes": 20971520,
+      "altTextLimit": 1024,
+      "gapMs": 2000
+    }
   }
 }

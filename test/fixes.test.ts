@@ -211,6 +211,19 @@ describe('Telegram channels', () => {
   });
 });
 
+describe('Discord channels', () => {
+  it('reads discord as a network and says its second part is a second message', () => {
+    expect(readPostFlags({ text: 'a', network: 'Discord', draft: true }).networks).toEqual(['discord']);
+    const text = printRules({ networks: [
+      { network: 'discord', name: 'Discord', replies: 'first_comment', part_gap_ms: 60000, daily_posts: null, account_gap_ms: null, always_asks_first: false,
+        rules: { limit: 2000, maxFiles: 10, gapMs: 2000 } },
+    ] } as never);
+    expect(text).toContain('Later parts: the second part is a second message in the channel.');
+    expect(text).toContain('Gap between messages in a channel: 2 seconds.');
+    expect(text).not.toContain('first comment');
+  });
+});
+
 describe('F107: times as the wall clock', () => {
   const now = new Date('2026-11-30T12:00:00Z');
   it('prints the person’s zone, with the year when it is not this year', () => {
