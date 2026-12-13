@@ -30,7 +30,7 @@
       "get": {
         "operationId": "list_accounts",
         "summary": "List accounts",
-        "description": "The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). networks_in_review lists networks that can't be connected yet, with a note to pass on. When the person has no plan, or nothing is connected, next_step says what the person does first and gives the link; a post handed in before then is saved, not sent, or refused as \"Not posted\" with the post_id it was kept as. saved_posts lists the posts saved, not sent, each with its link. Call it first.",
+        "description": "The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). networks_in_review lists networks that can't be connected yet, with a note to pass on. When the person has no plan, or nothing is connected, next_step says what the person does first and gives the link; a post handed in before then is saved, not sent, or refused as \"Not posted\" with the post_id it was kept as. saved_posts lists the posts saved, not sent, each with its link. plan says the person's plan in one line to pass on as it is (the trial's terms, or the next charge). connect_links gives the link where the person connects each network they can connect now, or reconnects a broken account. Call it first.",
         "responses": {
           "200": {
             "description": "OK",
@@ -205,6 +205,69 @@
                         }
                       ]
                     },
+                    "plan": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "no_plan",
+                            "trial",
+                            "active",
+                            "cancelling",
+                            "paused",
+                            "card_to_fix",
+                            "ended"
+                          ]
+                        },
+                        "says": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "says"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "connect_links": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "network": {
+                            "type": "string",
+                            "enum": [
+                              "x",
+                              "instagram",
+                              "tiktok",
+                              "facebook",
+                              "threads",
+                              "youtube",
+                              "linkedin",
+                              "bluesky",
+                              "telegram",
+                              "discord"
+                            ]
+                          },
+                          "account_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "link": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "network",
+                          "account_id",
+                          "link"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "saved_posts": {
                       "type": "array",
                       "items": {
@@ -260,6 +323,8 @@
                     "time_now",
                     "networks_in_review",
                     "next_step",
+                    "plan",
+                    "connect_links",
                     "saved_posts",
                     "x_posts_left_today",
                     "tiktok_posts_left_today"
@@ -1043,6 +1108,9 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "says": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -1059,7 +1127,8 @@
                               "ended_at",
                               "try_number",
                               "numbers",
-                              "numbers_note"
+                              "numbers_note",
+                              "says"
                             ],
                             "additionalProperties": false
                           }
@@ -1674,6 +1743,9 @@
                                     "waiting_for_yes"
                                   ]
                                 },
+                                "says": {
+                                  "type": "string"
+                                },
                                 "numbers": {
                                   "anyOf": [
                                     {
@@ -1740,6 +1812,7 @@
                                 "network",
                                 "handle",
                                 "state",
+                                "says",
                                 "numbers",
                                 "numbers_note"
                               ],
@@ -2169,6 +2242,9 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "says": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -2185,7 +2261,8 @@
                           "ended_at",
                           "try_number",
                           "numbers",
-                          "numbers_note"
+                          "numbers_note",
+                          "says"
                         ],
                         "additionalProperties": false
                       }
@@ -2557,10 +2634,14 @@
                     },
                     "already_cancelled": {
                       "type": "boolean"
+                    },
+                    "says": {
+                      "type": "string"
                     }
                   },
                   "required": [
-                    "done"
+                    "done",
+                    "says"
                   ],
                   "additionalProperties": false
                 }
@@ -3530,6 +3611,9 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "says": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -3546,7 +3630,8 @@
                               "ended_at",
                               "try_number",
                               "numbers",
-                              "numbers_note"
+                              "numbers_note",
+                              "says"
                             ],
                             "additionalProperties": false
                           }

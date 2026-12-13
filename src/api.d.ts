@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * List accounts
-         * @description The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). networks_in_review lists networks that can't be connected yet, with a note to pass on. When the person has no plan, or nothing is connected, next_step says what the person does first and gives the link; a post handed in before then is saved, not sent, or refused as "Not posted" with the post_id it was kept as. saved_posts lists the posts saved, not sent, each with its link. Call it first.
+         * @description The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). networks_in_review lists networks that can't be connected yet, with a note to pass on. When the person has no plan, or nothing is connected, next_step says what the person does first and gives the link; a post handed in before then is saved, not sent, or refused as "Not posted" with the post_id it was kept as. saved_posts lists the posts saved, not sent, each with its link. plan says the person's plan in one line to pass on as it is (the trial's terms, or the next charge). connect_links gives the link where the person connects each network they can connect now, or reconnects a broken account. Call it first.
          */
         get: operations["list_accounts"];
         put?: never;
@@ -194,6 +194,17 @@ export interface operations {
                             says: string;
                             link: string;
                         } | null;
+                        plan: {
+                            /** @enum {string} */
+                            state: "no_plan" | "trial" | "active" | "cancelling" | "paused" | "card_to_fix" | "ended";
+                            says: string;
+                        };
+                        connect_links: {
+                            /** @enum {string} */
+                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
+                            account_id: string | null;
+                            link: string;
+                        }[];
                         saved_posts: {
                             post_id: string;
                             networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[];
@@ -254,6 +265,7 @@ export interface operations {
                                 handle: string | null;
                                 /** @enum {string} */
                                 state: "draft" | "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out" | "paused" | "reconnect" | "waiting_for_yes";
+                                says: string;
                                 numbers: {
                                     views: number | null;
                                     likes: number | null;
@@ -449,6 +461,7 @@ export interface operations {
                                     read_at: string;
                                 } | null;
                                 numbers_note: string | null;
+                                says: string;
                             }[];
                             link: string | null;
                             do_not_hand_over_again: boolean;
@@ -596,6 +609,7 @@ export interface operations {
                                 read_at: string;
                             } | null;
                             numbers_note: string | null;
+                            says: string;
                         }[];
                         link: string | null;
                         do_not_hand_over_again: boolean;
@@ -714,6 +728,7 @@ export interface operations {
                     "application/json": {
                         done: boolean;
                         already_cancelled?: boolean;
+                        says: string;
                     };
                 };
             };
@@ -956,6 +971,7 @@ export interface operations {
                                     read_at: string;
                                 } | null;
                                 numbers_note: string | null;
+                                says: string;
                             }[];
                             link: string | null;
                             do_not_hand_over_again: boolean;
