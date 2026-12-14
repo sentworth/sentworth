@@ -24,7 +24,8 @@
         "video/quicktime"
       ],
       "videoBytes": 536870912,
-      "videoLongestMs": 1200000
+      "videoLongestMs": 1200000,
+      "maxCashtags": 1
     }
   },
   "instagram": {
