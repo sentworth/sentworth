@@ -43,6 +43,7 @@ const LABELS = {
   descriptionBytes: 'Longest description',
   textBytes: 'Most bytes of text',
   hashtags: 'Most hashtags',
+  maxCashtags: 'Most cashtags ($TICKER) in a post',
   links: 'Most links',
   maxParts: 'Most parts in a thread',
   maxFiles: 'Most files in a post',
