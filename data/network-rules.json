@@ -119,8 +119,8 @@
         "unlisted",
         "private"
       ],
-      "sharedDailyUploads": 100,
-      "personDailyUploads": 1,
+      "sharedDailyUploads": 1100,
+      "personDailyUploads": 3,
       "titleLimit": 100,
       "descriptionBytes": 5000,
       "videoBytes": 1073741824,
