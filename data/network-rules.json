@@ -27,7 +27,7 @@
       "videoLongestMs": 1200000,
       "maxCashtags": 1,
       "dailyPosts": 25,
-      "gapMs": 600000,
+      "postGapMs": 600000,
       "sameTextMs": 259200000
     }
   },
@@ -35,9 +35,9 @@
     "name": "Instagram",
     "replies": "first_comment",
     "partGapMs": 60000,
-    "dailyPosts": 100,
+    "dailyPosts": 10,
     "accountGapMs": null,
-    "dailyPostsNote": "Up to 100 a day. Instagram sets the figure per account: list_accounts gives each account’s own daily_limit.",
+    "dailyPostsNote": "Sentworth sends up to 10 a day from one account. Instagram also sets its own figure per account: list_accounts gives each account’s daily_limit.",
     "rules": {
       "limit": 2200,
       "commentLimit": 2200,
@@ -54,8 +54,10 @@
         "longestMs": 60000,
         "bytes": 104857600
       },
-      "dailyPosts": 100,
-      "altTextLimit": 1000
+      "dailyPosts": 10,
+      "altTextLimit": 1000,
+      "postGapMs": 1800000,
+      "sameTextMs": 604800000
     }
   },
   "tiktok": {
@@ -71,14 +73,16 @@
       "shortestMs": 3000,
       "longestMs": 600000,
       "dailyPosts": 10,
-      "gapMs": 600000
+      "gapMs": 600000,
+      "postGapMs": 3600000,
+      "sameTextMs": 604800000
     }
   },
   "facebook": {
     "name": "Facebook",
     "replies": "first_comment",
     "partGapMs": 60000,
-    "dailyPosts": null,
+    "dailyPosts": 10,
     "accountGapMs": null,
     "rules": {
       "limit": 63206,
@@ -90,14 +94,17 @@
         "shortestMs": 3000,
         "longestMs": 90000
       },
-      "altTextLimit": 1000
+      "altTextLimit": 1000,
+      "dailyPosts": 10,
+      "postGapMs": 1800000,
+      "sameTextMs": 604800000
     }
   },
   "threads": {
     "name": "Threads",
     "replies": "thread",
     "partGapMs": 60000,
-    "dailyPosts": 250,
+    "dailyPosts": 20,
     "accountGapMs": null,
     "rules": {
       "limit": 500,
@@ -107,8 +114,10 @@
       "pictureBytes": 8388608,
       "videoBytes": 1073741824,
       "longestMs": 300000,
-      "dailyPosts": 250,
-      "altTextLimit": 1000
+      "dailyPosts": 20,
+      "altTextLimit": 1000,
+      "postGapMs": 900000,
+      "sameTextMs": 604800000
     }
   },
   "youtube": {
@@ -128,19 +137,20 @@
       "titleLimit": 100,
       "descriptionBytes": 5000,
       "videoBytes": 1073741824,
-      "shortLongestMs": 180000
+      "shortLongestMs": 180000,
+      "postGapMs": 3600000,
+      "sameTextMs": 604800000
     }
   },
   "linkedin": {
     "name": "LinkedIn",
     "replies": "first_comment",
     "partGapMs": 60000,
-    "dailyPosts": null,
+    "dailyPosts": 3,
     "accountGapMs": null,
     "rules": {
       "limit": 3000,
       "maxPictures": 20,
-      "sameTextMs": 600000,
       "altTextLimit": 1000,
       "videoTypes": [
         "video/mp4",
@@ -149,14 +159,17 @@
       "videoShortestMs": 3000,
       "videoLongestMs": 1800000,
       "videoLeastBytes": 76800,
-      "videoMostBytes": 524288000
+      "videoMostBytes": 524288000,
+      "dailyPosts": 3,
+      "postGapMs": 3600000,
+      "sameTextMs": 604800000
     }
   },
   "bluesky": {
     "name": "Bluesky",
     "replies": "thread",
     "partGapMs": 60000,
-    "dailyPosts": null,
+    "dailyPosts": 20,
     "accountGapMs": null,
     "rules": {
       "limit": 300,
@@ -170,7 +183,10 @@
         "video/quicktime"
       ],
       "videoBytes": 314572800,
-      "videoLongestMs": 600000
+      "videoLongestMs": 600000,
+      "dailyPosts": 20,
+      "postGapMs": 600000,
+      "sameTextMs": 604800000
     }
   },
   "telegram": {
