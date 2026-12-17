@@ -366,7 +366,9 @@ const size = (bytes: number) => {
   return mb >= 1024 ? `${String(+(mb / 1024).toFixed(1))} GB` : `${String(+mb.toFixed(1))} MB`;
 };
 const span = (ms: number) =>
-  ms >= 3_600_000
+  ms >= 2 * 86_400_000 && ms % 86_400_000 === 0
+    ? plural(ms / 86_400_000, 'day')
+    : ms >= 3_600_000
     ? plural(+(ms / 3_600_000).toFixed(1), 'hour')
     : ms >= 120_000
       ? plural(+(ms / 60_000).toFixed(1), 'minute')
@@ -419,6 +421,7 @@ const LIMIT_LABELS: Record<string, string> = {
   video_longest_seconds: 'Longest video',
   short_longest_seconds: 'Longest video that counts as a Short',
   same_text_wait_seconds: 'Wait before the same text again',
+  gap_between_posts_seconds: 'Gap between posts on one account',
   picture_width_over_height_min: 'Tallest picture (width over height)',
   picture_width_over_height_max: 'Widest picture (width over height)',
   picture_max_width_plus_height_pixels: 'Most pixels, width and height added',

@@ -1,6 +1,6 @@
 {
   "name": "sentworth",
-  "version": "0.11.6",
+  "version": "0.11.7",
   "description": "Schedule posts to your social accounts from Cursor: the Sentworth skill and the Sentworth connector for X, Instagram, TikTok, Facebook, Threads, YouTube, LinkedIn, Bluesky, and channels on Telegram and Discord.",
   "author": { "name": "Sentworth", "email": "support@sentworth.com" },
   "homepage": "https://sentworth.com",

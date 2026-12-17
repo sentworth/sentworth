@@ -301,6 +301,14 @@ describe('rules with the plain-named fields', () => {
     expect(text).not.toMatch(/_seconds|_bytes|text_max/);
   });
 
+  it('names the gap between one account’s posts and says whole days in days', () => {
+    const text = printRules({ networks: [
+      { ...network, network: 'linkedin', name: 'LinkedIn', limits: { text_max_characters: 3000, gap_between_posts_seconds: 3600, same_text_wait_seconds: 604800 } },
+    ] } as never);
+    expect(text).toContain('Gap between posts on one account: 1 hour');
+    expect(text).toContain('Wait before the same text again: 7 days');
+  });
+
   it('says a note beside the daily figure and a Telegram channel’s own gap', () => {
     const text = printRules({ networks: [
       { ...network, network: 'instagram', name: 'Instagram', replies: 'first_comment', posts_per_day_note: 'Instagram sets it per account.', gap_between_accounts_seconds: null, account_gap_ms: null, limits: { text_max_characters: 2200, posts_per_day: 100 } },
