@@ -197,6 +197,18 @@ describe('F106: rules in plain words', () => {
   });
 });
 
+describe('X refuses fancy letters', () => {
+  it('says so in the rules, old names and plain', () => {
+    const x = { network: 'x', name: 'X', replies: 'thread', part_gap_ms: 60000, daily_posts: 15, account_gap_ms: null, always_asks_first: false };
+    expect(printRules({ networks: [{ ...x, rules: { fancyLetters: false } }] } as never)).toContain(
+      'Fancy letters (bold, italic, script): refused, write in normal letters',
+    );
+    expect(printRules({ networks: [{ ...x, rules: {}, limits: { fancy_letters_allowed: false } }] } as never)).toContain(
+      'Fancy letters (bold, italic, script): refused, write in normal letters',
+    );
+  });
+});
+
 describe('Telegram channels', () => {
   it('reads telegram as a network and says its second part is a second message', () => {
     expect(readPostFlags({ text: 'a', network: 'Telegram', draft: true }).networks).toEqual(['telegram']);
