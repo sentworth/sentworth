@@ -321,6 +321,7 @@ const LABELS: Record<string, string> = {
   textBytes: 'Most bytes of text',
   hashtags: 'Most hashtags',
   maxCashtags: 'Most cashtags ($TICKER) in a post',
+  fancyLetters: 'Fancy letters (bold, italic, script)',
   links: 'Most links',
   maxParts: 'Most parts in a thread',
   maxFiles: 'Most files in a post',
@@ -374,8 +375,11 @@ const span = (ms: number) =>
       ? plural(+(ms / 60_000).toFixed(1), 'minute')
       : plural(+(ms / 1000).toFixed(1), 'second');
 
+const FANCY_REFUSED = 'refused, write in normal letters';
+
 function ruleValue(key: string, value: unknown): string {
   if (Array.isArray(value)) return value.join(', ');
+  if (key === 'fancyLetters' && typeof value === 'boolean') return value ? 'allowed' : FANCY_REFUSED;
   if (typeof value === 'number') {
     if (/Ms$/.test(key)) return span(value);
     if (/^(descriptionBytes|textBytes)$/.test(key)) return `${String(value)} bytes`;
@@ -405,6 +409,7 @@ const LIMIT_LABELS: Record<string, string> = {
   description_max_bytes: 'Longest description',
   max_hashtags: 'Most hashtags',
   max_cashtags: 'Most cashtags ($TICKER) in a post',
+  fancy_letters_allowed: 'Fancy letters (bold, italic, script)',
   max_links: 'Most links',
   max_parts: 'Most parts in a thread',
   max_pictures: 'Most pictures',
@@ -438,6 +443,7 @@ const limitLabel = (key: string) =>
 
 function limitValue(key: string, value: unknown): string {
   if (Array.isArray(value)) return value.join(', ');
+  if (key === 'fancy_letters_allowed' && typeof value === 'boolean') return value ? 'allowed' : FANCY_REFUSED;
   if (typeof value === 'number') {
     if (/_seconds$/.test(key)) return span(value * 1000);
     if (/^(text_max_bytes|description_max_bytes)$/.test(key)) return `${String(value)} bytes`;
