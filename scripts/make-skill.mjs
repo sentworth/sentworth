@@ -72,6 +72,7 @@ const LABELS = {
   dailyPosts: 'Posts per account in any 24 hours',
   gapMs: 'Gap between one video’s accounts',
   sameTextMs: 'Wait before the same text again',
+  postGapMs: 'Gap between posts on one account',
   privacy: 'Who can watch it',
   privacy_until_audit: 'Until the network’s audit passes',
   sharedDailyUploads: 'Uploads a day, shared by everyone on Sentworth',
@@ -84,7 +85,6 @@ const LABELS = {
 // Where one network means something else by a key.
 const OWN_LABELS = {
   telegram: { gapMs: 'Gap between messages in a channel' },
-  x: { gapMs: 'Gap between posts on one account' },
   discord: { gapMs: 'Gap between messages in a channel' },
 };
 // Telegram and Discord post to a channel, where a second part is a second message, not a comment.
@@ -99,6 +99,7 @@ function size(bytes) {
   return mb >= 1024 ? `${+(mb / 1024).toFixed(1)} GB` : `${+mb.toFixed(1)} MB`;
 }
 function span(ms) {
+  if (ms === 3_600_000) return '1 hour';
   if (ms >= 3_600_000) return `${+(ms / 3_600_000).toFixed(1)} hours`;
   if (ms >= 120_000) return `${+(ms / 60_000).toFixed(1)} minutes`;
   return `${+(ms / 1000).toFixed(1)} seconds`;
