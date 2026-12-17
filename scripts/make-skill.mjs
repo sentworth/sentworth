@@ -84,6 +84,7 @@ const LABELS = {
 // Where one network means something else by a key.
 const OWN_LABELS = {
   telegram: { gapMs: 'Gap between messages in a channel' },
+  x: { gapMs: 'Gap between posts on one account' },
   discord: { gapMs: 'Gap between messages in a channel' },
 };
 // Telegram and Discord post to a channel, where a second part is a second message, not a comment.
