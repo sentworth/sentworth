@@ -3,7 +3,7 @@
     "name": "X",
     "replies": "thread",
     "partGapMs": 60000,
-    "dailyPosts": null,
+    "dailyPosts": 25,
     "accountGapMs": null,
     "rules": {
       "shortLimit": 280,
@@ -25,7 +25,10 @@
       ],
       "videoBytes": 536870912,
       "videoLongestMs": 1200000,
-      "maxCashtags": 1
+      "maxCashtags": 1,
+      "dailyPosts": 25,
+      "gapMs": 600000,
+      "sameTextMs": 259200000
     }
   },
   "instagram": {
