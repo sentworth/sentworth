@@ -211,13 +211,13 @@ describe('plain words', () => {
     expect(text).toContain('don’t hand it over again');
   });
 
-  it('MM-8: lists a post that waits by itself as going out by itself, not as not confirmed', () => {
+  it('MM-8: lists a protected post without promising publication', () => {
     const text = printList({
       total: 1,
       next_offset: null,
       posts: [{ id: 'p4', state: 'active', word: 'scheduled', made_by: { kind: 'person', name: null }, made_with_ai: false, time: null, text: 'video', parts: 1, accounts: [], do_not_hand_over_again: true }],
     });
-    expect(text).toContain('[Goes out by itself: don’t hand it over again]');
+    expect(text).toContain('[Check each destination in Sentworth. Don’t hand it over again.]');
     expect(text).not.toContain('not confirmed');
   });
 
@@ -296,4 +296,23 @@ describe('Sentworth’s own line words', () => {
     const text = printPost(post({ lines: [{ ...line, says: 'Waiting to go out on X (@me) today at 11:41.' }] }));
     expect(text).toContain('  Part 1: Waiting to go out on X (@me) today at 11:41.');
   });
+});
+
+it('keeps the original delivery advice for a partly published thread without guaranteeing delivery', () => {
+  const says = 'Part 1 arrived. Check the remaining parts before taking action.';
+  const text = printList({ total: 1, next_offset: null, posts: [{
+    id: 'p5', state: 'active', word: 'did_not_arrive', made_by: { kind: 'person', name: null }, made_with_ai: false,
+    parts: 2, text: 'story', time: null, do_not_hand_over_again: true,
+    accounts: [{account_id:'a1', network:'x', handle:'me', state:'did_not_arrive', says, numbers:null, numbers_note:null}],
+  }] });
+  expect(text).toContain(says);
+  expect(text).toContain('Don’t hand it over again.');
+  expect(text).not.toContain('Goes out by itself');
+});
+
+it('reports nonpublic YouTube audiences even if a per-line message is missing', () => {
+  for (const audience of ['private', 'unlisted'] as const) {
+    const line = post().lines[0]!;
+    expect(printPost(post({lines:[{...line, network:'youtube', state:'arrived', arrived_as:audience}]}))).toContain('Arrived, '+audience);
+  }
 });

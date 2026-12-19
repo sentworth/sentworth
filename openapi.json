@@ -30,7 +30,7 @@
       "get": {
         "operationId": "list_accounts",
         "summary": "List accounts",
-        "description": "The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). networks_in_review lists networks that can't be connected yet, with a note to pass on. When the person has no plan, or nothing is connected, next_step says what the person does first and gives the link; a post handed in before then is saved, not sent, or refused as \"Not posted\" with the post_id it was kept as. saved_posts lists the posts saved, not sent, each with its link. plan says the person's plan in one line to pass on as it is (the trial's terms, or the next charge). connect_links gives the link where the person connects each network they can connect now, or reconnects a broken account. Call it first.",
+        "description": "The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (X balances count shared units, one per part plus one per picture or video. See plan.says for separate profile limits and pauses), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). networks_in_review lists networks that can't be connected yet, with a note to pass on. When the person has no plan, or nothing is connected, next_step says what the person does first and gives the link; a post handed in before then is saved, not sent, or refused as \"Not posted\" with the post_id it was kept as. saved_posts lists the posts saved, not sent, each with its link. plan says the person's plan in one line to pass on as it is (the trial's terms, or the next charge). connect_links gives the link where the person connects each network they can connect now, or reconnects a broken account. Call it first.",
         "responses": {
           "200": {
             "description": "OK",
@@ -841,7 +841,11 @@
                               "enum": [
                                 "live",
                                 "in_inbox",
-                                "only_you"
+                                "only_you",
+                                "private",
+                                "unlisted",
+                                "friends",
+                                "followers"
                               ]
                             },
                             {
@@ -1011,7 +1015,11 @@
                                     "enum": [
                                       "live",
                                       "in_inbox",
-                                      "only_you"
+                                      "only_you",
+                                      "private",
+                                      "unlisted",
+                                      "friends",
+                                      "followers"
                                     ]
                                   },
                                   {
@@ -1919,7 +1927,7 @@
       "get": {
         "operationId": "get_post",
         "summary": "Look up a post",
-        "description": "One post: its state, each account's result in words, any link, its warnings and the choices it was saved with. Never hand over again a post that says do_not_hand_over_again, or one that says saved_not_sent: show the person its next_step link instead.",
+        "description": "One post: its state, each account's result in words, any link, its warnings and the choices it was saved with. Never hand over again a post that says do_not_hand_over_again, or one that says saved_not_sent. Read each account’s says. Show the next_step link when present.",
         "parameters": [
           {
             "name": "id",
@@ -1975,7 +1983,11 @@
                           "enum": [
                             "live",
                             "in_inbox",
-                            "only_you"
+                            "only_you",
+                            "private",
+                            "unlisted",
+                            "friends",
+                            "followers"
                           ]
                         },
                         {
@@ -2145,7 +2157,11 @@
                                 "enum": [
                                   "live",
                                   "in_inbox",
-                                  "only_you"
+                                  "only_you",
+                                  "private",
+                                  "unlisted",
+                                  "friends",
+                                  "followers"
                                 ]
                               },
                               {
@@ -3344,7 +3360,11 @@
                               "enum": [
                                 "live",
                                 "in_inbox",
-                                "only_you"
+                                "only_you",
+                                "private",
+                                "unlisted",
+                                "friends",
+                                "followers"
                               ]
                             },
                             {
@@ -3514,7 +3534,11 @@
                                     "enum": [
                                       "live",
                                       "in_inbox",
-                                      "only_you"
+                                      "only_you",
+                                      "private",
+                                      "unlisted",
+                                      "friends",
+                                      "followers"
                                     ]
                                   },
                                   {

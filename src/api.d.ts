@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * List accounts
-         * @description The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (x_posts_left_today counts a post as 1 and each picture on it as 1 more; a 4-picture post needs 5), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). networks_in_review lists networks that can't be connected yet, with a note to pass on. When the person has no plan, or nothing is connected, next_step says what the person does first and gives the link; a post handed in before then is saved, not sent, or refused as "Not posted" with the post_id it was kept as. saved_posts lists the posts saved, not sent, each with its link. plan says the person's plan in one line to pass on as it is (the trial's terms, or the next charge). connect_links gives the link where the person connects each network they can connect now, or reconnects a broken account. Call it first.
+         * @description The person's connected accounts with their ids, their time zone and the time now, what is left today on X, TikTok and Telegram (X balances count shared units, one per part plus one per picture or video. See plan.says for separate profile limits and pauses), and which accounts the person approves posts to first (waits_for_yes, off unless they turned it on). networks_in_review lists networks that can't be connected yet, with a note to pass on. When the person has no plan, or nothing is connected, next_step says what the person does first and gives the link; a post handed in before then is saved, not sent, or refused as "Not posted" with the post_id it was kept as. saved_posts lists the posts saved, not sent, each with its link. plan says the person's plan in one line to pass on as it is (the trial's terms, or the next charge). connect_links gives the link where the person connects each network they can connect now, or reconnects a broken account. Call it first.
          */
         get: operations["list_accounts"];
         put?: never;
@@ -57,7 +57,7 @@ export interface paths {
         };
         /**
          * Look up a post
-         * @description One post: its state, each account's result in words, any link, its warnings and the choices it was saved with. Never hand over again a post that says do_not_hand_over_again, or one that says saved_not_sent: show the person its next_step link instead.
+         * @description One post: its state, each account's result in words, any link, its warnings and the choices it was saved with. Never hand over again a post that says do_not_hand_over_again, or one that says saved_not_sent. Read each account’s says. Show the next_step link when present.
          */
         get: operations["get_post"];
         put?: never;
@@ -415,7 +415,7 @@ export interface operations {
                             state: "active" | "draft" | "waiting_for_yes" | "cancelled" | "paused";
                             /** @enum {string} */
                             word: "draft" | "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out" | "paused" | "reconnect" | "waiting_for_yes";
-                            arrived_as: ("live" | "in_inbox" | "only_you") | null;
+                            arrived_as: ("live" | "in_inbox" | "only_you" | "private" | "unlisted" | "friends" | "followers") | null;
                             made_by: {
                                 /** @enum {string} */
                                 kind: "person" | "assistant" | "program";
@@ -445,7 +445,7 @@ export interface operations {
                                 part: number;
                                 /** @enum {string} */
                                 state: "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out";
-                                arrived_as: ("live" | "in_inbox" | "only_you") | null;
+                                arrived_as: ("live" | "in_inbox" | "only_you" | "private" | "unlisted" | "friends" | "followers") | null;
                                 words: string;
                                 reason: string | null;
                                 link: string | null;
@@ -563,7 +563,7 @@ export interface operations {
                         state: "active" | "draft" | "waiting_for_yes" | "cancelled" | "paused";
                         /** @enum {string} */
                         word: "draft" | "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out" | "paused" | "reconnect" | "waiting_for_yes";
-                        arrived_as: ("live" | "in_inbox" | "only_you") | null;
+                        arrived_as: ("live" | "in_inbox" | "only_you" | "private" | "unlisted" | "friends" | "followers") | null;
                         made_by: {
                             /** @enum {string} */
                             kind: "person" | "assistant" | "program";
@@ -593,7 +593,7 @@ export interface operations {
                             part: number;
                             /** @enum {string} */
                             state: "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out";
-                            arrived_as: ("live" | "in_inbox" | "only_you") | null;
+                            arrived_as: ("live" | "in_inbox" | "only_you" | "private" | "unlisted" | "friends" | "followers") | null;
                             words: string;
                             reason: string | null;
                             link: string | null;
@@ -925,7 +925,7 @@ export interface operations {
                             state: "active" | "draft" | "waiting_for_yes" | "cancelled" | "paused";
                             /** @enum {string} */
                             word: "draft" | "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out" | "paused" | "reconnect" | "waiting_for_yes";
-                            arrived_as: ("live" | "in_inbox" | "only_you") | null;
+                            arrived_as: ("live" | "in_inbox" | "only_you" | "private" | "unlisted" | "friends" | "followers") | null;
                             made_by: {
                                 /** @enum {string} */
                                 kind: "person" | "assistant" | "program";
@@ -955,7 +955,7 @@ export interface operations {
                                 part: number;
                                 /** @enum {string} */
                                 state: "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out";
-                                arrived_as: ("live" | "in_inbox" | "only_you") | null;
+                                arrived_as: ("live" | "in_inbox" | "only_you" | "private" | "unlisted" | "friends" | "followers") | null;
                                 words: string;
                                 reason: string | null;
                                 link: string | null;

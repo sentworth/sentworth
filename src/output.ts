@@ -24,7 +24,7 @@ export type Results = Ok<'list_results'>;
 export const NOT_CONFIRMED =
   'Sent, not confirmed: it may already be live. Don’t hand it over again.';
 // do_not_hand_over_again is also true for a line that waits and goes out by itself (a video on a later YouTube day).
-export const WAITS_BY_ITSELF = 'It waits and goes out by itself. Don’t hand it over again.';
+export const WAITS_BY_ITSELF = 'Check each destination in Sentworth. Don’t hand it over again.';
 export const unconfirmed = (post: Post) => post.word === 'not_confirmed' || post.lines.some((l) => l.state === 'not_confirmed');
 
 const WORDS: Record<string, string> = {
@@ -42,6 +42,10 @@ const WORDS: Record<string, string> = {
 export const word = (state: string) => WORDS[state] ?? state;
 
 const ARRIVED_AS: Record<string, string> = {
+  private: 'private',
+  unlisted: 'unlisted',
+  friends: 'friends only',
+  followers: 'followers only',
   in_inbox: 'in the account’s inbox on the network, to finish and publish there',
   only_you: 'only the account’s owner can see it',
 };
@@ -140,7 +144,7 @@ export function printPost(post: Post, info: Info = NO_INFO, kept = false): strin
   const out = [
     isKept
       ? `Post ${post.id}: Saved, not sent.`
-      : `Post ${post.id}: ${word(post.word)}. ${post.time ? `${ENDED.has(post.word) ? 'Was set for' : 'Goes out'} ${wallClock(post.time, post.time_zone ?? info.zone)}.` : 'No time set.'}`,
+      : `Post ${post.id}: ${word(post.word)}. ${post.time ? `${ENDED.has(post.word) ? 'Was set for' : post.do_not_hand_over_again ? 'Set for' : 'Goes out'} ${wallClock(post.time, post.time_zone ?? info.zone)}.` : 'No time set.'}`,
   ];
   post.parts.forEach((part, index) => {
     const n = post.parts.length > 1 ? `Part ${String(index + 1)}: ` : 'Words: ';
@@ -270,7 +274,7 @@ export function printAccounts(data: Accounts): string {
       'Saved, not sent (nothing went out; don’t hand these over again). The person presses Post it now at each link:',
       ...data.saved_posts.map((s) => `  ${s.post_id}  ${s.networks.join(', ')}  ${s.link}`),
     );
-  out.push(`X posts left today: ${String(data.x_posts_left_today)}.${data.tiktok_posts_left_today !== null ? ` TikTok posts left today: ${String(data.tiktok_posts_left_today)}.` : ''}`);
+  out.push(`Shared X units left today: ${String(data.x_posts_left_today)}. Check each profile’s own limits.${data.tiktok_posts_left_today !== null ? ` TikTok posts left today: ${String(data.tiktok_posts_left_today)}.` : ''}`);
   return out.join('\n');
 }
 
@@ -280,11 +284,11 @@ export function printList(data: PostList, info: Info = NO_INFO): string {
     const text = short(p.text);
     if (p.saved_not_sent)
       return `${p.id}  Saved, not sent  ${p.wanted_networks?.join(', ') ?? ''}  “${text}”${p.next_step ? `  Post it now at ${p.next_step.link}` : ''}`;
-    const where = p.accounts.map((a) => accountLabel(info, a.account_id, a.network, a.handle)).join(', ');
+    const where = p.accounts.map((a) => a.says || accountLabel(info, a.account_id, a.network, a.handle)).join(' · ');
     const numbers = p.accounts
       .filter((a) => a.numbers)
       .map((a) => `\n    ${accountLabel(info, a.account_id, a.network, a.handle)}: ${numbersWords(a.numbers, null, info.zone) ?? ''}`);
-    return `${p.id}  ${word(p.word)}  ${p.time ? wallClock(p.time, info.zone) : 'no time'}  ${where}  “${text}”${p.do_not_hand_over_again ? (p.word === 'not_confirmed' || p.accounts.some((a) => a.state === 'not_confirmed') ? '  [Sent, not confirmed: don’t hand it over again]' : '  [Goes out by itself: don’t hand it over again]') : ''}${numbers.join('')}`;
+    return `${p.id}  ${word(p.word)}  ${p.time ? wallClock(p.time, info.zone) : 'no time'}  ${where}  “${text}”${p.do_not_hand_over_again ? (p.word === 'not_confirmed' || p.accounts.some((a) => a.state === 'not_confirmed') ? '  [Sent, not confirmed: don’t hand it over again]' : '  [Check each destination in Sentworth. Don’t hand it over again.]') : ''}${numbers.join('')}`;
   });
   out.push(
     data.next_offset === null

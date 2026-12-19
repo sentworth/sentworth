@@ -338,12 +338,12 @@ describe('exit 6: Sent, not confirmed', () => {
     }
   });
 
-  it('MM-8: a line that waits and goes out by itself says so and exits 0, not 6', async () => {
+  it('MM-8: a protected line retains its warning and exits 0, not 6', async () => {
     const waits = { ...line, network: 'youtube', state: 'scheduled', reason: 'waiting', due_at: '2027-03-21T08:00:00.000Z' };
     server.use(http.get(`${BASE}/v1/posts/${ID}`, () => HttpResponse.json(post({ word: 'scheduled', do_not_hand_over_again: true, lines: [waits] }))));
     const { ctx, lines } = context();
     expect(await run.get(ctx, ID)).toBe(EXIT.ok);
-    expect(lines.join('\n')).toContain('It waits and goes out by itself. Don’t hand it over again.');
+    expect(lines.join('\n')).toContain('Check each destination in Sentworth. Don’t hand it over again.');
     expect(lines.join('\n')).not.toContain('Sent, not confirmed');
   });
 
