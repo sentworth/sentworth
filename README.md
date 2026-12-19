@@ -70,11 +70,11 @@ Say where it goes with `--account` (an id or a name), `--network` or `--group`, 
 
 **Retrying.** Every `post` carries a reference. Give `--reference <text>` and run the same command again after a failure: one post is made, not two, and the second answer says "Already handed in". With no `--reference` a fresh one is made and printed, so you can reuse it.
 
-**Warnings and where it arrived.** `post`, `update` and `get` print a `Warning:` line for each thing that will not go out as written (a second part a network drops, words a Story does not show). An arrival that is not public says so: a TikTok draft waits in the account's inbox to be finished in TikTok, and a private post is one only the account's owner can see (`arrived_as` with `--json`).
+**Where it arrived.** Follow the warnings printed by `post`, `update` and `get`. A TikTok inbox delivery is a draft. Finish it in TikTok. Check the audience of each part in `arrived_as` before describing a post as public. A private or unlisted YouTube video has its own status.
 
 **Saved, not sent.** With no plan (none yet, or one that ended), or no account on a network the post names, Sentworth may keep the post instead of refusing it (some people still get the refusal while this is tried out). When kept, the tool says "Saved, not sent", then Sentworth's words and one link, where the person presses "Post it now" (exit 0; `saved_not_sent` and `next_step` with `--json`). A time given with it is not kept: a warning says so. Nothing went out, so don't hand that post over again. `get` and `list` show such a post with the networks it asked for and its link, and `accounts` lists every one of them (`saved_posts` with `--json`), along with the person's next step and its link.
 
-**Sent, not confirmed.** When a network didn't confirm that a post arrived, the tool says so and adds "Don’t hand it over again": it may already be live. Check the network before you retry it. A post that waits and goes out by itself (a YouTube video moved to a later day) says "It waits and goes out by itself. Don’t hand it over again." and exits 0.
+**Checking a publication.** An unconfirmed post may already be live. Exit 6 means a confirmation is missing. Check the original before taking any action. A partial thread or a delayed destination can also set `do_not_hand_over_again`. Follow the instructions for each account and avoid repeating the whole post.
 
 **Kept as post.** Any failure that ends "Kept as post <id>" saved the post (`details.post_id` with `--json`), even when Sentworth could not read it back just then: look it up with `get <id>` a minute later, and don't hand it over again.
 
