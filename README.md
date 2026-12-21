@@ -4,7 +4,8 @@
 
 - `npx sentworth`, a small command-line tool (this package on npm);
 - `skills/sentworth/SKILL.md`, a skill that teaches an assistant the tool and each network's rules;
-- the Claude Code plugin and its marketplace file, the Cursor plugin and its `mcp.json`, and the Codex line, for the assistant address `https://sentworth.com/mcp`.
+- the Claude Code plugin and its marketplace file, the Cursor plugin and its `mcp.json`, and the Codex line, for the assistant address `https://sentworth.com/mcp`;
+- `plugins/sentworth-social-media-scheduler/`, the plugin for Claude's directory: the connector and one skill, with nothing to install.
 
 Nothing here connects accounts, approves posts or touches billing: you do that in Sentworth.
 
