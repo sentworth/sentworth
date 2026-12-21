@@ -1,0 +1,34 @@
+{
+  "name": "sentworth-social-media-scheduler",
+  "displayName": "Sentworth: Social Media Scheduler",
+  "version": "0.12.1",
+  "description": "Social media scheduler for X (Twitter), Instagram, TikTok, YouTube, LinkedIn, Facebook, Threads, Bluesky, Telegram and Discord. Write in Claude, schedule everywhere, see how posts did.",
+  "author": { "name": "Sentworth", "url": "https://sentworth.com" },
+  "homepage": "https://sentworth.com/?utm_source=claude-plugin&utm_medium=store",
+  "privacyPolicyUrl": "https://sentworth.com/privacy",
+  "supportUrl": "https://sentworth.com",
+  "repository": "https://github.com/sentworth/sentworth",
+  "license": "MIT",
+  "keywords": [
+    "schedule posts",
+    "social media scheduler",
+    "post scheduler",
+    "social media management",
+    "social media calendar",
+    "content calendar",
+    "content planner",
+    "cross posting",
+    "schedule Instagram posts",
+    "schedule LinkedIn posts",
+    "TikTok post scheduler",
+    "post to X (Twitter)",
+    "Threads and Bluesky posts",
+    "post analytics"
+  ],
+  "mcpServers": {
+    "sentworth": {
+      "type": "http",
+      "url": "https://sentworth.com/mcp"
+    }
+  }
+}
