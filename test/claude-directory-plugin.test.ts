@@ -28,11 +28,21 @@ describe('the plugin for Claude’s directory', () => {
   it('ST-4: holds nothing Anthropic’s check stops at: no scripts, npx, keys, links or stray files', async () => {
     const files = (await readdir(path(`${ROOT}/`), { recursive: true, withFileTypes: true })).filter((f) => !f.isDirectory());
     const names = files.map((f) => `${f.parentPath}/${f.name}`.split(`${ROOT}/`)[1]?.replace(/^\/+/, ''));
-    expect(names.sort()).toEqual(['.claude-plugin/plugin.json', 'LICENSE', 'README.md', 'skills/schedule-social-posts/SKILL.md']);
+    expect(names.sort()).toEqual(['.claude-plugin/icon.png', '.claude-plugin/plugin.json', 'LICENSE', 'README.md', 'skills/schedule-social-posts/SKILL.md']);
     for (const name of names) {
       expect((await lstat(path(`${ROOT}/${name}`))).isSymbolicLink()).toBe(false);
       expect(await text(`${ROOT}/${name}`)).not.toMatch(/npx |SENTWORTH_KEY|sk_|\$\{/);
     }
     expect((await text(`${ROOT}/README.md`)).split(/\s+/).length).toBeGreaterThan(40);
+  });
+
+  // The directory takes the listing icon once, at the first submission.
+  it('ST-4: has a square PNG icon of 512 to 2048 px', async () => {
+    const icon = await readFile(path(`${ROOT}/.claude-plugin/icon.png`));
+    expect(icon.subarray(1, 4).toString('latin1')).toBe('PNG');
+    const width = icon.readUInt32BE(16);
+    expect(icon.readUInt32BE(20)).toBe(width);
+    expect(width).toBeGreaterThanOrEqual(512);
+    expect(width).toBeLessThanOrEqual(2048);
   });
 });
