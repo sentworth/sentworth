@@ -5,21 +5,21 @@ description: Schedule, draft, look up and cancel social posts (X, Instagram, Tik
 
 # Sentworth
 
-Sentworth hands posts to the social accounts a person connected. You use it with the `sentworth` command (`npx sentworth@0.12.1`) and the person's key. You never connect accounts, approve posts or touch billing: the person does that in Sentworth.
+Sentworth hands posts to the social accounts a person connected. You use it with the `sentworth` command (`npx sentworth@0.12.3`) and the person's key. You never connect accounts, approve posts or touch billing: the person does that in Sentworth.
 
 ## Set up
 
-1. The person makes a key in Sentworth: they open Assistants and programs, choose Skill and command line, and press Make a key. Then they run `npx sentworth@0.12.1` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
-2. Nothing else to install (Node 22 or newer): run `npx sentworth@0.12.1 <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` or `--url` changes it, and it must be `https` (only `localhost` and `127.0.0.1` may use `http`): any other address is refused before a call, so the key never travels unencrypted.
-3. Check it works with `npx sentworth@0.12.1 accounts`. "No key" means the person hasn't run `npx sentworth@0.12.1` yet.
+1. The person makes a key in Sentworth: they open Assistants and programs, choose Skill and command line, and press Make a key. Then they run `npx sentworth@0.12.3` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
+2. Nothing else to install (Node 22 or newer): run `npx sentworth@0.12.3 <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` or `--url` changes it, and it must be `https` (only `localhost` and `127.0.0.1` may use `http`): any other address is refused before a call, so the key never travels unencrypted.
+3. Check it works with `npx sentworth@0.12.3 accounts`. "No key" means the person hasn't run `npx sentworth@0.12.3` yet.
 
-Keep the `@0.12.1` on every command: this skill and that release of the tool were made together, and a pinned version can't change under you.
+Keep the `@0.12.3` on every command: this skill and that release of the tool were made together, and a pinned version can't change under you.
 
 ## Commands
 
 Every command takes `--json` for a program to read, and `--key` / `--url`.
 
-- `sentworth accounts` lists the accounts (ids, network, state, groups, usual times), the person's time zone and the time now. Run it first. Its "Plan:" line says the person's plan in one sentence (no plan yet with the trial's terms, a trial and when it ends, paused, a card to fix, ended), with any posts waiting or failed lately; pass it on when it matters to what they asked (`plan.state` and `plan.says` with `--json`). "Connect links" gives one link per network the person can add, and one to reconnect each account that needs it: give the person the link for the network they want (`connect_links` with `--json`). With nothing connected, or once the plan has ended, it prints the person's next step and its link (to start their plan; its words say whether a free trial is left): pass both on. A post handed in before then may be saved, not sent (see `post`), and it lists those posts under "Saved, not sent", each with its networks and its link (`saved_posts` with `--json`). A network it says can't be connected yet is in review: tell the person its note, offer the networks that work now, and don't post there. Times in every answer print as the clock in the person's time zone; `--json` keeps the exact instant.
+- `sentworth accounts` lists the accounts (ids, network, state, groups, usual times), the person's time zone and the time now. Run it first. Its "Plan:" line says the person's plan in one sentence (no plan yet with the trial's terms, a trial and when it ends, paused, a card to fix, ended), with any posts waiting or failed lately; pass it on when it matters to what they asked (`plan.state` and `plan.says` with `--json`). "Connect links" gives one link per network the person can add, and one to reconnect each account that needs it: give the person the link for the network they want (`connect_links` with `--json`). With nothing connected, or once the plan has ended, it prints the person's next step and its link (to start their plan; its words say whether a free trial is left): pass both on. A post handed in before then may be saved, not sent (see `post`), and it lists those posts under "Saved, not sent", each with its networks and its link (`saved_posts` with `--json`). When it says a network can't be connected yet, tell the person its note, offer the networks that work now, and don't post there. Times in every answer print as the clock in the person's time zone; `--json` keeps the exact instant.
 - `sentworth post` hands in a post.
   - Words: `--text "…"`, or a thread with `--part "one" --part "two"` (in order).
   - Where: `--account <id or name>`, `--network <x|instagram|…>`, `--group <name>`, each repeatable.
@@ -27,7 +27,7 @@ Every command takes `--json` for a program to read, and `--key` / `--url`.
   - A picture's description (alt text): `--alt "<words>"`, once for each `--picture` in the same order, up to 1,000 characters; `--alt ""` skips one. It goes to X, LinkedIn, Bluesky, Instagram, Facebook Pages and Threads; the others take none. Write one when the person describes the picture or asks for alt text.
   - When: exactly one of `--at "2026-11-20T09:30"` (with `--time-zone` if not the person's), `--next-usual-time`, `--now` or `--draft`. With none or more than one the command refuses.
   - `--reference <text>`: if the command fails or times out, run it again with the same reference and one post is made, not two. When you give none, a fresh one is made and printed.
-  - `--made-with-ai`: only when the person says the post is made with AI.
+  - `--made-with-ai`: only when the person says the post is made with AI. Facebook takes the mark on Reels and video Stories only: any other post goes there without it, and a warning says so.
   - `--youtube-privacy <public|unlisted|private>`: who can watch a YouTube video. Left out, it is public. Give it only when the person says unlisted or private.
   - `--no-signature`: leave the person's own signature off this post. Give it only when the person asks. `--first-comment "words"` (with `--text`) puts a first comment under the post on the networks where a second part is one (see the rules); it is refused, before anything is sent, where a second part would be a thread.
   - With no plan, or no account on a network the post names, Sentworth either refuses the post with words to pass on, or keeps it, not sent: then the answer starts "Saved, not sent", then gives Sentworth's words and one link. Pass both on: the person opens the link and presses "Post it now". Nothing went out and it has no time yet (a time you gave is not kept, and a warning says so), so never say it is scheduled, and never hand that post over again (`saved_not_sent` and `next_step` with `--json`). A refusal that starts "Not posted" and ends "Kept as post <id>" kept the post too (exit 1): the person has no plan yet, so pass its words and its link on, and don't hand the post over again (`details.post_id` and `details.next_step` with `--json`); handing the same words in again within 15 minutes only gives the same post back. Any other failure that ends "Kept as post <id>" saved the post too, though Sentworth could not read it back just then: `sentworth get <id>` a minute later shows it, and never hand it over again. Any other failure that ends "Kept as post <id>" saved the post too, though Sentworth could not read it back just then: `sentworth get <id>` a minute later shows it, and never hand it over again.
@@ -71,10 +71,10 @@ Exit codes: 0 done, 1 refused (the words say why), 2 wrong arguments, 3 key not 
 A two-part thread to two accounts at 9:30 in the person's time zone:
 
 ```
-npx sentworth@0.12.1 accounts
-npx sentworth@0.12.1 post --part "We shipped the new editor." --part "Here is what changed:" \
+npx sentworth@0.12.3 accounts
+npx sentworth@0.12.3 post --part "We shipped the new editor." --part "Here is what changed:" \
   --account @sentworth_x --account sentworth.bsky.social --at "2026-11-20T09:30"
-npx sentworth@0.12.1 get <id from the answer>
+npx sentworth@0.12.3 get <id from the answer>
 ```
 
 ## Each network's rules
@@ -109,6 +109,7 @@ Read these before you write for a network. They are generated from Sentworth's o
 - Most characters: 2200
 - Comment limit: 2200
 - Most hashtags: 30
+- Most @mentions: 20
 - Most files in a post: 10
 - Tallest picture (width over height): 0.8
 - Widest picture (width over height): 1.91
@@ -119,7 +120,7 @@ Read these before you write for a network. They are generated from Sentworth's o
 - Story:
   - Longest video: 60 seconds
   - Biggest file: 100 MB
-- Posts per account in any 24 hours: 10
+- Posts per account in any 24 hours: 25
 - Most characters in a picture’s description (alt text): 1000
 - Gap between posts on one account: 30 minutes
 - Wait before the same text again: 168 hours
@@ -150,8 +151,11 @@ Read these before you write for a network. They are generated from Sentworth's o
 - Reel:
   - Shortest video: 3 seconds
   - Longest video: 90 seconds
+- Story:
+  - Shortest video: 3 seconds
+  - Longest video: 60 seconds
 - Most characters in a picture’s description (alt text): 1000
-- Posts per account in any 24 hours: 10
+- Posts per account in any 24 hours: 25
 - Gap between posts on one account: 30 minutes
 - Wait before the same text again: 168 hours
 
@@ -166,7 +170,7 @@ Read these before you write for a network. They are generated from Sentworth's o
 - Biggest picture: 8 MB
 - Biggest video: 1 GB
 - Longest video: 5 minutes
-- Posts per account in any 24 hours: 20
+- Posts per account in any 24 hours: 25
 - Most characters in a picture’s description (alt text): 1000
 - Gap between posts on one account: 15 minutes
 - Wait before the same text again: 168 hours
