@@ -5,8 +5,10 @@
   "description": "Social media scheduler for X (Twitter), Instagram, TikTok, YouTube, LinkedIn, Facebook, Threads, Bluesky, Telegram and Discord. Write in Claude, schedule everywhere, see how posts did.",
   "author": { "name": "Sentworth", "url": "https://sentworth.com" },
   "homepage": "https://sentworth.com/?utm_source=claude-plugin&utm_medium=store",
+  "documentationUrl": "https://sentworth.com/claude",
+  "supportUrl": "https://sentworth.com/help",
   "privacyPolicyUrl": "https://sentworth.com/privacy",
-  "supportUrl": "https://sentworth.com",
+  "termsOfServiceUrl": "https://sentworth.com/terms",
   "repository": "https://github.com/sentworth/sentworth",
   "license": "MIT",
   "keywords": [
