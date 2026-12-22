@@ -36,13 +36,14 @@
     "name": "Instagram",
     "replies": "first_comment",
     "partGapMs": 60000,
-    "dailyPosts": 10,
+    "dailyPosts": 25,
     "accountGapMs": null,
-    "dailyPostsNote": "Sentworth sends up to 10 a day from one account. Instagram also sets its own figure per account: list_accounts gives each account’s daily_limit.",
+    "dailyPostsNote": "Sentworth sends up to 25 a day from one account. Instagram can allow an account fewer: list_accounts gives each account’s daily_limit and what is left.",
     "rules": {
       "limit": 2200,
       "commentLimit": 2200,
       "hashtags": 30,
+      "mentions": 20,
       "maxFiles": 10,
       "tallest": 0.8,
       "widest": 1.91,
@@ -55,7 +56,7 @@
         "longestMs": 60000,
         "bytes": 104857600
       },
-      "dailyPosts": 10,
+      "dailyPosts": 25,
       "altTextLimit": 1000,
       "postGapMs": 1800000,
       "sameTextMs": 604800000
@@ -83,7 +84,7 @@
     "name": "Facebook",
     "replies": "first_comment",
     "partGapMs": 60000,
-    "dailyPosts": 10,
+    "dailyPosts": 25,
     "accountGapMs": null,
     "rules": {
       "limit": 63206,
@@ -95,8 +96,12 @@
         "shortestMs": 3000,
         "longestMs": 90000
       },
+      "story": {
+        "shortestMs": 3000,
+        "longestMs": 60000
+      },
       "altTextLimit": 1000,
-      "dailyPosts": 10,
+      "dailyPosts": 25,
       "postGapMs": 1800000,
       "sameTextMs": 604800000
     }
@@ -105,7 +110,7 @@
     "name": "Threads",
     "replies": "thread",
     "partGapMs": 60000,
-    "dailyPosts": 20,
+    "dailyPosts": 25,
     "accountGapMs": null,
     "rules": {
       "limit": 500,
@@ -115,7 +120,7 @@
       "pictureBytes": 8388608,
       "videoBytes": 1073741824,
       "longestMs": 300000,
-      "dailyPosts": 20,
+      "dailyPosts": 25,
       "altTextLimit": 1000,
       "postGapMs": 900000,
       "sameTextMs": 604800000

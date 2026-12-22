@@ -209,6 +209,14 @@ describe('X refuses fancy letters', () => {
   });
 });
 
+describe('Instagram’s @mentions', () => {
+  it('has its limit named, from the plain figures and from the older ones', () => {
+    const instagram = { name: 'Instagram', replies: 'first_comment' };
+    for (const figures of [{ rules: {}, limits: { max_mentions: 20 } }, { rules: { mentions: 20 } }])
+      expect(printRules({ networks: [{ ...instagram, ...figures }] } as never)).toContain('Most @mentions: 20');
+  });
+});
+
 describe('Telegram channels', () => {
   it('reads telegram as a network and says its second part is a second message', () => {
     expect(readPostFlags({ text: 'a', network: 'Telegram', draft: true }).networks).toEqual(['telegram']);
