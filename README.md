@@ -79,6 +79,8 @@ Say where it goes with `--account` (an id or a name), `--network` or `--group`, 
 
 **Kept as post.** Any failure that ends "Kept as post <id>" saved the post (`details.post_id` with `--json`), even when Sentworth could not read it back just then: look it up with `get <id>` a minute later, and don't hand it over again.
 
+**Posting held.** When your first payment fails, posting may be held a few days later until it is paid; `accounts` says when. While it is held, a post with a time or `--now` is refused with the billing link and nothing is saved, `--draft` still saves, and scheduled posts are kept but don't go out.
+
 When a network would refuse a post, the tool prints every reason (each problem's line) and exits 1, so the post can be fixed. Wrong input (a network, tab, state, group or id that does not exist, a post that is not there ("This post is not here."), a number out of range, an empty or unsupported file, a picture over 50 MB, an unknown command, an address that is not `https`) is checked on your computer before any call: one plain line and exit 2. Times print as the clock in your own time zone, such as `Sat 20 Mar 2027, 10:00 (Tbilisi time)`. If Sentworth says "slow down" and asks for 5 seconds or less, the tool waits and tries once more by itself.
 
 `--json` prints JSON for a program: the answer on success and, when a call fails, Sentworth's error body on stdout (times stay as exact instants). Exit codes: 0 done, 1 refused, 2 wrong arguments, 3 key not accepted, 4 slow down, 5 could not reach Sentworth, 6 a post is "Sent, not confirmed".
