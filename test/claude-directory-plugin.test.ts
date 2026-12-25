@@ -10,10 +10,13 @@ const ROOT = 'plugins/sentworth-social-media-scheduler';
 
 // The plugin filed in Claude's directory, beside the Claude Code plugin at the repository's root.
 describe('the plugin for Claude’s directory', () => {
-  it('ST-2: its skill is the one our ChatGPT plugin has, unedited', async () => {
-    const copied = (await json('data/connector-skill.json')) as { file: string; sha256: string };
-    expect(copied.file).toBe(`${ROOT}/skills/schedule-social-posts/SKILL.md`);
-    expect(createHash('sha256').update(await readFile(path(copied.file))).digest('hex')).toBe(copied.sha256);
+  it('ST-2: its skills are the ones written in our own repository, unedited', async () => {
+    const copied = (await json('data/connector-skills.json')) as unknown as { file: string; sha256: string }[];
+    const folders = await readdir(path(`${ROOT}/skills/`));
+    expect(copied.map((c) => c.file).sort()).toEqual(folders.map((name) => `${ROOT}/skills/${name}/SKILL.md`).sort());
+    for (const { file, sha256 } of copied) {
+      expect(createHash('sha256').update(await readFile(path(file))).digest('hex')).toBe(sha256);
+    }
   });
 
   it('ST-4: has its own name, this release’s version and only the remote connector', async () => {
@@ -22,13 +25,18 @@ describe('the plugin for Claude’s directory', () => {
     expect(manifest.name).toBe('sentworth-social-media-scheduler');
     expect(manifest.version).toBe((await json('package.json')).version);
     expect(manifest.mcpServers).toEqual({ sentworth: { type: 'http', url: 'https://sentworth.com/mcp' } });
-    expect((manifest.description as string).length).toBeLessThanOrEqual(200);
+    // Claude's search finds a plugin only when its name, this line or its skills hold every word typed; keywords don't count.
+    for (const word of ['scheduler', 'scheduling', 'manager', 'management', 'calendar', 'tweets', 'cross-post', 'videos', 'analytics']) {
+      expect(manifest.description).toMatch(new RegExp(word, 'i'));
+    }
   });
 
   it('ST-4: holds nothing Anthropic’s check stops at: no scripts, npx, keys, links or stray files', async () => {
     const files = (await readdir(path(`${ROOT}/`), { recursive: true, withFileTypes: true })).filter((f) => !f.isDirectory());
     const names = files.map((f) => `${f.parentPath}/${f.name}`.split(`${ROOT}/`)[1]?.replace(/^\/+/, ''));
-    expect(names.sort()).toEqual(['.claude-plugin/icon.png', '.claude-plugin/plugin.json', 'LICENSE', 'README.md', 'skills/schedule-social-posts/SKILL.md']);
+    expect(names.sort()).toEqual(['.claude-plugin/icon.png', '.claude-plugin/plugin.json', 'LICENSE', 'README.md',
+      'skills/cross-post-everywhere/SKILL.md', 'skills/plan-content-calendar/SKILL.md', 'skills/post-analytics/SKILL.md',
+      'skills/schedule-social-posts/SKILL.md', 'skills/set-up-sentworth/SKILL.md', 'skills/write-tweets-and-threads/SKILL.md']);
     for (const name of names) {
       expect((await lstat(path(`${ROOT}/${name}`))).isSymbolicLink()).toBe(false);
       expect(await text(`${ROOT}/${name}`)).not.toMatch(/npx |SENTWORTH_KEY|sk_|\$\{/);

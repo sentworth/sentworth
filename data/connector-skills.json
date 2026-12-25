@@ -1,0 +1,26 @@
+[
+  {
+    "file": "plugins/sentworth-social-media-scheduler/skills/schedule-social-posts/SKILL.md",
+    "sha256": "b9d9a1be9df31828ce1742793d274e234789872b240b30536212f18ca5dc69ba"
+  },
+  {
+    "file": "plugins/sentworth-social-media-scheduler/skills/set-up-sentworth/SKILL.md",
+    "sha256": "b50fe0d4874da785f6278e139c427738044cc90063db5603aa24bc3796ed7488"
+  },
+  {
+    "file": "plugins/sentworth-social-media-scheduler/skills/cross-post-everywhere/SKILL.md",
+    "sha256": "e16b1a399df2fd7485a2d25c2955697f3b55fec58cf32c5975ff2d2ce258312e"
+  },
+  {
+    "file": "plugins/sentworth-social-media-scheduler/skills/plan-content-calendar/SKILL.md",
+    "sha256": "8cc8cf6f37500aed654aa606fb6ec5df3975e9047703831f2a77dd84e525aa30"
+  },
+  {
+    "file": "plugins/sentworth-social-media-scheduler/skills/post-analytics/SKILL.md",
+    "sha256": "ae7f65737c237901827ae52c7e2b278c085c864af3c00a99339cfb1ee7a2bb9c"
+  },
+  {
+    "file": "plugins/sentworth-social-media-scheduler/skills/write-tweets-and-threads/SKILL.md",
+    "sha256": "621a15cb4cc753bb4363cd115a16a77db011c6bb4576d0d0447b29968e1efdef"
+  }
+]
