@@ -1,11 +1,17 @@
 # Sentworth: Social Media Scheduler
 
-Write a post with Claude, and [Sentworth](https://sentworth.com/?utm_source=claude-plugin&utm_medium=store) sends it to the social accounts you connected, at the time you choose: X (Twitter), Instagram, TikTok, YouTube, LinkedIn, Facebook Pages, Threads, Bluesky, Telegram channels and Discord channels.
+Write a post with Claude, and [Sentworth](https://sentworth.com/?utm_source=claude-plugin&utm_medium=store) sends it to the social accounts you connected, at the time you choose: X (Twitter), Instagram, TikTok, YouTube, LinkedIn, Facebook Pages, Threads, Bluesky, Telegram channels and Discord channels. It is a social media scheduler and manager you talk to: Claude plans the content calendar, writes the posts and tweets, cross-posts them and tells you how they did.
 
 ## What is in it
 
 - The Sentworth connector, `https://sentworth.com/mcp`. You sign in with your Sentworth account the first time Claude uses it.
-- One skill, `schedule-social-posts`, that tells Claude how to plan a week, fit a post to each network, hand it in and read back how it went.
+- Six skills, which Claude picks by itself from what you ask:
+  - `schedule-social-posts`: schedule, change or cancel a post, with pictures or video.
+  - `plan-content-calendar`: a week or a month of posts, shown to you before anything is scheduled.
+  - `cross-post-everywhere`: one post or video on several networks, fitted to each one.
+  - `write-tweets-and-threads`: tweets and threads for X (Twitter), Threads and Bluesky.
+  - `post-analytics`: whether posts went out, and views, likes and comments on the networks that give them.
+  - `set-up-sentworth`: what is connected, what is coming up and what to ask first.
 
 It has no scripts, installs nothing on your computer and asks for no key.
 
@@ -13,6 +19,9 @@ It has no scripts, installs nothing on your computer and asks for no key.
 
 - "Plan and schedule a week of posts from these notes."
 - "Post this to X, LinkedIn and Threads tomorrow at 9."
+- "Make a content calendar for my launch in January."
+- "Turn this article into a thread and schedule it for tomorrow."
+- "Put this video on TikTok, Instagram Reels and YouTube Shorts."
 - "Why didn't yesterday's post go out?"
 - "How did last week's posts do?"
 
