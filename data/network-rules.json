@@ -74,6 +74,8 @@
       "maxPhotos": 35,
       "shortestMs": 3000,
       "longestMs": 600000,
+      "videoSideLeast": 360,
+      "videoSideMost": 4096,
       "dailyPosts": 10,
       "gapMs": 600000,
       "postGapMs": 3600000,

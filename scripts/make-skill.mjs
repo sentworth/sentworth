@@ -60,6 +60,8 @@ const LABELS = {
   videoBytes: 'Biggest video',
   altTextLimit: 'Most characters in a picture’s description (alt text)',
   videoTypes: 'Video types',
+  videoSideLeast: 'Fewest pixels on each side of a video',
+  videoSideMost: 'Most pixels on each side of a video',
   videoShortestMs: 'Shortest video',
   videoLongestMs: 'Longest video',
   videoLeastBytes: 'Smallest video',
