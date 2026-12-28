@@ -98,7 +98,7 @@ Assistants that sign in (Claude Code, Cursor, Codex) need no key: you press Allo
 /plugin install sentworth@sentworth
 ```
 
-The plugin brings the skill and the connector to `https://sentworth.com/mcp`. Run `/mcp`, choose sentworth and sign in. Or only the connector: `claude mcp add --transport http sentworth https://sentworth.com/mcp`.
+The plugin brings the skill and the connector to `https://sentworth.com/mcp`. Run `/mcp`, choose sentworth and sign in. Or only the connector: `claude mcp add --scope user --transport http sentworth https://sentworth.com/mcp`.
 
 To use only the skill and a key (no connector), copy `skills/sentworth` to `~/.claude/skills/sentworth` and run `npx sentworth` once to save the key.
 
