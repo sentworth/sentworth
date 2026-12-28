@@ -316,3 +316,36 @@ it('reports nonpublic YouTube audiences even if a per-line message is missing', 
     expect(printPost(post({lines:[{...line, network:'youtube', state:'arrived', arrived_as:audience}]}))).toContain('Arrived, '+audience);
   }
 });
+
+describe('a TikTok video that waits for TikTok', () => {
+  const words = 'Waiting for TikTok, which isn’t publishing new videos right now. Not the account’s fault. Sentworth sends it by itself, up to Saturday 09:30 (Asia/Tbilisi). Do not hand it in again.';
+  const waiting = {
+    ...post().lines[0]!,
+    network: 'tiktok' as const,
+    handle: 'kiln.clips',
+    reason: words,
+    says: `TikTok (@kiln.clips): ${words}`,
+    waiting_for: 'tiktok' as const,
+    goes_out_by: '2026-11-22T05:30:00Z',
+  };
+  const waits = post({ do_not_hand_over_again: true, note: words, lines: [waiting] });
+
+  it('says it waits, goes out by itself and until when, and never to post it again', () => {
+    for (const text of [printPost(waits), printChanged(saved({ post: waits })), printSaved(saved({ post: waits }), 'r', false)]) {
+      expect(text).toContain('Waits for TikTok and goes out by itself, at the latest Sun 22 Nov, 09:30 (Tbilisi time). After that it stops and stays saved.');
+      expect(text).toContain('Don’t hand it over again.');
+      expect(text).not.toContain('not confirmed');
+    }
+  });
+
+  it('says so even when Sentworth sends no sentence for the line, and only on the line that waits', () => {
+    const live = { ...post().lines[0]!, state: 'arrived' as const, waiting_for: null, goes_out_by: null };
+    const text = printPost({ ...waits, lines: [live, { ...waiting, says: '', reason: null }] });
+    expect(text.match(/Waits for TikTok/g)).toHaveLength(1);
+    expect(text.indexOf('Waits for TikTok')).toBeGreaterThan(text.indexOf('tiktok @kiln.clips'));
+  });
+
+  it('says nothing of it for an answer without the fields', () => {
+    expect(printPost(post())).not.toContain('Waits for TikTok');
+  });
+});

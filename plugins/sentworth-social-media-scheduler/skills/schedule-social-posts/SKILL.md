@@ -45,6 +45,7 @@ Sentworth sends posts to the social accounts the person connected in their Sentw
 - `get_post` and `list_posts` show each account's result: the live link, or a plain reason it did not go out. Pass the reason on in the same words.
 - Ask at most once a minute.
 - A post marked `do_not_hand_over_again` ("Sent, not confirmed") may already be live. Never hand it in again.
+- A late TikTok video is not lost. When a line has `waiting_for: "tiktok"`, TikTok hasn't taken it yet, and Sentworth sends it by itself. `goes_out_by` is the latest it can still go out: after that it stops and stays saved. Don't hand it in again. `update_post` and `cancel_post` still work on it. When the post's other accounts are out already, `cancel_post` cancels only the waiting video. Cancel it before the person posts it another way.
 - `update_post` and `cancel_post` work only while a post has not started sending. Say which post you mean before you cancel it.
 - A scheduled post can't go back to being a draft, so never ask `update_post` for that. When the person wants it, read the post with `get_post`, save all of it as a new post with `draft` (words, files with their descriptions, accounts, `choices`, `own_texts`, `made_with_ai`), then cancel the scheduled one.
 
