@@ -44,9 +44,10 @@ describe('the plugin for Claude’s directory', () => {
     expect((await text(`${ROOT}/README.md`)).split(/\s+/).length).toBeGreaterThan(40);
   });
 
-  // The directory takes the listing icon once, at the first submission.
-  it('ST-4: has a square PNG icon of 512 to 2048 px', async () => {
+  // The directory refuses an update whose icon file differs from the live version's (0.12.5 and 0.12.6 were): a new icon goes in by hand on its portal.
+  it('ST-4: keeps the icon file of the live version, a square PNG of 512 to 2048 px', async () => {
     const icon = await readFile(path(`${ROOT}/.claude-plugin/icon.png`));
+    expect(createHash('sha256').update(icon).digest('hex')).toBe('7aa9498472ae1f176c8027f446914538edc513447fafaae14eb716cd5ee648ae');
     expect(icon.subarray(1, 4).toString('latin1')).toBe('PNG');
     const width = icon.readUInt32BE(16);
     expect(icon.readUInt32BE(20)).toBe(width);

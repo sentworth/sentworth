@@ -20,7 +20,8 @@ Sentworth sends posts to the social accounts the person connected in their Sentw
 - Use `create_post` with exactly one of: a time with its zone, `next_usual_time`, `now`, or `draft`.
 - A thread is one post with several parts.
 - The same post for several networks is one `create_post` that names all the accounts. Give an account its own words only when its network needs them.
-- If a picture or video is needed and the person has no public link, call `create_upload_link`, give them the page, and call it again once they say the file is in, to get the media ids. Give each picture a short description as `alt_text`.
+- When the person added a picture or video to this chat and `create_post` and `update_post` take `files`, hand it over there. Do not ask them to upload it again.
+- If a picture or video is needed and it came neither that way nor with a public link, call `create_upload_link`, give them the page, and call it again once they say the file is in, to get the media ids. Give each picture a short description as `alt_text`.
 - Do not add the person's signature; Sentworth adds their own.
 - Pass a `reference` so a retry returns the first answer instead of posting twice.
 
@@ -45,6 +46,7 @@ Sentworth sends posts to the social accounts the person connected in their Sentw
 - Ask at most once a minute.
 - A post marked `do_not_hand_over_again` ("Sent, not confirmed") may already be live. Never hand it in again.
 - `update_post` and `cancel_post` work only while a post has not started sending. Say which post you mean before you cancel it.
+- A scheduled post can't go back to being a draft, so never ask `update_post` for that. When the person wants it, read the post with `get_post`, save all of it as a new post with `draft` (words, files with their descriptions, accounts, `choices`, `own_texts`, `made_with_ai`), then cancel the scheduled one.
 
 ## How posts did
 
