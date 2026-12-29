@@ -121,7 +121,7 @@
       "maxParts": 25,
       "maxFiles": 20,
       "pictureBytes": 8388608,
-      "videoBytes": 1073741824,
+      "videoBytes": 461373440,
       "longestMs": 300000,
       "dailyPosts": 25,
       "altTextLimit": 1000,

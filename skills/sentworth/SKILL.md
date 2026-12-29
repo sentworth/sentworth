@@ -5,15 +5,15 @@ description: Schedule, draft, look up and cancel social posts (X, Instagram, Tik
 
 # Sentworth
 
-Sentworth hands posts to the social accounts a person connected. You use it with the `sentworth` command (`npx sentworth@0.13.0`) and the person's key. You never connect accounts, approve posts or touch billing: the person does that in Sentworth.
+Sentworth hands posts to the social accounts a person connected. You use it with the `sentworth` command (`npx sentworth@0.13.1`) and the person's key. You never connect accounts, approve posts or touch billing: the person does that in Sentworth.
 
 ## Set up
 
-1. The person makes a key in Sentworth: they open Assistants and programs, choose Skill and command line, and press Make a key. Then they run `npx sentworth@0.13.0` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
-2. Nothing else to install (Node 22 or newer): run `npx sentworth@0.13.0 <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` or `--url` changes it, and it must be `https` (only `localhost` and `127.0.0.1` may use `http`): any other address is refused before a call, so the key never travels unencrypted.
-3. Check it works with `npx sentworth@0.13.0 accounts`. "No key" means the person hasn't run `npx sentworth@0.13.0` yet.
+1. The person makes a key in Sentworth: they open Assistants and programs, choose Skill and command line, and press Make a key. Then they run `npx sentworth@0.13.1` once in their own terminal to paste it. It is saved for every later command. `SENTWORTH_KEY` or `--key` also work. Never ask the person to paste the key to you, and never print or store it yourself.
+2. Nothing else to install (Node 22 or newer): run `npx sentworth@0.13.1 <command>`. The address is `https://sentworth.com`; `SENTWORTH_URL` or `--url` changes it, and it must be `https` (only `localhost` and `127.0.0.1` may use `http`): any other address is refused before a call, so the key never travels unencrypted.
+3. Check it works with `npx sentworth@0.13.1 accounts`. "No key" means the person hasn't run `npx sentworth@0.13.1` yet.
 
-Keep the `@0.13.0` on every command: this skill and that release of the tool were made together, and a pinned version can't change under you.
+Keep the `@0.13.1` on every command: this skill and that release of the tool were made together, and a pinned version can't change under you.
 
 ## Commands
 
@@ -73,10 +73,10 @@ Exit codes: 0 done, 1 refused (the words say why), 2 wrong arguments, 3 key not 
 A two-part thread to two accounts at 9:30 in the person's time zone:
 
 ```
-npx sentworth@0.13.0 accounts
-npx sentworth@0.13.0 post --part "We shipped the new editor." --part "Here is what changed:" \
+npx sentworth@0.13.1 accounts
+npx sentworth@0.13.1 post --part "We shipped the new editor." --part "Here is what changed:" \
   --account @sentworth_x --account sentworth.bsky.social --at "2026-11-20T09:30"
-npx sentworth@0.13.0 get <id from the answer>
+npx sentworth@0.13.1 get <id from the answer>
 ```
 
 ## Each network's rules
@@ -173,7 +173,7 @@ Read these before you write for a network. They are generated from Sentworth's o
 - Most parts in a thread: 25
 - Most files in a post: 20
 - Biggest picture: 8 MB
-- Biggest video: 1 GB
+- Biggest video: 440 MB
 - Longest video: 5 minutes
 - Posts per account in any 24 hours: 25
 - Most characters in a picture’s description (alt text): 1000
