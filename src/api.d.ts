@@ -64,7 +64,7 @@ export interface paths {
         post?: never;
         /**
          * Cancel a post
-         * @description Cancels any of the person's posts while it has not gone out, the ones they wrote themselves included. On a repeat it cancels this turn; send every_turn: true in the body to cancel this turn and every one after it in one call. Cancelling a post that is already cancelled is done too: the answer adds already_cancelled: true, so a retry is safe. With every_turn it is refused while a later turn is still due; cancel from that turn.
+         * @description Cancels any of the person's posts while it has not gone out, the ones they wrote themselves included. On a repeat it cancels this turn; send every_turn: true in the body to cancel this turn and every one after it in one call. Cancelling a post that is already cancelled is done too: the answer adds already_cancelled: true, so a retry is safe. With every_turn it is refused while a later turn is still due; cancel from that turn. When another account of the post is out already, it cancels only the TikTok videos that still wait for TikTok: the answer adds only_waiting_videos: true and says so.
          */
         delete: operations["cancel_post"];
         options?: never;
@@ -450,6 +450,8 @@ export interface operations {
                                 reason: string | null;
                                 link: string | null;
                                 due_at: string | null;
+                                waiting_for: "tiktok" | null;
+                                goes_out_by: string | null;
                                 ended_at: string | null;
                                 try_number: number;
                                 numbers: {
@@ -598,6 +600,8 @@ export interface operations {
                             reason: string | null;
                             link: string | null;
                             due_at: string | null;
+                            waiting_for: "tiktok" | null;
+                            goes_out_by: string | null;
                             ended_at: string | null;
                             try_number: number;
                             numbers: {
@@ -728,6 +732,7 @@ export interface operations {
                     "application/json": {
                         done: boolean;
                         already_cancelled?: boolean;
+                        only_waiting_videos?: boolean;
                         says: string;
                     };
                 };
@@ -960,6 +965,8 @@ export interface operations {
                                 reason: string | null;
                                 link: string | null;
                                 due_at: string | null;
+                                waiting_for: "tiktok" | null;
+                                goes_out_by: string | null;
                                 ended_at: string | null;
                                 try_number: number;
                                 numbers: {
@@ -1233,6 +1240,7 @@ export interface operations {
                             posts_per_day: number | null;
                             posts_per_day_note?: string;
                             gap_between_accounts_seconds: number | null;
+                            late_note?: string;
                             rules: {
                                 [key: string]: unknown;
                             };
