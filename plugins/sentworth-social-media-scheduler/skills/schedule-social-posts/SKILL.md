@@ -20,7 +20,7 @@ Sentworth sends posts to the social accounts the person connected in their Sentw
 - Use `create_post` with exactly one of: a time with its zone, `next_usual_time`, `now`, or `draft`.
 - A thread is one post with several parts.
 - The same post for several networks is one `create_post` that names all the accounts. Give an account its own words only when its network needs them.
-- When the person added a picture or video to this chat and `create_post` and `update_post` take `files`, hand it over there. Do not ask them to upload it again.
+- When the person added a picture or video to this chat, and `create_post` and `update_post` take `files` or there is a tool `upload_files`, hand it over there. Do not ask them to upload it again.
 - If a picture or video is needed and it came neither that way nor with a public link, call `create_upload_link`, give them the page, and call it again once they say the file is in, to get the media ids. Give each picture a short description as `alt_text`.
 - Do not add the person's signature; Sentworth adds their own. Send `leave_signatures_off` only when the person asks for a post without it.
 - Pass a `reference` so a retry returns the first answer instead of posting twice.
