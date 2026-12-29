@@ -1048,6 +1048,23 @@
                                   "null"
                                 ]
                               },
+                              "waiting_for": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "const": "tiktok"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "goes_out_by": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
                               "ended_at": {
                                 "type": [
                                   "string",
@@ -1132,6 +1149,8 @@
                               "reason",
                               "link",
                               "due_at",
+                              "waiting_for",
+                              "goes_out_by",
                               "ended_at",
                               "try_number",
                               "numbers",
@@ -2190,6 +2209,23 @@
                               "null"
                             ]
                           },
+                          "waiting_for": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "tiktok"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "goes_out_by": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "ended_at": {
                             "type": [
                               "string",
@@ -2274,6 +2310,8 @@
                           "reason",
                           "link",
                           "due_at",
+                          "waiting_for",
+                          "goes_out_by",
                           "ended_at",
                           "try_number",
                           "numbers",
@@ -2609,7 +2647,7 @@
       "delete": {
         "operationId": "cancel_post",
         "summary": "Cancel a post",
-        "description": "Cancels any of the person's posts while it has not gone out, the ones they wrote themselves included. On a repeat it cancels this turn; send every_turn: true in the body to cancel this turn and every one after it in one call. Cancelling a post that is already cancelled is done too: the answer adds already_cancelled: true, so a retry is safe. With every_turn it is refused while a later turn is still due; cancel from that turn.",
+        "description": "Cancels any of the person's posts while it has not gone out, the ones they wrote themselves included. On a repeat it cancels this turn; send every_turn: true in the body to cancel this turn and every one after it in one call. Cancelling a post that is already cancelled is done too: the answer adds already_cancelled: true, so a retry is safe. With every_turn it is refused while a later turn is still due; cancel from that turn. When another account of the post is out already, it cancels only the TikTok videos that still wait for TikTok: the answer adds only_waiting_videos: true and says so.",
         "parameters": [
           {
             "name": "id",
@@ -2649,6 +2687,9 @@
                       "type": "boolean"
                     },
                     "already_cancelled": {
+                      "type": "boolean"
+                    },
+                    "only_waiting_videos": {
                       "type": "boolean"
                     },
                     "says": {
@@ -3567,6 +3608,23 @@
                                   "null"
                                 ]
                               },
+                              "waiting_for": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "const": "tiktok"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "goes_out_by": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
                               "ended_at": {
                                 "type": [
                                   "string",
@@ -3651,6 +3709,8 @@
                               "reason",
                               "link",
                               "due_at",
+                              "waiting_for",
+                              "goes_out_by",
                               "ended_at",
                               "try_number",
                               "numbers",
@@ -4600,6 +4660,9 @@
                               "number",
                               "null"
                             ]
+                          },
+                          "late_note": {
+                            "type": "string"
                           },
                           "rules": {
                             "type": "object",

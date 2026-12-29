@@ -11,14 +11,19 @@ type Step = { says: string; link: string };
 type SavedFields = { saved_not_sent?: boolean; wanted_networks?: string[] | null; next_step?: Step | null };
 type SavedPost = { post_id: string; networks: string[]; link: string };
 type Before<T> = Omit<T, keyof SavedFields> & SavedFields;
+// Answers from before TikTok videos waited leave these out.
+type WaitFields = { waiting_for?: 'tiktok' | null; goes_out_by?: string | null };
+type Line = Omit<Ok<'get_post'>['lines'][number], keyof WaitFields> & WaitFields;
 
 export type Accounts = Omit<Ok<'list_accounts'>, 'saved_posts'> & { saved_posts?: SavedPost[] };
-export type Post = Before<Ok<'get_post'>>;
+export type Post = Omit<Before<Ok<'get_post'>>, 'lines'> & { lines: Line[] };
 export type Saved = Omit<Ok<'create_post'>, 'post'> & { post: Post };
 type ListItem = Before<Ok<'list_posts'>['posts'][number]>;
 export type PostList = Omit<Ok<'list_posts'>, 'posts'> & { posts: ListItem[] };
 export type Upload = Ok<'create_upload_link'>;
-export type Rules = Ok<'network_rules'>;
+type Rule = Ok<'network_rules'>['networks'][number] & { late_note?: string };
+export type Rules = Omit<Ok<'network_rules'>, 'networks'> & { networks: Rule[] };
+export type Cancelled = Ok<'cancel_post'> & { only_waiting_videos?: boolean };
 export type Results = Ok<'list_results'>;
 
 export const NOT_CONFIRMED =
@@ -123,7 +128,7 @@ function numbersWords(numbers: Numbers, note: string | null, zone: string | null
 // Whether the account list is needed to say a post in full: a time to show, a missing handle or a draft's accounts.
 export const needsInfoPost = (post: Post) =>
   Boolean(post.time) ||
-  post.lines.some((l) => !l.handle || l.numbers) ||
+  post.lines.some((l) => !l.handle || l.numbers || l.goes_out_by) ||
   (!post.lines.length && post.accounts.length > 0);
 export const needsInfoList = (data: PostList) =>
   data.posts.some((p) => Boolean(p.time) || p.accounts.some((a) => !a.handle || a.numbers));
@@ -165,6 +170,10 @@ export function printPost(post: Post, info: Info = NO_INFO, kept = false): strin
         ? `  ${part}${line.says}`
         : `  ${bits.join(', ')}${line.link ? `: ${line.link}` : ''}${line.reason ? ` (${line.reason})` : ''}`,
     );
+    if (line.waiting_for === 'tiktok')
+      out.push(
+        `    Waits for TikTok and goes out by itself${line.goes_out_by ? `, at the latest ${wallClock(line.goes_out_by, post.time_zone ?? info.zone)}. After that it stops and stays saved` : ''}.`,
+      );
     const numbers = numbersWords(line.numbers, line.numbers_note, post.time_zone ?? info.zone);
     if (numbers) out.push(`    ${numbers}`);
   }
@@ -483,6 +492,7 @@ export function printRules(data: Rules): string {
       if (daily) out.push(`  Posts per account in 24 hours: ${String(daily)}.${dailyNote ? ` ${dailyNote}` : ''}`);
       const accountGap = seconds(n.gap_between_accounts_seconds, n.account_gap_ms);
       if (accountGap) out.push(`  Gap between this network's accounts: ${span(accountGap * 1000)}.`);
+      if (n.late_note) out.push(`  ${n.late_note}`);
       // The daily count and the account gap are already said above.
       if (n.limits && Object.keys(n.limits).length) {
         const {
@@ -502,6 +512,16 @@ export function printRules(data: Rules): string {
       return out.join('\n');
     })
     .join('\n\n');
+}
+
+// With another account's post out already, only the TikTok videos that still waited are cancelled, not the post.
+export function printCancelled(id: string, done: Cancelled): string {
+  const what = done.only_waiting_videos
+    ? `Post ${id} stays, without the TikTok videos that still waited.`
+    : done.already_cancelled
+      ? `Post ${id} was already cancelled.`
+      : `Cancelled post ${id}.`;
+  return `${what}${done.says ? ` ${done.says}` : ''}`;
 }
 
 export function printUpload(link: Upload): string {

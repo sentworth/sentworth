@@ -68,6 +68,7 @@
     "partGapMs": null,
     "dailyPosts": 10,
     "accountGapMs": 600000,
+    "lateNote": "A late TikTok video is not lost. When TikTok isn’t publishing videos at its time, it waits, and Sentworth sends it by itself as soon as TikTok takes it, up to 48 hours after its time.",
     "rules": {
       "videoLimit": 2200,
       "photoLimit": 4000,

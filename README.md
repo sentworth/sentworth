@@ -77,6 +77,8 @@ Say where it goes with `--account` (an id or a name), `--network` or `--group`, 
 
 **Checking a publication.** An unconfirmed post may already be live. Exit 6 means a confirmation is missing. Check the original before taking any action. A partial thread or a delayed destination can also set `do_not_hand_over_again`. Follow the instructions for each account and avoid repeating the whole post.
 
+**Waiting for TikTok.** When TikTok isn't publishing videos at a post's time, the video waits and Sentworth sends it by itself, up to 48 hours after its time. `get` says so under that account, with the latest time it can still go out (`waiting_for` and `goes_out_by` with `--json`); after that it stops and stays saved. Don't hand it over again. `update` and `cancel` still work on it, and when the post is out on another account already, `cancel` stops only the waiting video (`only_waiting_videos` with `--json`).
+
 **Kept as post.** Any failure that ends "Kept as post <id>" saved the post (`details.post_id` with `--json`), even when Sentworth could not read it back just then: look it up with `get <id>` a minute later, and don't hand it over again.
 
 **Posting held.** When your first payment fails, posting may be held a few days later until it is paid; `accounts` says when. While it is held, a post with a time or `--now` is refused with the billing link and nothing is saved, `--draft` still saves, and scheduled posts are kept but don't go out.

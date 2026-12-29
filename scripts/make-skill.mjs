@@ -138,6 +138,7 @@ const networks = Object.entries(rules)
     if (id === 'discord') out.push('- @everyone and @here go out as plain words and ping no one.');
     if (n.partGapMs) out.push(`- Gap between parts: ${span(n.partGapMs)}.`);
     if (n.accountGapMs) out.push(`- This network's accounts for one post go ${span(n.accountGapMs)} apart.`);
+    if (n.lateNote) out.push(`- ${n.lateNote}`);
     return [...out, ...lines(n.rules, '', id)].join('\n');
   })
   .join('\n\n');

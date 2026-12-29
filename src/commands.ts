@@ -22,6 +22,7 @@ import {
   needsInfoPost,
   NO_INFO,
   printAccounts,
+  printCancelled,
   printList,
   printPost,
   printResults,
@@ -357,7 +358,7 @@ export async function cancel(ctx: Context, id: string | undefined) {
   const answer = await ctx.client.DELETE('/v1/posts/{id}', { params: { path: { id } } });
   // Sentworth answers a second cancel as done, so a retry after a lost answer does not stop a script.
   const done = unwrap(answer);
-  show(ctx, done, `${done.already_cancelled ? `Post ${id} was already cancelled.` : `Cancelled post ${id}.`}${done.says ? ` ${done.says}` : ''}`);
+  show(ctx, done, printCancelled(id, done));
   return EXIT.ok;
 }
 

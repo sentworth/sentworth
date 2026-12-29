@@ -319,6 +319,12 @@ describe('rules with the plain-named fields', () => {
     expect(text).toContain('the second part is a second message in the channel');
   });
 
+  it('says what happens to a late TikTok video', () => {
+    const late_note = 'A late TikTok video is not lost.';
+    expect(printRules({ networks: [{ ...network, late_note }] } as never)).toContain(`  ${late_note}`);
+    expect(printRules({ networks: [network] } as never)).not.toContain('late');
+  });
+
   it('falls back to the old fields when an answer has no limits', () => {
     const text = printRules({ networks: [{ ...network, limits: undefined, posts_per_day: undefined, gap_between_accounts_seconds: undefined }] } as never);
     expect(text).toContain('Most characters: 2200');
@@ -345,6 +351,21 @@ describe('exit 6: Sent, not confirmed', () => {
     expect(await run.get(ctx, ID)).toBe(EXIT.ok);
     expect(lines.join('\n')).toContain('Check each destination in Sentworth. Don’t hand it over again.');
     expect(lines.join('\n')).not.toContain('Sent, not confirmed');
+  });
+
+  it('a TikTok video that waits for TikTok exits 0, and --json keeps its fields', async () => {
+    const waits = { ...line, network: 'tiktok', state: 'scheduled', waiting_for: 'tiktok', goes_out_by: '2027-03-23T08:00:00.000Z' };
+    const answer = post({ do_not_hand_over_again: true, lines: [waits] });
+    server.use(
+      http.get(`${BASE}/v1/posts/${ID}`, () => HttpResponse.json(answer)),
+      http.get(`${BASE}/v1/accounts`, () => HttpResponse.json(accountsAnswer())),
+    );
+    const { ctx, lines } = context();
+    expect(await run.get(ctx, ID)).toBe(EXIT.ok);
+    expect(lines.join('\n')).toMatch(/goes out by itself, at the latest Tue 23 Mar( 2027)?, 12:00 \(Tbilisi time\)/);
+    const json = context(true);
+    expect(await run.get(json.ctx, ID)).toBe(EXIT.ok);
+    expect(JSON.parse(json.lines[0] ?? '')).toEqual(answer);
   });
 
   it('get exits 6 when only a line ended not_confirmed, and 0 for a post that arrived', async () => {
@@ -410,6 +431,22 @@ describe('--first-comment, a second cancel and an unknown group', () => {
     const json = context(true);
     expect(await run.cancel(json.ctx, ID)).toBe(EXIT.ok);
     expect(JSON.parse(json.lines[0] ?? '')).toEqual({ done: true, already_cancelled: true });
+  });
+
+  it('says when only the waiting TikTok video was cancelled, not the post, also the second time', async () => {
+    const says = 'the TikTok video for @kiln.clips no longer goes out. The post’s other accounts stay as they are.';
+    for (const answer of [
+      { done: true, only_waiting_videos: true, says: `Cancelled: ${says}` },
+      { done: true, already_cancelled: true, only_waiting_videos: true, says: `Already cancelled: ${says}` },
+    ]) {
+      server.use(http.delete(`${BASE}/v1/posts/${ID}`, () => HttpResponse.json(answer)));
+      const { ctx, lines } = context();
+      expect(await run.cancel(ctx, ID)).toBe(EXIT.ok);
+      expect(lines[0]).toBe(`Post ${ID} stays, without the TikTok videos that still waited. ${answer.says}`);
+      const json = context(true);
+      await run.cancel(json.ctx, ID);
+      expect(JSON.parse(json.lines[0] ?? '')).toEqual(answer);
+    }
   });
 
   it('names the person’s groups when the group asked for is not one of them', async () => {
