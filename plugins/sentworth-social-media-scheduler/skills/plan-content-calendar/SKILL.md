@@ -13,6 +13,6 @@ Hand posts in the way the `schedule-social-posts` skill says. This skill is abou
 4. Call `network_rules` for each network in the plan. Keep to its gap between posts and its posts a day.
 5. Show the calendar as a table before anything is scheduled: day, time in the person's zone, accounts, the text, and the picture or video it needs. Mix the kinds of post: something useful, something from behind the scenes, a question, an offer.
 6. Use only facts the person gave you. Never make up a customer, a figure, a quote or a date.
-7. Change it until they agree, then schedule one post at a time. When a post still needs its picture or video, get the file first with `create_upload_link`, then schedule it for its time. A draft keeps no day or time and never goes out by itself, so use one only if the person asks, and say so.
+7. Change it until they agree, then schedule one post at a time. When a post still needs its picture or video, get the file first, with `upload_files` when it is in this chat and that tool is there, else with `create_upload_link`, then schedule it for its time. A draft keeps no day or time and never goes out by itself, so use one only if the person asks, and say so.
 
 A month is planned the same way, a week at a time: agree on the first week and schedule it, then go on.
