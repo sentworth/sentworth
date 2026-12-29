@@ -22,7 +22,7 @@ Sentworth sends posts to the social accounts the person connected in their Sentw
 - The same post for several networks is one `create_post` that names all the accounts. Give an account its own words only when its network needs them.
 - When the person added a picture or video to this chat and `create_post` and `update_post` take `files`, hand it over there. Do not ask them to upload it again.
 - If a picture or video is needed and it came neither that way nor with a public link, call `create_upload_link`, give them the page, and call it again once they say the file is in, to get the media ids. Give each picture a short description as `alt_text`.
-- Do not add the person's signature; Sentworth adds their own.
+- Do not add the person's signature; Sentworth adds their own. Send `leave_signatures_off` only when the person asks for a post without it.
 - Pass a `reference` so a retry returns the first answer instead of posting twice.
 
 ## Planning a week
@@ -43,6 +43,7 @@ Sentworth sends posts to the social accounts the person connected in their Sentw
 ## After handing in
 
 - `get_post` and `list_posts` show each account's result: the live link, or a plain reason it did not go out. Pass the reason on in the same words.
+- A cancelled post is left out of every list but one: when the person asks about a post you can't find, call `list_posts` with `state` `will_not_go_out` before saying it isn't there.
 - Ask at most once a minute.
 - A post marked `do_not_hand_over_again` ("Sent, not confirmed") may already be live. Never hand it in again.
 - A late TikTok video is not lost. When a line has `waiting_for: "tiktok"`, TikTok hasn't taken it yet, and Sentworth sends it by itself. `goes_out_by` is the latest it can still go out: after that it stops and stays saved. Don't hand it in again. `update_post` and `cancel_post` still work on it. When the post's other accounts are out already, `cancel_post` cancels only the waiting video. Cancel it before the person posts it another way.
