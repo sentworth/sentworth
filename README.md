@@ -6,6 +6,7 @@
 - `skills/sentworth/SKILL.md`, a skill that teaches an assistant the tool and each network's rules;
 - the Claude Code plugin and its marketplace file, the plugin for Cursor and Grok (`.cursor-plugin/` and `mcp.json`), and the Codex line, for the assistant address `https://sentworth.com/mcp`;
 - `plugins/sentworth-social-media-scheduler/`, the plugin for Claude's directory: the connector and six skills, with nothing to install and no key. The Cursor and Grok plugin uses the same six skills.
+- `hermes/`, the plugin for Hermes Agent: the same connector and six skills, also with no key.
 
 Nothing here connects accounts, approves posts or touches billing: you do that in Sentworth.
 
@@ -118,6 +119,15 @@ Put this in your project as `.cursor/mcp.json`, or merge its `sentworth` entry i
 codex mcp add sentworth --url https://sentworth.com/mcp
 codex mcp login sentworth
 ```
+
+### Hermes
+
+```sh
+hermes plugins install sentworth/sentworth/hermes --enable
+hermes mcp login sentworth
+```
+
+The plugin brings the connector and six skills, and Hermes asks you before each call. What it can do: [`hermes/README.md`](hermes/README.md).
 
 ## Developing
 

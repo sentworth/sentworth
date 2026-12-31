@@ -1,6 +1,7 @@
 // Builds skills/sentworth/SKILL.md from scripts/skill-template.md, the server's instructions and the networks' rules
-// (data/*.json, copied from Sentworth's contract). Run `node scripts/make-skill.mjs --check` to see whether it is current.
-import { readFileSync, writeFileSync } from 'node:fs';
+// (data/*.json, copied from Sentworth's contract), and copies the connector's skills into hermes/, since a Hermes package
+// can't reach outside its own folder. Run `node scripts/make-skill.mjs --check` to see whether they are current.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -148,20 +149,29 @@ const text = read('scripts/skill-template.md')
   .replace('<!-- RULES -->', rulesBlock)
   .replace('<!-- NETWORKS -->', networks);
 
-const target = join(root, 'skills/sentworth/SKILL.md');
-if (process.argv.includes('--check')) {
-  let have = '';
+const files = new Map([['skills/sentworth/SKILL.md', text]]);
+for (const { file } of JSON.parse(read('data/connector-skills.json'))) {
+  files.set(file.replace('plugins/sentworth-social-media-scheduler/', 'hermes/'), read(file));
+}
+
+const current = (file) => {
   try {
-    have = readFileSync(target, 'utf8');
+    return read(file);
   } catch {
-    // Missing counts as out of date.
+    return null;
   }
-  if (have !== text) {
-    console.error('skills/sentworth/SKILL.md is out of date: run `pnpm generate`.');
+};
+if (process.argv.includes('--check')) {
+  const old = [...files].filter(([file, wanted]) => current(file) !== wanted).map(([file]) => file);
+  if (old.length) {
+    console.error(`Out of date: ${old.join(', ')}. Run \`pnpm generate\`.`);
     process.exit(1);
   }
-  console.log('skills/sentworth/SKILL.md is current.');
+  console.log('The skills are current.');
 } else {
-  writeFileSync(target, text);
-  console.log('Wrote skills/sentworth/SKILL.md');
+  for (const [file, wanted] of files) {
+    mkdirSync(dirname(join(root, file)), { recursive: true });
+    writeFileSync(join(root, file), wanted);
+  }
+  console.log(`Wrote ${files.size} skills`);
 }

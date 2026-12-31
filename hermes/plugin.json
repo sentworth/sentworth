@@ -1,0 +1,38 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sentworth",
+  "version": "1.0.0",
+  "description": "Schedule, publish, change and cancel posts on your own X, Instagram, TikTok, YouTube, LinkedIn, Facebook, Threads, Bluesky, Telegram and Discord accounts, plan a content calendar and see how posts did, through Sentworth.",
+  "author": {
+    "name": "Sentworth",
+    "url": "https://sentworth.com"
+  },
+  "homepage": "https://sentworth.com",
+  "repository": "https://github.com/sentworth/sentworth",
+  "license": "MIT",
+  "keywords": [
+    "social media",
+    "scheduler",
+    "content calendar",
+    "cross-posting",
+    "x",
+    "instagram",
+    "tiktok",
+    "youtube",
+    "linkedin",
+    "facebook",
+    "threads",
+    "bluesky",
+    "telegram",
+    "discord"
+  ],
+  "extensions": {
+    "com.nousresearch.hermes": {
+      "servers": {
+        "sentworth": {
+          "trust": "untrusted"
+        }
+      }
+    }
+  }
+}
