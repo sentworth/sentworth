@@ -6,6 +6,7 @@
 - `skills/sentworth/SKILL.md`, a skill that teaches an assistant the tool and each network's rules;
 - the Claude Code plugin and its marketplace file, the plugin for Cursor and Grok (`.cursor-plugin/` and `mcp.json`), and the Codex line, for the assistant address `https://sentworth.com/mcp`;
 - `plugins/sentworth-social-media-scheduler/`, the plugin for Claude's directory: the connector and six skills, with nothing to install and no key. The Cursor and Grok plugin uses the same six skills.
+- `hermes/`, the plugin for Hermes Agent: the same connector and six skills, also with no key.
 
 Nothing here connects accounts, approves posts or touches billing: you do that in Sentworth.
 
@@ -119,15 +120,24 @@ codex mcp add sentworth --url https://sentworth.com/mcp
 codex mcp login sentworth
 ```
 
+### Hermes
+
+```sh
+hermes plugins install sentworth/sentworth/hermes --enable
+hermes mcp login sentworth
+```
+
+The plugin brings the connector and six skills, and Hermes asks you before each call unless you have turned its approvals off. What it can do: [`hermes/README.md`](hermes/README.md).
+
 ## Developing
 
 ```sh
 pnpm install
-pnpm generate    # types from openapi.json, and skills/sentworth/SKILL.md
+pnpm generate    # types from openapi.json, skills/sentworth/SKILL.md and hermes/skills
 pnpm check-types && pnpm test && pnpm build
 ```
 
-`SKILL.md` is generated: the rules come from Sentworth's instructions to assistants and each network's rules, copied into `data/`. Edit `scripts/skill-template.md` or refresh `data/` and `openapi.json` from Sentworth, then run `pnpm generate`. `pnpm check-skill` fails when it is out of date.
+`SKILL.md` is generated: the rules come from Sentworth's instructions to assistants and each network's rules, copied into `data/`. Edit `scripts/skill-template.md` or refresh `data/` and `openapi.json` from Sentworth, then run `pnpm generate`. `hermes/skills` holds copies of the skills in `plugins/sentworth-social-media-scheduler/skills`, so never edit them there. `pnpm check-skill` fails when either is out of date.
 
 Releasing: bump `version` in `package.json` and `.claude-plugin/plugin.json`, tag `vX.Y.Z` and push the tag. The publish job runs `npm publish --provenance` through npm's trusted publishing, with no token. The first version was published by hand.
 
