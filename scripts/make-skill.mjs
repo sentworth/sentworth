@@ -1,8 +1,8 @@
 // Builds skills/sentworth/SKILL.md from scripts/skill-template.md, the server's instructions and the networks' rules
 // (data/*.json, copied from Sentworth's contract), and copies the connector's skills into hermes/, since a Hermes package
 // can't reach outside its own folder. Run `node scripts/make-skill.mjs --check` to see whether they are current.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -163,12 +163,18 @@ const current = (file) => {
 };
 if (process.argv.includes('--check')) {
   const old = [...files].filter(([file, wanted]) => current(file) !== wanted).map(([file]) => file);
+  const copies = existsSync(join(root, 'hermes/skills')) ? readdirSync(join(root, 'hermes/skills'), { recursive: true, withFileTypes: true }) : [];
+  for (const entry of copies.filter((e) => !e.isDirectory())) {
+    const file = relative(root, join(entry.parentPath, entry.name)).split(sep).join('/');
+    if (!files.has(file)) old.push(file);
+  }
   if (old.length) {
     console.error(`Out of date: ${old.join(', ')}. Run \`pnpm generate\`.`);
     process.exit(1);
   }
   console.log('The skills are current.');
 } else {
+  rmSync(join(root, 'hermes/skills'), { recursive: true, force: true });
   for (const [file, wanted] of files) {
     mkdirSync(dirname(join(root, file)), { recursive: true });
     writeFileSync(join(root, file), wanted);

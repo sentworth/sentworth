@@ -127,17 +127,17 @@ hermes plugins install sentworth/sentworth/hermes --enable
 hermes mcp login sentworth
 ```
 
-The plugin brings the connector and six skills, and Hermes asks you before each call. What it can do: [`hermes/README.md`](hermes/README.md).
+The plugin brings the connector and six skills, and Hermes asks you before each call unless you have turned its approvals off. What it can do: [`hermes/README.md`](hermes/README.md).
 
 ## Developing
 
 ```sh
 pnpm install
-pnpm generate    # types from openapi.json, and skills/sentworth/SKILL.md
+pnpm generate    # types from openapi.json, skills/sentworth/SKILL.md and hermes/skills
 pnpm check-types && pnpm test && pnpm build
 ```
 
-`SKILL.md` is generated: the rules come from Sentworth's instructions to assistants and each network's rules, copied into `data/`. Edit `scripts/skill-template.md` or refresh `data/` and `openapi.json` from Sentworth, then run `pnpm generate`. `pnpm check-skill` fails when it is out of date.
+`SKILL.md` is generated: the rules come from Sentworth's instructions to assistants and each network's rules, copied into `data/`. Edit `scripts/skill-template.md` or refresh `data/` and `openapi.json` from Sentworth, then run `pnpm generate`. `hermes/skills` holds copies of the skills in `plugins/sentworth-social-media-scheduler/skills`, so never edit them there. `pnpm check-skill` fails when either is out of date.
 
 Releasing: bump `version` in `package.json` and `.claude-plugin/plugin.json`, tag `vX.Y.Z` and push the tag. The publish job runs `npm publish --provenance` through npm's trusted publishing, with no token. The first version was published by hand.
 

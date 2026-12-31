@@ -36,13 +36,13 @@ Every call goes to Sentworth's server at `sentworth.com` and acts on the Sentwor
 - **Publish:** put posts, threads, pictures and videos on your connected social accounts, right away or at a time you choose. Posts go out publicly.
 - **Change and cancel:** change or cancel any of your posts that has not started sending, the ones you wrote yourself in Sentworth included. They can't take down a post that is already out.
 - **Read:** your connected accounts, your posts and their results, views, likes and comments where a network gives them, and each network's rules.
-- **Take files:** make a page where you drop a picture or video for a post. Anyone who has the page's link can add files to it for 24 hours, so keep it private.
+- **Take files:** make a page where you drop a picture or video for a post. For 24 hours anyone who has the page's link can see, add and remove files on it, so keep it private.
 
 They can't connect social accounts, change your plan or make payments.
 
 ## Before anything runs
 
-The plugin marks Sentworth as `untrusted`, so Hermes asks you before each Sentworth tool call: once, for the session, or always. Where nobody can answer, such as a cron job, Hermes refuses a call you have not already allowed.
+The plugin marks Sentworth as `untrusted`, so Hermes asks you before each Sentworth tool call: once, for the session, or always. Where nobody can answer, such as a cron job, Hermes refuses a call you have not already allowed. If you turn Hermes's approvals off, it asks nothing and refuses nothing.
 
 In Sentworth you can also turn on "Approve before posting" for an account. Then nothing an assistant hands in goes out there until you have said yes in Sentworth.
 
