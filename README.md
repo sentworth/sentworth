@@ -4,8 +4,8 @@
 
 - `npx sentworth`, a small command-line tool (this package on npm);
 - `skills/sentworth/SKILL.md`, a skill that teaches an assistant the tool and each network's rules;
-- the Claude Code plugin and its marketplace file, the Cursor plugin and its `mcp.json`, and the Codex line, for the assistant address `https://sentworth.com/mcp`;
-- `plugins/sentworth-social-media-scheduler/`, the plugin for Claude's directory: the connector and one skill, with nothing to install.
+- the Claude Code plugin and its marketplace file, the plugin for Cursor and Grok (`.cursor-plugin/` and `mcp.json`), and the Codex line, for the assistant address `https://sentworth.com/mcp`;
+- `plugins/sentworth-social-media-scheduler/`, the plugin for Claude's directory: the connector and six skills, with nothing to install and no key. The Cursor and Grok plugin uses the same six skills.
 
 Nothing here connects accounts, approves posts or touches billing: you do that in Sentworth.
 
@@ -106,9 +106,7 @@ To use only the skill and a key (no connector), copy `skills/sentworth` to `~/.c
 
 ### Cursor
 
-This repository is a Cursor plugin: once it is in Cursor's marketplace, add Sentworth there and sign in when Cursor asks. Until then, or to set it up by hand:
-
-Put [`mcp.json`](mcp.json) in your project as `.cursor/mcp.json`, or merge its `sentworth` entry into `~/.cursor/mcp.json`, then sign in when Cursor asks:
+Put this in your project as `.cursor/mcp.json`, or merge its `sentworth` entry into `~/.cursor/mcp.json`, then sign in when Cursor asks:
 
 ```json
 { "mcpServers": { "sentworth": { "url": "https://sentworth.com/mcp" } } }

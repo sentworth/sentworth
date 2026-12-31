@@ -1,11 +1,13 @@
-import { access, readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 
 import { describe, expect, it } from 'vitest';
 
 const path = (file: string) => new URL(`../${file}`, import.meta.url);
 const json = async (file: string) => JSON.parse(await readFile(path(file), 'utf8')) as Record<string, unknown>;
 
-// Cursor's and Grok's marketplace read this manifest; the root mcp.json and skills/ are found on their own.
+const NETWORKS = ['X', 'Instagram', 'TikTok', 'YouTube', 'LinkedIn', 'Facebook', 'Threads', 'Bluesky', 'Telegram', 'Discord'];
+
+// Cursor's and Grok's marketplace read this manifest; the root mcp.json is found on its own.
 describe('the Cursor plugin', () => {
   it('SS-1: has a valid manifest that points at files in the repository', async () => {
     const manifest = await json('.cursor-plugin/plugin.json');
@@ -28,9 +30,27 @@ describe('the Cursor plugin', () => {
     for (const file of [manifest, await json('mcp.json')]) expect(JSON.stringify(file)).not.toMatch(/\$\{/);
   });
 
-  it('SS-1: brings the Sentworth connector and the skill', async () => {
-    const mcp = (await json('mcp.json')) as { mcpServers: Record<string, { url: string }> };
-    expect(mcp.mcpServers.sentworth?.url).toBe('https://sentworth.com/mcp');
-    await expect(access(path('skills/sentworth/SKILL.md'))).resolves.toBeUndefined();
+  it('brings the connector, placed on their server so Grok Bot shows a sign-in card', async () => {
+    // Without "placement" Grok Bot never offers the sign-in (github.com/cursor/plugins/pull/438, read 31 Dec 2026).
+    expect(await json('mcp.json')).toEqual({
+      mcpServers: { sentworth: { type: 'http', url: 'https://sentworth.com/mcp', placement: 'server' } },
+    });
+  });
+
+  it('brings only the six skills that work through the connector, never the one that asks for a key', async () => {
+    const skills = (await json('.cursor-plugin/plugin.json')).skills as string;
+    expect(skills).toBe('./plugins/sentworth-social-media-scheduler/skills/');
+    const folders = await readdir(path(skills));
+    expect(folders).toHaveLength(6);
+    for (const folder of folders) {
+      expect(await readFile(path(`${skills}${folder}/SKILL.md`), 'utf8')).not.toMatch(/npx |SENTWORTH_KEY|Claude|Cursor/);
+    }
+  });
+
+  it('names all ten networks and no other assistant', async () => {
+    const { description } = await json('.cursor-plugin/plugin.json');
+    expect(description).toMatch(/^Schedule social media posts/);
+    for (const network of NETWORKS) expect(description).toContain(network);
+    expect(description).not.toMatch(/Cursor|Claude/);
   });
 });
