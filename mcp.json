@@ -1,7 +1,9 @@
 {
   "mcpServers": {
     "sentworth": {
-      "url": "https://sentworth.com/mcp"
+      "type": "http",
+      "url": "https://sentworth.com/mcp",
+      "placement": "server"
     }
   }
 }

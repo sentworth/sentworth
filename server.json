@@ -2,9 +2,16 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.sentworth/sentworth",
   "title": "Sentworth",
-  "description": "Schedule posts to your social accounts from an assistant: X, Instagram, TikTok, LinkedIn and more.",
-  "version": "0.13.2",
+  "description": "Post to X, Instagram, TikTok, YouTube, LinkedIn, Facebook, Threads, Bluesky, Telegram and Discord",
+  "version": "0.13.3",
   "websiteUrl": "https://sentworth.com",
+  "icons": [
+    {
+      "src": "https://sentworth.com/icon.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/sentworth/sentworth",
     "source": "github"
