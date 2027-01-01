@@ -44,6 +44,12 @@ describe('the plugin for Claude’s directory', () => {
     expect((await text(`${ROOT}/README.md`)).split(/\s+/).length).toBeGreaterThan(40);
   });
 
+  // A plugin folder with a lockfile and no npm config makes Claude Code warn at install.
+  it('is what Claude Code installs from our marketplace, not the whole repository', async () => {
+    const { plugins } = (await json('.claude-plugin/marketplace.json')) as { plugins: { name: string; source: string }[] };
+    expect(plugins.map(({ name, source }) => [name, source])).toEqual([['sentworth', `./${ROOT}`]]);
+  });
+
   // The directory refuses an update whose icon file differs from the live version's (0.12.5 and 0.12.6 were): a new icon goes in by hand on its portal.
   it('ST-4: keeps the icon file of the live version, a square PNG of 512 to 2048 px', async () => {
     const icon = await readFile(path(`${ROOT}/.claude-plugin/icon.png`));

@@ -4,13 +4,28 @@
 
 - `npx sentworth`, a small command-line tool (this package on npm);
 - `skills/sentworth/SKILL.md`, a skill that teaches an assistant the tool and each network's rules;
-- the Claude Code plugin and its marketplace file, the plugin for Cursor and Grok (`.cursor-plugin/` and `mcp.json`), and the Codex line, for the assistant address `https://sentworth.com/mcp`;
-- `plugins/sentworth-social-media-scheduler/`, the plugin for Claude's directory: the connector and six skills, with nothing to install and no key. The Cursor and Grok plugin uses the same six skills.
+- the marketplace file for Claude Code (`.claude-plugin/marketplace.json`), the plugin for Cursor and Grok (`.cursor-plugin/` and `mcp.json`), and the Codex line, for the assistant address `https://sentworth.com/mcp`;
+- `plugins/sentworth-social-media-scheduler/`, the plugin for Claude's directory and for Claude Code: the connector and six skills, with nothing to install and no key. The Cursor and Grok plugin uses the same six skills.
 - `hermes/`, the plugin for Hermes Agent: the same connector and six skills, also with no key.
 
 Nothing here connects accounts, approves posts or touches billing: you do that in Sentworth.
 
 ![Claude hands a post to Sentworth, and the Posts list shows it as scheduled](https://sentworth.com/films/as-claude-r4-poster.jpg)
+
+## Add it to your assistant
+
+- **ChatGPT:** open [Sentworth in ChatGPT’s store](https://chatgpt.com/plugins/plugin_asdk_app_6afb50b05a78819185e0b62c623e760b), add it and press Allow.
+- **Claude, on the web and in the apps:** open [Sentworth in Claude’s directory](https://claude.ai/directory/sentworth), add it and press Allow.
+- **Claude Code:** run these two lines, then press Allow.
+
+  ```sh
+  claude mcp add --transport http --scope user sentworth https://sentworth.com/mcp
+  claude mcp login sentworth
+  ```
+
+- **Any other assistant that takes an address:** give it https://sentworth.com/mcp, sign in and press Allow.
+
+None of these needs a key. The command line below is for programs and for agents with a terminal, and it needs one.
 
 ## The command line
 
@@ -101,7 +116,7 @@ Assistants that sign in (Claude Code, Cursor, Codex) need no key: you press Allo
 /plugin install sentworth@sentworth
 ```
 
-The plugin brings the skill and the connector to `https://sentworth.com/mcp`. Run `/mcp`, choose sentworth and sign in. Or only the connector: `claude mcp add --scope user --transport http sentworth https://sentworth.com/mcp`.
+The plugin brings the connector to `https://sentworth.com/mcp` and the same six skills as the one in Claude’s directory, with nothing to install and no key. Run `/mcp`, choose sentworth and sign in. Or only the connector: `claude mcp add --scope user --transport http sentworth https://sentworth.com/mcp`.
 
 To use only the skill and a key (no connector), copy `skills/sentworth` to `~/.claude/skills/sentworth` and run `npx sentworth` once to save the key.
 
