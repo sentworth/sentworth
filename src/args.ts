@@ -96,6 +96,9 @@ export type PostFlags = TimeFlags & {
   reference?: string;
   'made-with-ai'?: boolean;
   'youtube-privacy'?: string;
+  'pinterest-board'?: string;
+  'pinterest-title'?: string;
+  'pinterest-link'?: string;
   'no-signature'?: boolean;
   'first-comment'?: string;
 };
@@ -112,6 +115,7 @@ export const NETWORKS = [
   'linkedin',
   'bluesky',
   'telegram',
+  'pinterest',
   'discord',
 ] as const;
 
@@ -164,6 +168,11 @@ function readContent(flags: PostFlags) {
   const long = alts.findIndex((one) => one.length > ALT_TEXT_LIMIT);
   if (long >= 0)
     throw usage(`Description ${String(long + 1)} is ${String(alts[long]?.length)} characters; the most is ${String(ALT_TEXT_LIMIT)}.`);
+  const pinterest = {
+    ...(flags['pinterest-board'] !== undefined ? { board: flags['pinterest-board'] } : {}),
+    ...(flags['pinterest-title'] !== undefined ? { title: flags['pinterest-title'] } : {}),
+    ...(flags['pinterest-link'] !== undefined ? { link: flags['pinterest-link'] } : {}),
+  };
   const firstComment = flags['first-comment'];
   if (firstComment !== undefined) {
     if (parts.length) throw usage('--first-comment goes with --text. In a thread, give the comment as the second --part.');
@@ -184,6 +193,7 @@ function readContent(flags: PostFlags) {
     youtubePrivacy: flags['youtube-privacy']
       ? (oneOf('a YouTube privacy', flags['youtube-privacy'], PRIVACY) as (typeof PRIVACY)[number])
       : undefined,
+    pinterest: Object.keys(pinterest).length ? pinterest : undefined,
   };
 }
 
@@ -210,10 +220,11 @@ export function readUpdateFlags(flags: UpdateFlags) {
     Object.keys(time).length > 0 ||
     content.madeWithAi ||
     content.noSignature ||
-    content.youtubePrivacy !== undefined;
+    content.youtubePrivacy !== undefined ||
+    content.pinterest !== undefined;
   if (!changes)
     throw usage(
-      `Say what to change: the words (--text or --part), --picture, where it goes (--account, --network or --group), when (${TIME_WORDS}), --made-with-ai, --no-signature or --youtube-privacy.`,
+      `Say what to change: the words (--text or --part), --picture, where it goes (--account, --network or --group), when (${TIME_WORDS}), --made-with-ai, --no-signature, --youtube-privacy, --pinterest-board, --pinterest-title or --pinterest-link.`,
     );
   return { ...content, time };
 }

@@ -216,6 +216,32 @@
       "gapMs": 3000
     }
   },
+  "pinterest": {
+    "name": "Pinterest",
+    "replies": "none",
+    "partGapMs": null,
+    "dailyPosts": 25,
+    "accountGapMs": null,
+    "rules": {
+      "limit": 800,
+      "titleLimit": 100,
+      "linkLimit": 2048,
+      "altTextLimit": 500,
+      "maxPictures": 5,
+      "videoTypes": [
+        "video/mp4",
+        "video/quicktime",
+        "video/x-m4v"
+      ],
+      "videoShortestMs": 4000,
+      "videoLongestMs": 300000,
+      "videoBytes": 2147483648,
+      "gifBytes": 20971520,
+      "dailyPosts": 25,
+      "postGapMs": 600000,
+      "sameTextMs": 604800000
+    }
+  },
   "discord": {
     "name": "Discord",
     "replies": "first_comment",

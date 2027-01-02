@@ -42,7 +42,7 @@ const withCommon = (command: Command) =>
 
 const program = new Command('sentworth')
   .description('Schedule posts to your social accounts through Sentworth.')
-  .version('0.13.3')
+  .version('0.14.0')
   .addHelpText(
     'after',
     `
@@ -96,6 +96,13 @@ withCommon(program.command('accounts').description('List accounts, groups, usual
 
 withCommon(
   program
+    .command('boards')
+    .description('List a Pinterest account’s boards and their ids, for --pinterest-board')
+    .argument('<account>', 'the Pinterest account’s id or name'),
+).action((account: string, options: Common) => go(options, (ctx) => run.boards(ctx, account)));
+
+withCommon(
+  program
     .command('post')
     .description('Hand in a post or a thread; say where to and exactly one of --at, --next-usual-time, --now, --draft')
     .option('--text <words>', 'the words of a single post')
@@ -114,6 +121,9 @@ withCommon(
     .option('--reference <text>', 'reuse it to retry safely; one is made and printed when you give none')
     .option('--made-with-ai', 'mark it "made with AI" on the networks that have the label')
     .option('--youtube-privacy <who>', 'who can watch a YouTube video: public (the default), unlisted or private')
+    .option('--pinterest-board <id>', 'the Pinterest board the pin goes on (see boards); left out, the account’s default board')
+    .option('--pinterest-title <words>', 'the pin’s title, up to 100 characters; with no --pinterest flag at all, the first line of the words')
+    .option('--pinterest-link <address>', 'where the pin leads')
     .option('--no-signature', 'leave your signature off this post'),
 ).action((options: Common & Record<string, unknown>) =>
   go(options, (ctx) =>
@@ -124,6 +134,9 @@ withCommon(
       'time-zone': options.timeZone as string | undefined,
       'made-with-ai': options.madeWithAi === true,
       'youtube-privacy': options.youtubePrivacy as string | undefined,
+      'pinterest-board': options.pinterestBoard as string | undefined,
+      'pinterest-title': options.pinterestTitle as string | undefined,
+      'pinterest-link': options.pinterestLink as string | undefined,
       'no-signature': options.signature === false,
     }),
   ),
@@ -148,6 +161,9 @@ withCommon(
     .option('--draft', 'turn it into a draft')
     .option('--made-with-ai', 'mark it "made with AI" on the networks that have the label')
     .option('--youtube-privacy <who>', 'who can watch a YouTube video: public, unlisted or private')
+    .option('--pinterest-board <id>', 'the Pinterest board the pin goes on (see boards); left out, it stays')
+    .option('--pinterest-title <words>', 'the pin’s title; "" takes it away')
+    .option('--pinterest-link <address>', 'where the pin leads; "" takes the link away')
     .option('--no-signature', 'leave your signature off this post'),
 ).action((id: string, options: Common & Record<string, unknown>) =>
   go(options, (ctx) =>
@@ -157,6 +173,9 @@ withCommon(
       'time-zone': options.timeZone as string | undefined,
       'made-with-ai': options.madeWithAi === true,
       'youtube-privacy': options.youtubePrivacy as string | undefined,
+      'pinterest-board': options.pinterestBoard as string | undefined,
+      'pinterest-title': options.pinterestTitle as string | undefined,
+      'pinterest-link': options.pinterestLink as string | undefined,
       'no-signature': options.signature === false,
     }),
   ),
@@ -211,7 +230,7 @@ withCommon(
   program
     .command('rules')
     .description('Print a network’s rules: lengths, files, replies, gaps, daily posts')
-    .argument('<network>', 'x, instagram, tiktok, facebook, threads, youtube, linkedin, bluesky, telegram or discord'),
+    .argument('<network>', 'x, instagram, tiktok, facebook, threads, youtube, linkedin, bluesky, telegram, pinterest or discord'),
 ).action((network: string, options: Common) => go(options, (ctx) => run.rules(ctx, network)));
 
 withCommon(

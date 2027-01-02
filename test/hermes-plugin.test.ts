@@ -19,9 +19,9 @@ describe('the Hermes plugin', () => {
     });
   });
 
-  it('names all ten networks', async () => {
+  it('names all eleven networks', async () => {
     const { description } = await json('hermes/plugin.json');
-    for (const network of ['X', 'Instagram', 'TikTok', 'YouTube', 'LinkedIn', 'Facebook', 'Threads', 'Bluesky', 'Telegram', 'Discord']) {
+    for (const network of ['X', 'Instagram', 'TikTok', 'YouTube', 'LinkedIn', 'Facebook', 'Threads', 'Bluesky', 'Pinterest', 'Telegram', 'Discord']) {
       expect(description).toContain(network);
     }
   });

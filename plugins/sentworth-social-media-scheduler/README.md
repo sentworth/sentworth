@@ -1,6 +1,6 @@
 # Sentworth: Social Media Scheduler
 
-Write a post with Claude, and [Sentworth](https://sentworth.com/?utm_source=claude-plugin&utm_medium=store) sends it to the social accounts you connected, at the time you choose: X (Twitter), Instagram, TikTok, YouTube, LinkedIn, Facebook Pages, Threads, Bluesky, Telegram channels and Discord channels. It is a social media scheduler and manager you talk to: Claude plans the content calendar, writes the posts and tweets, cross-posts them and tells you how they did.
+Write a post with Claude, and [Sentworth](https://sentworth.com/?utm_source=claude-plugin&utm_medium=store) sends it to the social accounts you connected, at the time you choose: X (Twitter), Instagram, TikTok, YouTube, LinkedIn, Facebook Pages, Threads, Bluesky, Pinterest, Telegram channels and Discord channels. It is a social media scheduler and manager you talk to: Claude plans the content calendar, writes the posts and tweets, cross-posts them and tells you how they did.
 
 ## What is in it
 

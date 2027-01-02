@@ -136,6 +136,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/accounts/{account_id}/boards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List a Pinterest account’s boards
+         * @description The boards of one connected Pinterest account, read from Pinterest at that moment, with the ids create_post takes as pinterest.board.
+         */
+        get: operations["list_boards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -167,7 +187,7 @@ export interface operations {
                         accounts: {
                             id: string;
                             /** @enum {string} */
-                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
+                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord";
                             name: string;
                             /** @enum {string} */
                             kind: "profile" | "page" | "channel";
@@ -187,7 +207,7 @@ export interface operations {
                         time_now: string;
                         networks_in_review: {
                             /** @enum {string} */
-                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
+                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord";
                             note: string;
                         }[];
                         next_step: {
@@ -201,13 +221,13 @@ export interface operations {
                         };
                         connect_links: {
                             /** @enum {string} */
-                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
+                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord";
                             account_id: string | null;
                             link: string;
                         }[];
                         saved_posts: {
                             post_id: string;
-                            networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[];
+                            networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord")[];
                             link: string;
                         }[];
                         x_posts_left_today: number;
@@ -222,7 +242,7 @@ export interface operations {
             query?: {
                 tab?: "all" | "drafts" | "attention" | "sent";
                 state?: ("draft" | "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out" | "paused" | "reconnect" | "waiting_for_yes")[];
-                network?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[];
+                network?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord")[];
                 made_by?: ("person" | "assistant" | "program")[];
                 words?: string;
                 from?: string;
@@ -261,7 +281,7 @@ export interface operations {
                             accounts: {
                                 account_id: string;
                                 /** @enum {string} */
-                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
+                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord";
                                 handle: string | null;
                                 /** @enum {string} */
                                 state: "draft" | "scheduled" | "sending" | "arrived" | "did_not_arrive" | "not_confirmed" | "will_not_go_out" | "paused" | "reconnect" | "waiting_for_yes";
@@ -278,7 +298,7 @@ export interface operations {
                             }[];
                             do_not_hand_over_again: boolean;
                             saved_not_sent: boolean;
-                            wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[] | null;
+                            wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord")[] | null;
                             next_step: {
                                 says: string;
                                 link: string;
@@ -339,7 +359,7 @@ export interface operations {
                         })[];
                     }[];
                     account_ids?: string[];
-                    networks?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[];
+                    networks?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord")[];
                     group?: string;
                     /** @default [] */
                     choices?: {
@@ -370,6 +390,12 @@ export interface operations {
                             privacy?: "public" | "unlisted" | "private";
                             /** Format: uuid */
                             cover_media_id?: string;
+                        };
+                        pinterest?: {
+                            /** @description The id of the Pinterest board the pin goes on, from list_boards. Left out, it goes to the account’s default board. */
+                            board?: string;
+                            title?: string;
+                            link?: string;
                         };
                     }[];
                     /** @default [] */
@@ -440,7 +466,7 @@ export interface operations {
                             lines: {
                                 account_id: string;
                                 /** @enum {string} */
-                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
+                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord";
                                 handle: string | null;
                                 part: number;
                                 /** @enum {string} */
@@ -478,7 +504,7 @@ export interface operations {
                                 text: string;
                             }[];
                             saved_not_sent: boolean;
-                            wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[] | null;
+                            wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord")[] | null;
                             next_step: {
                                 says: string;
                                 link: string;
@@ -590,7 +616,7 @@ export interface operations {
                         lines: {
                             account_id: string;
                             /** @enum {string} */
-                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
+                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord";
                             handle: string | null;
                             part: number;
                             /** @enum {string} */
@@ -628,7 +654,7 @@ export interface operations {
                             text: string;
                         }[];
                         saved_not_sent: boolean;
-                        wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[] | null;
+                        wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord")[] | null;
                         next_step: {
                             says: string;
                             link: string;
@@ -857,7 +883,7 @@ export interface operations {
                         })[];
                     }[];
                     account_ids?: string[];
-                    networks?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[];
+                    networks?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord")[];
                     group?: string;
                     /** @default [] */
                     choices?: {
@@ -888,6 +914,12 @@ export interface operations {
                             privacy?: "public" | "unlisted" | "private";
                             /** Format: uuid */
                             cover_media_id?: string;
+                        };
+                        pinterest?: {
+                            /** @description The id of the Pinterest board the pin goes on, from list_boards. Left out, it goes to the account’s default board. */
+                            board?: string;
+                            title?: string;
+                            link?: string;
                         };
                     }[];
                     own_texts?: {
@@ -955,7 +987,7 @@ export interface operations {
                             lines: {
                                 account_id: string;
                                 /** @enum {string} */
-                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
+                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord";
                                 handle: string | null;
                                 part: number;
                                 /** @enum {string} */
@@ -993,7 +1025,7 @@ export interface operations {
                                 text: string;
                             }[];
                             saved_not_sent: boolean;
-                            wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[] | null;
+                            wanted_networks: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord")[] | null;
                             next_step: {
                                 says: string;
                                 link: string;
@@ -1086,7 +1118,7 @@ export interface operations {
     list_results: {
         parameters: {
             query?: {
-                network?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord")[];
+                network?: ("x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord")[];
                 account_id?: string[];
                 limit?: number;
             };
@@ -1114,7 +1146,7 @@ export interface operations {
                             accounts: {
                                 account_id: string;
                                 /** @enum {string} */
-                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
+                                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord";
                                 handle: string | null;
                                 link: string | null;
                                 arrived_at: string;
@@ -1213,7 +1245,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
+                network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord";
             };
             cookie?: never;
         };
@@ -1228,7 +1260,7 @@ export interface operations {
                     "application/json": {
                         networks: {
                             /** @enum {string} */
-                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "discord";
+                            network: "x" | "instagram" | "tiktok" | "facebook" | "threads" | "youtube" | "linkedin" | "bluesky" | "telegram" | "pinterest" | "discord";
                             name: string;
                             /** @enum {string} */
                             replies: "thread" | "first_comment" | "none";
@@ -1247,6 +1279,75 @@ export interface operations {
                             limits: {
                                 [key: string]: unknown;
                             };
+                        }[];
+                    };
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "REFUSED";
+                        /** @constant */
+                        status: 409;
+                        /** @default REFUSED */
+                        message: string;
+                        data: {
+                            message: string;
+                            /** @default [] */
+                            problems: {
+                                /** @enum {string} */
+                                level: "block" | "warn";
+                                message: string;
+                            }[];
+                            /** @enum {string} */
+                            why?: "changed" | "started";
+                            post_id?: string;
+                            next_step?: {
+                                says: string;
+                                link: string;
+                            };
+                            saved_not_sent?: boolean;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: false;
+                        code: string;
+                        status: number;
+                        message: string;
+                        data?: unknown;
+                    };
+                };
+            };
+        };
+    };
+    list_boards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        boards: {
+                            id: string;
+                            name: string;
                         }[];
                     };
                 };

@@ -59,6 +59,7 @@
                               "linkedin",
                               "bluesky",
                               "telegram",
+                              "pinterest",
                               "discord"
                             ]
                           },
@@ -168,6 +169,7 @@
                               "linkedin",
                               "bluesky",
                               "telegram",
+                              "pinterest",
                               "discord"
                             ]
                           },
@@ -247,6 +249,7 @@
                               "linkedin",
                               "bluesky",
                               "telegram",
+                              "pinterest",
                               "discord"
                             ]
                           },
@@ -290,6 +293,7 @@
                                 "linkedin",
                                 "bluesky",
                                 "telegram",
+                                "pinterest",
                                 "discord"
                               ]
                             }
@@ -554,6 +558,7 @@
                         "linkedin",
                         "bluesky",
                         "telegram",
+                        "pinterest",
                         "discord"
                       ]
                     }
@@ -671,6 +676,25 @@
                               "type": "string",
                               "format": "uuid",
                               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "pinterest": {
+                          "type": "object",
+                          "properties": {
+                            "board": {
+                              "description": "The id of the Pinterest board the pin goes on, from list_boards. Left out, it goes to the account’s default board.",
+                              "type": "string",
+                              "pattern": "^\\d{1,32}$"
+                            },
+                            "title": {
+                              "type": "string",
+                              "maxLength": 400
+                            },
+                            "link": {
+                              "type": "string",
+                              "maxLength": 4096
                             }
                           },
                           "additionalProperties": false
@@ -985,6 +1009,7 @@
                                   "linkedin",
                                   "bluesky",
                                   "telegram",
+                                  "pinterest",
                                   "discord"
                                 ]
                               },
@@ -1232,6 +1257,7 @@
                                   "linkedin",
                                   "bluesky",
                                   "telegram",
+                                  "pinterest",
                                   "discord"
                                 ]
                               }
@@ -1558,6 +1584,7 @@
                   "linkedin",
                   "bluesky",
                   "telegram",
+                  "pinterest",
                   "discord"
                 ]
               }
@@ -1746,6 +1773,7 @@
                                     "linkedin",
                                     "bluesky",
                                     "telegram",
+                                    "pinterest",
                                     "discord"
                                   ]
                                 },
@@ -1868,6 +1896,7 @@
                                     "linkedin",
                                     "bluesky",
                                     "telegram",
+                                    "pinterest",
                                     "discord"
                                   ]
                                 }
@@ -2146,6 +2175,7 @@
                               "linkedin",
                               "bluesky",
                               "telegram",
+                              "pinterest",
                               "discord"
                             ]
                           },
@@ -2393,6 +2423,7 @@
                               "linkedin",
                               "bluesky",
                               "telegram",
+                              "pinterest",
                               "discord"
                             ]
                           }
@@ -3121,6 +3152,7 @@
                         "linkedin",
                         "bluesky",
                         "telegram",
+                        "pinterest",
                         "discord"
                       ]
                     }
@@ -3238,6 +3270,25 @@
                               "type": "string",
                               "format": "uuid",
                               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "pinterest": {
+                          "type": "object",
+                          "properties": {
+                            "board": {
+                              "description": "The id of the Pinterest board the pin goes on, from list_boards. Left out, it goes to the account’s default board.",
+                              "type": "string",
+                              "pattern": "^\\d{1,32}$"
+                            },
+                            "title": {
+                              "type": "string",
+                              "maxLength": 400
+                            },
+                            "link": {
+                              "type": "string",
+                              "maxLength": 4096
                             }
                           },
                           "additionalProperties": false
@@ -3545,6 +3596,7 @@
                                   "linkedin",
                                   "bluesky",
                                   "telegram",
+                                  "pinterest",
                                   "discord"
                                 ]
                               },
@@ -3792,6 +3844,7 @@
                                   "linkedin",
                                   "bluesky",
                                   "telegram",
+                                  "pinterest",
                                   "discord"
                                 ]
                               }
@@ -4135,6 +4188,7 @@
                   "linkedin",
                   "bluesky",
                   "telegram",
+                  "pinterest",
                   "discord"
                 ]
               }
@@ -4237,6 +4291,7 @@
                                     "linkedin",
                                     "bluesky",
                                     "telegram",
+                                    "pinterest",
                                     "discord"
                                   ]
                                 },
@@ -4575,6 +4630,7 @@
                 "linkedin",
                 "bluesky",
                 "telegram",
+                "pinterest",
                 "discord"
               ]
             }
@@ -4605,6 +4661,7 @@
                               "linkedin",
                               "bluesky",
                               "telegram",
+                              "pinterest",
                               "discord"
                             ]
                           },
@@ -4698,6 +4755,188 @@
                   },
                   "required": [
                     "networks"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "defined": {
+                          "const": true
+                        },
+                        "code": {
+                          "const": "REFUSED"
+                        },
+                        "status": {
+                          "const": 409
+                        },
+                        "message": {
+                          "type": "string",
+                          "default": "REFUSED"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "message": {
+                              "type": "string"
+                            },
+                            "problems": {
+                              "default": [],
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "level": {
+                                    "type": "string",
+                                    "enum": [
+                                      "block",
+                                      "warn"
+                                    ]
+                                  },
+                                  "message": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "level",
+                                  "message"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "why": {
+                              "type": "string",
+                              "enum": [
+                                "changed",
+                                "started"
+                              ]
+                            },
+                            "post_id": {
+                              "type": "string"
+                            },
+                            "next_step": {
+                              "type": "object",
+                              "properties": {
+                                "says": {
+                                  "type": "string"
+                                },
+                                "link": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "says",
+                                "link"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "saved_not_sent": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "message",
+                            "problems"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "defined",
+                        "code",
+                        "status",
+                        "message",
+                        "data"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "defined": {
+                          "const": false
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "number"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "data": {}
+                      },
+                      "required": [
+                        "defined",
+                        "code",
+                        "status",
+                        "message"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/accounts/{account_id}/boards": {
+      "get": {
+        "operationId": "list_boards",
+        "summary": "List a Pinterest account’s boards",
+        "description": "The boards of one connected Pinterest account, read from Pinterest at that moment, with the ids create_post takes as pinterest.board.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "boards": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "boards"
                   ],
                   "additionalProperties": false
                 }

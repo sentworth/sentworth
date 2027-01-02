@@ -17,7 +17,7 @@ describe('SP-7: server.json, the MCP Registry’s listing', () => {
     const description = String(server.description);
     expect(description.length).toBeGreaterThan(0);
     expect(description.length).toBeLessThanOrEqual(100);
-    for (const network of ['X', 'Instagram', 'TikTok', 'YouTube', 'LinkedIn', 'Facebook', 'Threads', 'Bluesky', 'Telegram', 'Discord']) {
+    for (const network of ['X', 'Instagram', 'TikTok', 'YouTube', 'LinkedIn', 'Facebook', 'Threads', 'Bluesky', 'Pinterest', 'Telegram', 'Discord']) {
       expect(description).toContain(network);
     }
     expect(server.icons).toEqual([{ src: 'https://sentworth.com/icon.png', mimeType: 'image/png', sizes: ['512x512'] }]);

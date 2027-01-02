@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sentworth",
-  "version": "1.0.0",
-  "description": "Schedule, publish, change and cancel posts on your own X, Instagram, TikTok, YouTube, LinkedIn, Facebook, Threads, Bluesky, Telegram and Discord accounts, plan a content calendar and see how posts did, through Sentworth.",
+  "version": "1.1.0",
+  "description": "Schedule, publish, change and cancel posts on your own X, Instagram, TikTok, YouTube, LinkedIn, Facebook, Threads, Bluesky, Pinterest, Telegram and Discord accounts, plan a content calendar and see how posts did, through Sentworth.",
   "author": {
     "name": "Sentworth",
     "url": "https://sentworth.com"
@@ -23,6 +23,7 @@
     "facebook",
     "threads",
     "bluesky",
+    "pinterest",
     "telegram",
     "discord"
   ],

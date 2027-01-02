@@ -22,6 +22,7 @@ import {
   needsInfoPost,
   NO_INFO,
   printAccounts,
+  printBoards,
   printCancelled,
   printList,
   printPost,
@@ -82,6 +83,16 @@ async function accountIds(ctx: Context, given: string[]) {
   });
 }
 
+export async function boards(ctx: Context, account: string | undefined) {
+  if (!account) throw usage('Name a Pinterest account: sentworth boards <id or name>.');
+  const [account_id = account] = await accountIds(ctx, [account]);
+  const data = unwrap(
+    await ctx.client.GET('/v1/accounts/{account_id}/boards', { params: { path: { account_id } } }),
+  );
+  show(ctx, data, printBoards(data));
+  return EXIT.ok;
+}
+
 // A group nobody can post to is a mistake in the command, like an account that does not exist: exit 2 before anything is sent.
 async function checkGroup(ctx: Context, name: string) {
   const { accounts: all, groups } = unwrap(await ctx.client.GET('/v1/accounts'));
@@ -117,23 +128,31 @@ async function checkFirstComment(ctx: Context, where: { accountIds?: string[]; n
     );
 }
 
-// "Who can watch it" is a choice of each YouTube account in the post, so the accounts are looked up first.
-async function youtubeChoices(
+// A network's own choices belong to each of its accounts in the post, so the accounts are looked up first.
+async function networkChoices(
   ctx: Context,
-  privacy: 'public' | 'unlisted' | 'private',
+  { youtubePrivacy, pinterest }: Pick<ReturnType<typeof readPostFlags>, 'youtubePrivacy' | 'pinterest'>,
   where: { accountIds?: string[]; networks: string[]; group?: string },
 ) {
+  if (!youtubePrivacy && !pinterest) return undefined;
   const { accounts: all, groups } = unwrap(await ctx.client.GET('/v1/accounts'));
   const inGroup = new Set(
     groups.filter((g) => g.name.toLowerCase() === where.group?.toLowerCase()).flatMap((g) => g.account_ids),
   );
-  const channels = all.filter(
-    (a) =>
-      a.network === 'youtube' &&
-      (where.accountIds?.includes(a.id) || where.networks.includes('youtube') || inGroup.has(a.id)),
-  );
-  if (!channels.length) throw usage('--youtube-privacy needs a YouTube account in the post.');
-  return channels.map((a) => ({ account_id: a.id, youtube: { privacy } }));
+  const inPost = (network: string) =>
+    all.filter(
+      (a) =>
+        a.network === network &&
+        (where.accountIds?.includes(a.id) || where.networks.includes(network) || inGroup.has(a.id)),
+    );
+  const channels = youtubePrivacy ? inPost('youtube') : [];
+  if (youtubePrivacy && !channels.length) throw usage('--youtube-privacy needs a YouTube account in the post.');
+  const pinners = pinterest ? inPost('pinterest') : [];
+  if (pinterest && !pinners.length) throw usage('The --pinterest flags need a Pinterest account in the post.');
+  return [
+    ...channels.map((a) => ({ account_id: a.id, youtube: { privacy: youtubePrivacy } })),
+    ...pinners.map((a) => ({ account_id: a.id, pinterest })),
+  ];
 }
 
 type MediaRef = string | { media_id: string; alt_text: string } | { url: string; alt_text?: string };
@@ -159,13 +178,11 @@ export async function post(ctx: Context, flags: PostFlags) {
   for (const one of read.media) if (one.kind === 'file') await checkFile(one.path);
   const account_ids = read.accounts.length ? await accountIds(ctx, read.accounts) : undefined;
   if (read.group) await checkGroup(ctx, read.group);
-  const choices = read.youtubePrivacy
-    ? await youtubeChoices(ctx, read.youtubePrivacy, {
-        accountIds: account_ids,
-        networks: read.networks,
-        group: read.group,
-      })
-    : undefined;
+  const choices = await networkChoices(ctx, read, {
+    accountIds: account_ids,
+    networks: read.networks,
+    group: read.group,
+  });
   if (read.firstComment !== undefined)
     await checkFirstComment(ctx, { accountIds: account_ids, networks: read.networks, group: read.group });
   const media = await mediaIds(ctx, read.media, read.alts);
@@ -207,18 +224,16 @@ export async function update(ctx: Context, id: string | undefined, flags: Update
   const named = read.accounts.length > 0 || read.networks.length > 0 || Boolean(read.group);
   const changesBody = read.text !== undefined || read.parts.length > 0 || read.media.length > 0;
   const was =
-    changesBody || (read.youtubePrivacy && !named)
+    changesBody || ((read.youtubePrivacy || read.pinterest) && !named)
       ? unwrap(await ctx.client.GET('/v1/posts/{id}', { params: { path: { id } } }))
       : undefined;
   const account_ids = read.accounts.length ? await accountIds(ctx, read.accounts) : undefined;
   if (read.group) await checkGroup(ctx, read.group);
-  const choices = read.youtubePrivacy
-    ? await youtubeChoices(ctx, read.youtubePrivacy, {
-        accountIds: account_ids ?? (named ? undefined : was?.accounts),
-        networks: read.networks,
-        group: read.group,
-      })
-    : undefined;
+  const choices = await networkChoices(ctx, read, {
+    accountIds: account_ids ?? (named ? undefined : was?.accounts),
+    networks: read.networks,
+    group: read.group,
+  });
   let words: Record<string, unknown> = {};
   if (changesBody) {
     const before = was?.parts ?? [];

@@ -1,6 +1,6 @@
 # Sentworth for assistants and programs
 
-[Sentworth](https://sentworth.com/?utm_source=sentworth-readme&utm_medium=package&utm_content=readme) schedules posts to the social accounts you connected: X, Instagram, TikTok, Facebook, Threads, YouTube, LinkedIn, Bluesky, and channels on Telegram and Discord. This repository has what lets an assistant or a program hand posts to it:
+[Sentworth](https://sentworth.com/?utm_source=sentworth-readme&utm_medium=package&utm_content=readme) schedules posts to the social accounts you connected: X, Instagram, TikTok, Facebook, Threads, YouTube, LinkedIn, Bluesky, Pinterest, and channels on Telegram and Discord. This repository has what lets an assistant or a program hand posts to it:
 
 - `npx sentworth`, a small command-line tool (this package on npm);
 - `skills/sentworth/SKILL.md`, a skill that teaches an assistant the tool and each network's rules;
@@ -79,11 +79,18 @@ npx sentworth results --network youtube --limit 20
 
 # A YouTube video only people with the link can watch
 npx sentworth post --text "Preview for the team" --picture ./clip.mp4 --network youtube --youtube-privacy unlisted --now
+
+# A pin: list the account's boards, then name one, with a title and a link
+npx sentworth boards <account id or name>
+npx sentworth post --text "Blue glaze, fired twice" --picture ./bowl.jpg --network pinterest \
+  --pinterest-board <board id> --pinterest-title "Blue bowl" --pinterest-link https://example.com/bowl --next-usual-time
 ```
 
 `--no-signature` leaves your own signature off a post. `--first-comment "words"` (with `--text`) puts a first comment under the post where a second part is one (`npx sentworth rules instagram`), and is refused where it would make a thread. `update` takes the same flags as `post` except `--reference`, and the time is optional; changing only the words keeps the files, and `--picture` replaces them.
 
 Say where it goes with `--account` (an id or a name), `--network` or `--group`, and when with exactly one of `--at <time>`, `--next-usual-time`, `--now` or `--draft`. With none, or more than one, the tool refuses and sends nothing.
+
+**Pinterest.** A pin needs a picture or a video. Without `--pinterest-board` it goes to the account's default board, which you pick under Accounts in Sentworth. With no `--pinterest` flag at all, the first line of the words is its title; with a board or a link but no `--pinterest-title`, it has none. On `update`, a flag you leave out stays as it was, and `--pinterest-title ""` or `--pinterest-link ""` takes it away.
 
 **Retrying.** Every `post` carries a reference. Give `--reference <text>` and run the same command again after a failure: one post is made, not two, and the second answer says "Already handed in". With no `--reference` a fresh one is made and printed, so you can reuse it.
 

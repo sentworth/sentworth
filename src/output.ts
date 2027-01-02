@@ -25,6 +25,7 @@ type Rule = Ok<'network_rules'>['networks'][number] & { late_note?: string };
 export type Rules = Omit<Ok<'network_rules'>, 'networks'> & { networks: Rule[] };
 export type Cancelled = Ok<'cancel_post'> & { only_waiting_videos?: boolean };
 export type Results = Ok<'list_results'>;
+export type Boards = Ok<'list_boards'>;
 
 export const NOT_CONFIRMED =
   'Sent, not confirmed: it may already be live. Don’t hand it over again.';
@@ -287,6 +288,11 @@ export function printAccounts(data: Accounts): string {
   return out.join('\n');
 }
 
+export const printBoards = ({ boards }: Boards): string =>
+  boards.length
+    ? boards.map((b) => `${b.id}  ${b.name}`).join('\n')
+    : 'No boards on this account. Make one on Pinterest first.';
+
 export function printList(data: PostList, info: Info = NO_INFO): string {
   if (!data.posts.length) return 'No posts match.';
   const out = data.posts.map((p) => {
@@ -330,6 +336,7 @@ const LABELS: Record<string, string> = {
   videoLimit: 'Most characters with a video',
   photoLimit: 'Most characters with photos',
   titleLimit: 'Most characters in the title',
+  linkLimit: 'Most characters in the link',
   descriptionBytes: 'Longest description',
   textBytes: 'Most bytes of text',
   hashtags: 'Most hashtags',
@@ -418,6 +425,7 @@ const LIMIT_LABELS: Record<string, string> = {
   text_max_characters_photo: 'Most characters with photos',
   caption_max_characters: 'Most characters under a picture or video',
   title_max_characters: 'Most characters in the title',
+  link_max_characters: 'Most characters in the link',
   alt_text_max_characters: 'Most characters in a picture’s description (alt text)',
   text_max_bytes: 'Most bytes of text',
   description_max_bytes: 'Longest description',

@@ -1,6 +1,6 @@
 # Sentworth for Hermes Agent
 
-Ask [Hermes Agent](https://hermesagent.com) for a post, and [Sentworth](https://sentworth.com/?utm_source=hermes-plugin&utm_medium=store) sends it to the social accounts you connected, at the time you choose: X (Twitter), Instagram, TikTok, YouTube, LinkedIn, Facebook Pages, Threads, Bluesky, Telegram channels and Discord channels.
+Ask [Hermes Agent](https://hermesagent.com) for a post, and [Sentworth](https://sentworth.com/?utm_source=hermes-plugin&utm_medium=store) sends it to the social accounts you connected, at the time you choose: X (Twitter), Instagram, TikTok, YouTube, LinkedIn, Facebook Pages, Threads, Bluesky, Pinterest, Telegram channels and Discord channels.
 
 You need a Sentworth account, which is a paid service. You connect your social accounts there, not in Hermes.
 
@@ -35,7 +35,7 @@ Every call goes to Sentworth's server at `sentworth.com` and acts on the Sentwor
 
 - **Publish:** put posts, threads, pictures and videos on your connected social accounts, right away or at a time you choose. Posts go out publicly.
 - **Change and cancel:** change or cancel any of your posts that has not started sending, the ones you wrote yourself in Sentworth included. They can't take down a post that is already out.
-- **Read:** your connected accounts, your posts and their results, views, likes and comments where a network gives them, and each network's rules.
+- **Read:** your connected accounts, a Pinterest account's boards, your posts and their results, views, likes and comments where a network gives them, and each network's rules.
 - **Take files:** make a page where you drop a picture or video for a post. For 24 hours anyone who has the page's link can see, add and remove files on it, so keep it private.
 
 They can't connect social accounts, change your plan or make payments.

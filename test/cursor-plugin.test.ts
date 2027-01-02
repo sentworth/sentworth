@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 const path = (file: string) => new URL(`../${file}`, import.meta.url);
 const json = async (file: string) => JSON.parse(await readFile(path(file), 'utf8')) as Record<string, unknown>;
 
-const NETWORKS = ['X', 'Instagram', 'TikTok', 'YouTube', 'LinkedIn', 'Facebook', 'Threads', 'Bluesky', 'Telegram', 'Discord'];
+const NETWORKS = ['X', 'Instagram', 'TikTok', 'YouTube', 'LinkedIn', 'Facebook', 'Threads', 'Bluesky', 'Pinterest', 'Telegram', 'Discord'];
 
 // Cursor's and Grok's marketplace read this manifest; the root mcp.json is found on its own.
 describe('the Cursor plugin', () => {
@@ -47,7 +47,7 @@ describe('the Cursor plugin', () => {
     }
   });
 
-  it('names all ten networks and no other assistant', async () => {
+  it('names all eleven networks and no other assistant', async () => {
     const { description } = await json('.cursor-plugin/plugin.json');
     expect(description).toMatch(/^Schedule social media posts/);
     for (const network of NETWORKS) expect(description).toContain(network);

@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.sentworth/sentworth",
   "title": "Sentworth",
-  "description": "Post to X, Instagram, TikTok, YouTube, LinkedIn, Facebook, Threads, Bluesky, Telegram and Discord",
-  "version": "0.13.3",
+  "description": "X, Instagram, TikTok, YouTube, LinkedIn, Facebook, Threads, Bluesky, Pinterest, Telegram, Discord",
+  "version": "0.14.0",
   "websiteUrl": "https://sentworth.com",
   "icons": [
     {

@@ -19,6 +19,7 @@ const COMMANDS = {
   get_post: '`sentworth get`',
   create_upload_link: '`sentworth upload`',
   list_results: '`sentworth results`',
+  list_boards: '`sentworth boards`',
   do_not_hand_over_again: 'a post that says so',
 };
 const rulesBlock = instructions
@@ -27,7 +28,8 @@ const rulesBlock = instructions
     sentence
       .replace(/\(do_not_hand_over_again\)/g, '')
       .replace(/\bcall list_results\b/g, 'run list_results')
-      .replace(/\b(list_accounts|create_post|get_post|create_upload_link|list_results)\b/g, (name) => COMMANDS[name])
+      .replace('that account’s pinterest.board', '`--pinterest-board`')
+      .replace(/\b(list_accounts|create_post|get_post|create_upload_link|list_results|list_boards)\b/g, (name) => COMMANDS[name])
       .replace(/\s+/g, ' ')
       .replace(/ ([.:])/g, '$1'),
   )
@@ -41,6 +43,7 @@ const LABELS = {
   videoLimit: 'Most characters with a video',
   photoLimit: 'Most characters with photos',
   titleLimit: 'Most characters in the title',
+  linkLimit: 'Most characters in the link',
   descriptionBytes: 'Longest description',
   textBytes: 'Most bytes of text',
   hashtags: 'Most hashtags',
